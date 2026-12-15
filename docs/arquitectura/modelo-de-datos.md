@@ -95,6 +95,7 @@ erDiagram
 | `leads` | Pedidos del cotizador u otras vías | contacto (`contact_name`, `business_name`, `contact_channel`, `contact_value`), pedido (`solutions[]`, `rubros[]`, `rubro_other`, `features[]`, `other_needs`, `comments`, `reference_project_id`), consentimiento (`consent_given`, `consent_at`, `consent_text_version`), seguimiento (`status`, `client_id`, `archived_at`, `erased_at`) | Catálogo validado (`nose` no se combina). Contacto válido según el canal. Consentimiento obligatorio. Anonimizable. |
 | `lead_notes` | Notas internas | `body`, `created_by` | Se eliminan al suprimir la solicitud. |
 | `lead_status_history` | Cambios de estado | `from_status`, `to_status`, `changed_by` | Lo completa un trigger. |
+| `leads` (migración 9) | Cotizador funcional | `submission_key` (única, idempotencia), `reference_label` (identificador del proyecto de referencia si no está en la base) | WhatsApp: 8 a 15 dígitos (internacional). Índice por contacto y fecha para detectar duplicados. |
 | `intake_attempts` | Límite anti abuso | `origin_hash` (sha-256, nunca la IP), `accepted` | Sin acceso desde la API; se purga a las 24 h. |
 
 ### Presupuestos (migración 5)

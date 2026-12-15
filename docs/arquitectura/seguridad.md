@@ -60,11 +60,12 @@ L = leer · C = crear · M = modificar · B = borrar · — = sin acceso · RPC 
 
 **CSRF:** la sesión viaja como `Authorization: Bearer`, nunca en cookies (`credentials: "omit"`), así que no hay superficie CSRF. **XSS:** React escapa todo; no hay `dangerouslySetInnerHTML`; la CSP sin `unsafe-inline` bloquea scripts inyectados. El riesgo residual de guardar el token en `sessionStorage` se acota con esa CSP y con la vida corta del JWT.
 
-## 5. Ingreso de solicitudes (diseñado, no conectado)
+## 5. Ingreso de solicitudes (Bloque 4: conectado en local)
 
-Flujo previsto para el Bloque 4: navegador → `POST /api/solicitudes` (función de Vercel) → verificación de CAPTCHA → hash `sha256(ip + INTAKE_ORIGIN_SALT)` → `submit_quote_request(payload, origin_hash)` con la clave de servicio.
+Navegador → `POST /api/solicitudes` → validación del servidor (método, Origin, 16 KB, esquema estricto, campo trampa, Turnstile opcional) → hash `sha256(INTAKE_ORIGIN_SALT:ip)` → `submit_quote_request(payload, origin_hash)` con la clave de servicio. Detalle completo en [cotizador.md](cotizador.md).
 
-Lo que ya hace la base (verificado con 27 pruebas):
+Lo que hace la base (verificado con 43 pruebas):
+- Idempotencia por `submissionKey` y descarte de duplicados de contenido en 10 minutos.
 - Valida tipos, largos, catálogo de soluciones, rubros y funcionalidades, canal y formato de contacto, consentimiento.
 - Límite por origen (`intake_max_per_window` en `intake_window_minutes`, configurable) y registro de cada intento, también los rechazados.
 - No guarda IP ni datos del navegador: solo el hash, que se purga a las 24 h.
@@ -103,16 +104,17 @@ Una prueba unitaria recalcula el hash del script de tema de `index.html` y falla
 | Suite | Resultado |
 | --- | --- |
 | pgTAP `02_acceso.sql`: anon, usuaria común y administradora contra cada grupo de tablas, vistas y funciones | 29/29 |
-| pgTAP `03_ingreso_y_privacidad.sql` | 27/27 |
+| pgTAP `03_ingreso_y_privacidad.sql` | 43/43 |
 | pgTAP `01_esquema.sql` (RLS en todas las tablas, índices de FK, tipos de dinero) | 13/13 |
 | pgTAP `04_integridad.sql` (monedas, pagos, versiones) | 32/32 |
 | Integración Auth + API REST | 17/17 |
-| E2E de acceso | 13/13 |
+| E2E de acceso (simulado) | 17/17 |
+| Integración real local (`npm run test:local`): Auth, RLS, ingreso, acceso anónimo | 8/8 |
 | Encabezados y CSP en Chrome | 7/7 |
 
 ## 9. Pendiente por falta de infraestructura (no ejecutado)
 
 - Políticas de Storage: el contenedor local no incluye el servicio de Storage. La migración crea buckets y políticas solo si `storage.objects` existe; se probarán en el proyecto remoto.
 - Correo real de recuperación (sin SMTP local): se probó la llamada y la respuesta, no la entrega.
-- Función de ingreso en Vercel y CAPTCHA (Bloque 4).
+- Función de ingreso desplegada en Vercel y verificación real de Turnstile (el código está probado en local).
 - Límites de Auth del servidor (dependen de la configuración del proyecto remoto).

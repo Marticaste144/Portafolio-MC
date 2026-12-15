@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useId, useState } from "react";
 import { profile } from "../../data/profile";
 import { AREAS, EDUCATION, LANGUAGES, TECH, type AreaIcon } from "../data/about";
-import { reveal } from "../motion";
+import { reveal, revealItem } from "../motion";
 import { Icon, type IconName } from "../ui/Icon";
 
 /*
@@ -127,8 +127,8 @@ export function AboutSection() {
           <motion.div className="min-w-0" {...reveal} transition={{ ...reveal.transition, delay: 0.06 }}>
             <h3 className="t-h3 text-fg">Áreas de conocimiento</h3>
             <ul className="areas mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-              {AREAS.map((a) => (
-                <li key={a.id} className="flex min-w-0 gap-3.5">
+              {AREAS.map((a, i) => (
+                <motion.li key={a.id} className="flex min-w-0 gap-3.5" {...revealItem(i)}>
                   <span className="area-icon grid size-9 shrink-0 place-items-center rounded-[var(--r-md)] text-brand-ink">
                     <Icon name={AREA_ICON[a.icon]} size={19} />
                   </span>
@@ -136,7 +136,7 @@ export function AboutSection() {
                     <span className="block font-medium leading-snug text-fg">{a.title}</span>
                     <span className="t-caption mt-0.5 block">{a.text}</span>
                   </span>
-                </li>
+                </motion.li>
               ))}
             </ul>
           </motion.div>

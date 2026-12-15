@@ -1137,8 +1137,9 @@ body:has(.cot-bar) .lab-switcher {
   display: none;
 }
 
-/* El cotizador maneja su propio scroll: sin canal reservado para la barra de la página */
-html:has(body[data-surface="lab"] .cot-shell) {
+/* El cotizador y el acceso (pantallas de una sola vista): sin canal reservado para la barra, así los controles quedan a la misma distancia del borde visible */
+html:has(body[data-surface="lab"] .cot-shell),
+html:has(body[data-surface="lab"] .acc-shell) {
   scrollbar-gutter: auto;
 }
 
@@ -1471,6 +1472,128 @@ html:has(body[data-surface="lab"] .cot-shell) {
     .pj-lift,
     .pj-slab {
       transition: none;
+    }
+  }
+}
+
+/* =============================================================================
+   Microinteracciones y estados de carga (corrección del Bloque 4)
+   Solo transform y opacity; hover solo con puntero fino; movimiento reducido
+   sin desplazamientos.
+   ============================================================================= */
+@layer components {
+  /* Indicador de carga: tres cuadrados, el punto de «MC.» repetido.
+     Hereda el color (dentro de un botón) o usa el violeta de marca. */
+  .mc-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22em;
+    height: 1em;
+    color: var(--mc-brand);
+  }
+  .btn .mc-loader {
+    color: currentColor;
+  }
+  .mc-loader > span {
+    width: 0.34em;
+    height: 0.34em;
+    border-radius: 0.08em;
+    background: currentColor;
+    animation: mc-dot 960ms var(--ease-in-out) infinite;
+  }
+  .mc-loader > span:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .mc-loader > span:nth-child(3) {
+    animation-delay: 240ms;
+  }
+  @keyframes mc-dot {
+    0%,
+    70%,
+    100% {
+      transform: translateY(0) scale(0.78);
+      opacity: 0.4;
+    }
+    35% {
+      transform: translateY(-0.2em) scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes mc-dot-fade {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  /* Botones: la acción principal se eleva apenas y gana brillo; la flecha
+     final avanza 2 px. Presionar sigue siendo scale(0.97). */
+  .btn > svg {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover:not(:disabled):not([data-loading]) {
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.26),
+        0 1px 2px rgb(76 29 149 / 0.3),
+        0 12px 26px -8px rgb(124 58 237 / 0.62);
+    }
+    .btn:hover:not(:disabled) > svg:last-child:not(:first-child) {
+      transform: translateX(2px);
+    }
+    /* Misma especificidad que el hover + :active: presionar siempre gana */
+    .btn--primary:hover:active:not(:disabled):not([data-loading]) {
+      transform: scale(0.97);
+    }
+  }
+
+  /* Tarjetas seleccionables: elevación sutil al apoyar el cursor y una
+     respuesta breve al elegirlas (el borde violeta entra con un pulso). */
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover {
+      transform: translateY(-1px);
+    }
+    .choice:hover:active {
+      transform: scale(0.985);
+    }
+  }
+  .choice:has(input:checked) {
+    animation: mc-choice-on 260ms var(--ease-out);
+  }
+  @keyframes mc-choice-on {
+    from {
+      transform: scale(0.985);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  /* Pantalla de confirmación del cotizador */
+  .cot-done {
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+    padding-block: 2rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mc-loader > span {
+      animation: mc-dot-fade 1.2s ease-in-out infinite;
+    }
+    .choice:has(input:checked) {
+      animation: none;
+    }
+    .choice:hover,
+    .btn--primary:hover:not(:disabled):not([data-loading]) {
+      transform: none;
+    }
+    .btn:hover:not(:disabled) > svg:last-child:not(:first-child) {
+      transform: none;
     }
   }
 }

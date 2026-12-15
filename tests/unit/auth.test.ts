@@ -83,6 +83,12 @@ test("configuración: solo https (o localhost) y nunca sin clave pública", () =
   assert.equal(readAuthConfig({ VITE_SUPABASE_URL: "http://proyecto.supabase.co", VITE_SUPABASE_ANON_KEY: "k" }), null);
   assert.deepEqual(readAuthConfig({ VITE_SUPABASE_URL: "https://proyecto.supabase.co/", VITE_SUPABASE_ANON_KEY: "k" }), { url: "https://proyecto.supabase.co", anonKey: "k" });
   assert.ok(readAuthConfig({ VITE_SUPABASE_URL: "http://127.0.0.1:54321", VITE_SUPABASE_ANON_KEY: "k" }));
+  // Ruta del mismo origen (proxy local): se resuelve contra el origen de la página
+  assert.deepEqual(readAuthConfig({ VITE_SUPABASE_URL: "/supabase", VITE_SUPABASE_ANON_KEY: "k" }, "http://localhost:5199"), { url: "http://localhost:5199/supabase", anonKey: "k" });
+  for (const bad of ["//evil.example", "/../x", "/a/b", "/supabase?x=1", "javascript:alert(1)"]) {
+    assert.equal(readAuthConfig({ VITE_SUPABASE_URL: bad, VITE_SUPABASE_ANON_KEY: "k" }, "http://localhost:5199"), null, bad);
+  }
+  assert.equal(readAuthConfig({ VITE_SUPABASE_URL: "/supabase", VITE_SUPABASE_ANON_KEY: "k" }, undefined), null);
 });
 
 /** fetch simulado con el contrato de Supabase Auth / PostgREST */
@@ -144,4 +150,25 @@ test("cliente: la recuperación responde igual exista o no la cuenta", async () 
   const c = createAuthClient(cfg, f, () => NOW);
   await c.recover("existe@ejemplo.test", "https://sitio/#/lab/acceso");
   await c.recover("no-existe@ejemplo.test", "https://sitio/#/lab/acceso");
+});
+
+test("lectura autorizada: usa el JWT de la sesión, nunca otra clave, y lee el total", async () => {
+  const { restSelect } = await import("../../src/lab/auth/client.ts");
+  const { recentLeads, LEAD_SUMMARY_COLUMNS } = await import("../../src/lab/admin/leads.ts");
+  let seen: { url: string; headers: Record<string, string> } | null = null;
+  const f = (async (url: string, init: RequestInit) => {
+    seen = { url, headers: init.headers as Record<string, string> };
+    return new Response("[]", { status: 200, headers: { "content-range": "*/7" } });
+  }) as unknown as typeof fetch;
+  const cfg = { url: "https://proyecto.supabase.co", anonKey: "anon" };
+  const r = await recentLeads(cfg, "jwt-de-sesion", 5, f);
+  assert.deepEqual(r, { rows: [], total: 7 });
+  assert.equal(seen!.headers.Authorization, "Bearer jwt-de-sesion");
+  assert.equal(seen!.headers.apikey, "anon");
+  assert.ok(seen!.url.includes(`select=${encodeURIComponent(LEAD_SUMMARY_COLUMNS)}`));
+  assert.ok(!LEAD_SUMMARY_COLUMNS.includes("contact_value"), "el listado no trae el dato de contacto");
+  // Sesión vencida → expired; nombre de tabla fuera de formato → rechazo
+  const expired = (async () => new Response("{}", { status: 401 })) as unknown as typeof fetch;
+  await assert.rejects(restSelect(cfg, "t", "leads", {}, expired), (e: Error & { kind?: string }) => e.kind === "expired");
+  await assert.rejects(restSelect(cfg, "t", "leads;drop", {}, f));
 });

@@ -31,30 +31,34 @@ export function ambientPose(t: number): Pose {
   };
 }
 
-/**
- * WCAG 2.2.2 (Pausar, detener, ocultar): el movimiento que empieza solo y dura
- * más de 5 segundos necesita un control para detenerlo. En lugar de un botón,
- * la escena se mueve durante MOTION_SECONDS (< 5 s) y se asienta en su pose de
- * reposo. Vuelve a moverse solo cuando la portada sale de pantalla y vuelve a
- * entrar (otra pasada de menos de 5 s). Con movimiento reducido no se mueve.
- */
-export const MOTION_SECONDS = 4.8;
-/** El recorrido ambiental se acelera para que la pasada corta se perciba. */
-const SPEED = 2.4;
-
 /** Pose de reposo: la misma con la que la escena se ve quieta. */
 export const REST_POSE: Pose = ambientPose(0);
 
-/** Envolvente suave: 0 al inicio y al final, sin saltos de velocidad. */
-export function envelope(t: number): number {
-  if (t <= 0 || t >= MOTION_SECONDS) return 0;
-  const s = Math.sin((Math.PI * t) / MOTION_SECONDS);
-  return s * s;
+/**
+ * Factor de velocidad del recorrido ambiental. Menor que 1 = más lento.
+ * Con 0,7 el período más corto (5,1 s) pasa a ~7,3 s y el principal a ~27 s:
+ * un balanceo lento, sin ciclos perceptibles.
+ */
+export const SPEED = 0.7;
+/** Segundos que tarda el movimiento en alcanzar su amplitud completa. */
+export const RAMP_SECONDS = 4;
+
+/** Rampa suave (smoothstep): 0 → 1 sin saltos de velocidad al arrancar. */
+export function ramp(t: number): number {
+  if (t <= 0) return 0;
+  if (t >= RAMP_SECONDS) return 1;
+  const x = t / RAMP_SECONDS;
+  return x * x * (3 - 2 * x);
 }
 
-/** Pose en el segundo `t` de una pasada; fuera de la pasada, reposo exacto. */
-export function settlingPose(t: number): Pose {
-  const k = envelope(t);
+/**
+ * Movimiento continuo: pose en el segundo `t` de movimiento acumulado.
+ * Arranca desde el reposo con una rampa y después no se detiene ni se repite
+ * de forma perceptible. El tiempo lo acumula la escena: al salir de pantalla
+ * o al ocultar la pestaña se congela y al volver continúa desde el mismo punto.
+ */
+export function continuousPose(t: number): Pose {
+  const k = ramp(t);
   const p = ambientPose(t * SPEED);
   const mix = (key: keyof Pose) => REST_POSE[key] + (p[key] - REST_POSE[key]) * k;
   return {

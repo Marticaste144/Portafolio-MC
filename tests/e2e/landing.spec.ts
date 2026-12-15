@@ -29,36 +29,59 @@ test.describe("Landing", () => {
   });
 
   for (const theme of ["light", "dark"] as const) {
-    test(`la escena se mueve sola, se asienta antes de 5 s y no hay control de pausa · tema ${theme}`, async ({ page }) => {
+    test(`la escena se mueve sola y de forma continua, sin control de pausa · tema ${theme}`, async ({ page }) => {
       await open(page, "#/lab", theme);
       const rig = () => page.locator(".scene-rig").evaluate((el) => getComputedStyle(el).transform);
+      await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "true");
       const t1 = await rig();
       await page.waitForTimeout(700);
       expect(await rig()).not.toBe(t1);
-      // Independiente del cursor
-      await page.mouse.move(1100, 400);
+
+      // Independiente del cursor: con el puntero encima sigue moviéndose
+      const box = (await page.locator(".hero-scene").boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       const t2 = await rig();
       await page.waitForTimeout(400);
       expect(await rig()).not.toBe(t2);
 
-      // WCAG 2.2.2: termina antes de 5 s y queda quieta
-      await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "false", { timeout: 6000 });
-      const rest = await rig();
-      await page.waitForTimeout(800);
-      expect(await rig()).toBe(rest);
+      // Continua: pasados los 5 s de la versión anterior todavía se mueve
+      await page.waitForTimeout(5200);
+      await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "true");
+      const t3 = await rig();
+      await page.waitForTimeout(500);
+      expect(await rig()).not.toBe(t3);
 
       // Sin botón de pausa/reproducción, ícono, tooltip ni estado guardado
       await expect(page.getByRole("button", { name: /paus|reanud|reproduc|animación/i })).toHaveCount(0);
       await expect(page.locator(".scene-pause, .hero-wrap")).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem("mc-ambient-paused"))).toBeNull();
 
-      // Al volver a entrar en pantalla hace otra pasada corta
+      // Fuera de pantalla no consume cuadros; al volver retoma
       await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
-      await page.waitForTimeout(300);
+      await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "false", { timeout: 2000 });
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "true", { timeout: 2000 });
     });
   }
+
+  test("la escena retoma desde la misma pose, sin saltos, al volver a la portada", async ({ page }) => {
+    await open(page, "#/lab");
+    await page.waitForTimeout(3000);
+    const rig = () => page.locator(".scene-rig").evaluate((el) => getComputedStyle(el).transform);
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+    await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "false");
+    const before = await rig();
+    await page.waitForTimeout(600);
+    expect(await rig()).toBe(before);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "true");
+    // Compara las matrices: el primer cuadro tras volver está cerca de la pose congelada
+    const parse = (m: string) => m.replace(/^matrix3d\(|\)$/g, "").split(",").map(Number);
+    const a = parse(before);
+    const b = parse(await rig());
+    const diff = Math.max(...a.slice(0, 11).map((v, i) => Math.abs(v - b[i])));
+    expect(diff).toBeLessThan(0.05);
+  });
 
   test("con movimiento reducido la escena queda quieta y no hay control de pausa", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

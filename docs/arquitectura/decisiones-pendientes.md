@@ -15,8 +15,11 @@ El modelo tiene lo mínimo para operar. Estas reglas **no se inventaron**: neces
 | 9 | Plazos de conservación | Ver [privacidad.md](privacidad.md) | Solo purga de intentos a 24 h |
 | 10 | MFA | ¿Exigir segundo factor (TOTP) desde el primer día? | Recomendado; columna lista, no exigido |
 | 11 | Más roles | ¿Habrá otra persona con acceso (contadora, colaborador)? ¿Con qué permisos? | Un solo rol `owner` |
-| 12 | CAPTCHA | ¿Turnstile visible, invisible, o solo límite por origen? | Límite por origen implementado; CAPTCHA no |
+| 12 | CAPTCHA | ¿Activar Turnstile en producción (requiere crear el sitio en Cloudflare, gratis)? | Implementado y apagado; límite por origen, campo trampa y duplicados activos |
 | 13 | Plan de Vercel | Hobby es no comercial: ¿pasar a Pro? | Sin decidir |
 | 14 | Plan de Supabase | ¿Free con exportación manual o Pro con copias diarias? | Sin decidir |
 | 15 | Publicación de capturas | ¿Flujo de aprobación antes de pasar una imagen al bucket público? | Estado `revision`/`aprobada`/`excluida`; solo `aprobada` es pública |
 | 16 | Facturación fiscal | ¿Se integra facturación electrónica (AFIP/ARCA)? | Fuera de alcance |
+| 17 | Animación de la portada | ¿Sumar un control de texto para cumplir WCAG 2.2.2? Ver [animacion-portada.md](../rediseno/animacion-portada.md) | Movimiento continuo sin control, respeta movimiento reducido |
+| 18 | Aviso de nuevas solicitudes | ¿Correo o WhatsApp a Martina cuando entra una solicitud? (Bloque 7) | No se avisa; se ven en la administración |
+| 19 | Texto de consentimiento | ¿El texto actual («Acepto que se guarden estos datos para responder mi consulta.») es el definitivo? Versión `2026-12-v1` | En uso |

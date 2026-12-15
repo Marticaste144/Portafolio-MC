@@ -3,25 +3,32 @@ import assert from "node:assert/strict";
 import { AREAS, EDUCATION, LANGUAGES, TECH } from "../../src/lab/data/about.ts";
 import { fixtureProjects } from "../../src/lab/data/fixtures.ts";
 import { PROJECTS, publicProjects } from "../../src/lab/data/portfolio.ts";
-import { envelope, MOTION_SECONDS, REST_POSE, settlingPose } from "../../src/lab/public/ambient.ts";
+import { continuousPose, ramp, RAMP_SECONDS, REST_POSE, SPEED } from "../../src/lab/public/ambient.ts";
 
-test("la escena se mueve menos de 5 s y termina exactamente en reposo (WCAG 2.2.2)", () => {
-  assert.ok(MOTION_SECONDS < 5);
-  assert.deepEqual(settlingPose(0), REST_POSE);
-  assert.deepEqual(settlingPose(MOTION_SECONDS), REST_POSE);
-  assert.deepEqual(settlingPose(MOTION_SECONDS + 10), REST_POSE);
-  const mid = settlingPose(MOTION_SECONDS / 2);
-  assert.notDeepEqual(mid, REST_POSE);
-  // Envolvente continua: arranca y termina en 0, sin saltos
-  assert.equal(envelope(0), 0);
-  assert.ok(envelope(MOTION_SECONDS - 0.01) < 0.001);
-  for (let t = 0; t < MOTION_SECONDS; t += 0.05) assert.ok(Math.abs(envelope(t + 0.05) - envelope(t)) < 0.06);
-  // Amplitudes chicas: nunca gira de más
-  for (let t = 0; t <= MOTION_SECONDS; t += 0.1) {
-    const p = settlingPose(t);
-    assert.ok(Math.abs(p.rotateY - REST_POSE.rotateY) <= 10.5);
-    assert.ok(Math.abs(p.rotateX - REST_POSE.rotateX) <= 5.5);
+test("la escena se mueve de forma continua, lenta y sin saltos", () => {
+  // Arranca exactamente en reposo
+  assert.deepEqual(continuousPose(0), REST_POSE);
+  assert.equal(ramp(0), 0);
+  assert.equal(ramp(RAMP_SECONDS), 1);
+  // No se detiene: lejos del arranque sigue cambiando
+  for (const t of [10, 60, 600, 3600]) assert.notDeepEqual(continuousPose(t), continuousPose(t + 0.5));
+  // Sin saltos: entre cuadros de 1/60 s el giro cambia menos de 0,06°
+  let maxStep = 0;
+  for (let t = 0; t < 120; t += 1 / 60) {
+    const a = continuousPose(t);
+    const b = continuousPose(t + 1 / 60);
+    maxStep = Math.max(maxStep, Math.abs(b.rotateY - a.rotateY), Math.abs(b.rotateX - a.rotateX));
   }
+  assert.ok(maxStep < 0.06, `paso máximo ${maxStep}`);
+  // Lento: velocidad angular máxima por debajo de 3,5°/s
+  assert.ok(maxStep * 60 < 3.5);
+  // Amplitudes chicas: nunca gira de más
+  for (let t = 0; t <= 600; t += 0.25) {
+    const p = continuousPose(t);
+    assert.ok(Math.abs(p.rotateY - REST_POSE.rotateY) <= 21);
+    assert.ok(Math.abs(p.rotateX - REST_POSE.rotateX) <= 11);
+  }
+  assert.ok(SPEED < 1);
 });
 
 test("los proyectos de prueba nunca forman parte de los publicables", () => {

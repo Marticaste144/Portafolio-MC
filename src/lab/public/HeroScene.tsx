@@ -1,17 +1,17 @@
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { useEffect, useRef, type ReactNode } from "react";
 import { spring } from "../motion";
-import { BASE_X, BASE_Y, MOTION_SECONDS, REST_POSE, settlingPose } from "./ambient";
+import { BASE_X, BASE_Y, continuousPose, REST_POSE } from "./ambient";
 
 /**
  * Escena de la portada: el recorrido de un proyecto propio en capas
  * (diseño → código → interfaz) y el punto de MC extruido como cubo de cristal.
  *
- * Movimiento ambiental autónomo: la escena se balancea sola, como si alguien
- * moviera el cursor con calma, y no responde al puntero. Cada pasada dura menos
- * de 5 segundos y termina asentada en la pose de reposo (WCAG 2.2.2 sin
- * necesidad de un control de pausa). Una pasada nueva empieza solo cuando la
- * portada vuelve a entrar en pantalla. Con movimiento reducido, quieta.
+ * Movimiento ambiental autónomo y continuo: la escena se balancea sola, lenta,
+ * y no responde al puntero. No se detiene mientras está a la vista; fuera de
+ * pantalla o con la pestaña oculta no consume cuadros y al volver retoma desde
+ * la misma pose. Con movimiento reducido, quieta. Sobre WCAG 2.2.2 ver
+ * docs/rediseno/animacion-portada.md.
  */
 
 function Pane({
@@ -94,11 +94,12 @@ export function HeroScene() {
     const el = rootRef.current;
     if (!el) return;
     let frame = 0;
-    let startedAt = 0;
-    let armed = true; // una pasada por entrada en pantalla
+    let last = 0;
+    let elapsed = 0; // segundos de movimiento acumulado: continúa sin saltos
+    let onScreen = false;
 
     const apply = (t: number) => {
-      const p = settlingPose(t);
+      const p = continuousPose(t);
       rotateY.set(p.rotateY);
       rotateX.set(p.rotateX);
       originX.set(p.originX);
@@ -107,47 +108,39 @@ export function HeroScene() {
       cubeX.set(p.cubeX);
     };
     const tick = (now: number) => {
-      if (!startedAt) startedAt = now;
-      const t = (now - startedAt) / 1000;
-      apply(t);
-      if (t < MOTION_SECONDS) frame = requestAnimationFrame(tick);
-      else {
-        frame = 0;
-        el.dataset.running = "false";
-      }
+      // Un cuadro largo (pestaña lenta) no produce un salto: máximo 50 ms por cuadro
+      if (last) elapsed += Math.min(now - last, 50) / 1000;
+      last = now;
+      apply(elapsed);
+      frame = requestAnimationFrame(tick);
     };
-    const play = () => {
-      if (!armed || frame || document.visibilityState !== "visible") return;
-      armed = false;
-      startedAt = 0;
+    const start = () => {
+      if (frame || !onScreen || document.visibilityState !== "visible") return;
+      last = 0;
       el.dataset.running = "true";
       frame = requestAnimationFrame(tick);
     };
-    const settle = () => {
+    const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
-      apply(MOTION_SECONDS);
       el.dataset.running = "false";
     };
 
+    // Solo consume cuadros mientras se ve: fuera de pantalla o con la pestaña
+    // oculta se congela en la pose actual y retoma desde ahí.
     const io = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) play();
-        else {
-          // Fuera de pantalla: queda en reposo y lista para la próxima entrada
-          settle();
-          armed = true;
-        }
+        onScreen = e.isIntersecting;
+        if (onScreen) start();
+        else stop();
       },
-      { threshold: 0.35 },
+      { threshold: 0 },
     );
     io.observe(el);
-    const onVisibility = () => {
-      if (document.visibilityState !== "visible") settle();
-    };
+    const onVisibility = () => (document.visibilityState === "visible" ? start() : stop());
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };

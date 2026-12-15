@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ease, reveal } from "../motion";
+import { ease, reveal, revealItem } from "../motion";
 import { AboutSection } from "../public/AboutSection";
 import { GENERAL_MESSAGE, waLink } from "../data/contact";
 import { HeroScene } from "../public/HeroScene";
@@ -156,7 +156,7 @@ export function Landing() {
                   { t: "Te respondo en menos de 24 horas", d: "Si hace falta, te hago algunas preguntas para entender bien el caso." },
                   { t: "Te preparo una propuesta a medida", d: "Con el alcance, los tiempos y el presupuesto." },
                 ].map((s, i) => (
-                  <li key={s.t} className="grid grid-cols-[1.75rem_1fr] gap-x-3 border-t border-hairline py-4 first:border-t-0 first:pt-0 last:pb-0">
+                  <motion.li key={s.t} className="grid grid-cols-[1.75rem_1fr] gap-x-3 border-t border-hairline py-4 first:border-t-0 first:pt-0 last:pb-0" {...revealItem(i + 2)}>
                     <span className="tnum pt-0.5 font-code text-[0.875rem] text-brand-ink" aria-hidden>
                       {i + 1}
                     </span>
@@ -164,7 +164,7 @@ export function Landing() {
                       <span className="block font-medium text-fg">{s.t}</span>
                       <span className="t-caption mt-0.5 block">{s.d}</span>
                     </span>
-                  </li>
+                  </motion.li>
                 ))}
               </ol>
             </div>

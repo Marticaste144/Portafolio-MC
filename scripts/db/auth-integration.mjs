@@ -247,7 +247,7 @@ async function main() {
     const r = await gw(`${BASE}/rest/v1/rpc/submit_quote_request`, {
       method: "POST",
       headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ payload: { solutions: ["web"], rubros: [], features: [], name: "Ficticia", channel: "email", contact: "ficticia@ejemplo.test", consent: true }, origin_hash: "b".repeat(64) }),
+      body: JSON.stringify({ payload: { submissionKey: crypto.randomUUID(), solutions: ["web"], rubros: [], features: [], name: "Ficticia", channel: "email", contact: "ficticia@ejemplo.test", consent: true }, origin_hash: "b".repeat(64) }),
     });
     const body = await r.json();
     assert(r.ok && body.ok === true, JSON.stringify(body));

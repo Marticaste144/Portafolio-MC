@@ -136,15 +136,52 @@ test.describe("Cotizador", () => {
     }
   });
 
-  test("encabezado: marca al margen, progreso centrado y controles a la derecha", async ({ page }) => {
-    await open(page, "#/lab/cotizador");
-    const logo = await rect(page, 'header a[aria-label^="MC"] > *');
-    const stepper = await rect(page, 'header nav[aria-label="Progreso"]');
-    const vw = await page.evaluate(() => document.documentElement.clientWidth);
-    const margin = (vw - Math.min(vw, 76 * 16)) / 2 + 32;
-    expect(Math.abs(logo.left - margin)).toBeLessThan(2);
-    expect(Math.abs((stepper.left + stepper.right) / 2 - vw / 2)).toBeLessThan(2);
-  });
+  for (const theme of ["light", "dark"] as const) {
+    test(`encabezado: marca y controles cerca de los bordes, pasos centrados en la pantalla · ${theme}`, async ({ page }) => {
+      for (const [w, h, edge] of [
+        [1920, 1080, 32],
+        [1440, 900, 32],
+        [1280, 720, 32],
+        [1024, 768, 32],
+        [820, 1180, 24],
+        [390, 844, 16],
+        [320, 568, 16],
+      ] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        await open(page, "#/lab/cotizador", theme);
+        const vw = await page.evaluate(() => document.documentElement.clientWidth);
+        const logo = await rect(page, '[data-testid="cot-logo"] .mc-logo');
+        const steps = await rect(page, '[data-testid="cot-stepper"] ol');
+        const controls = await rect(page, '[data-testid="cot-controls"]');
+        const head = await rect(page, "header.cot-head");
+        // Bordes: 32 px en escritorio, 24 en tablet, 16 en celular
+        expect(Math.abs(logo.left - edge), `${w}: logo al borde`).toBeLessThan(2);
+        expect(Math.abs(vw - controls.right - edge), `${w}: controles al borde`).toBeLessThan(2);
+        // Logo un 15 % más grande (19 → 22 px) sin cambiar su forma
+        expect(await page.locator('[data-testid="cot-logo"] .mc-logo').evaluate((el) => getComputedStyle(el).fontSize)).toBe("22px");
+        await expect(page.locator('[data-testid="cot-logo"] .mc-logo__dot')).toBeVisible();
+        // Pasos centrados respecto de TODA la pantalla, sin importar el ancho de los costados
+        expect(Math.abs((steps.left + steps.right) / 2 - vw / 2), `${w}: pasos centrados`).toBeLessThan(2);
+        if (w >= 1024) {
+          // Una sola fila compacta, todo alineado verticalmente y sin superposiciones
+          expect(head.height, `${w}: encabezado compacto`).toBeLessThan(84);
+          const mid = (r: { top: number; bottom: number }) => (r.top + r.bottom) / 2;
+          expect(Math.abs(mid(logo) - mid(controls)), `${w}: logo y controles alineados`).toBeLessThan(4);
+          expect(logo.right, `${w}: logo no pisa los pasos`).toBeLessThan(steps.left);
+          expect(steps.right, `${w}: pasos no pisan los controles`).toBeLessThan(controls.left);
+        } else {
+          // Tablet y celular: pasos en una segunda fila, debajo de marca y controles
+          expect(steps.top, `${w}: pasos en su propia fila`).toBeGreaterThanOrEqual(Math.max(logo.bottom, controls.bottom) - 1);
+        }
+        // Tema y «Salir» juntos
+        const toggle = await rect(page, '[data-testid="cot-controls"] [role="switch"]');
+        const salir = await rect(page, '[data-testid="cot-controls"] a');
+        expect(salir.left - toggle.right, `${w}: separación tema/Salir`).toBeGreaterThanOrEqual(8);
+        expect(salir.left - toggle.right, `${w}: separación tema/Salir`).toBeLessThanOrEqual(16);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${w}: sin scroll horizontal`).toBe(0);
+      }
+    });
+  }
 
   test("salir con respuestas pide confirmación; sin respuestas sale directo", async ({ page }) => {
     await open(page, "#/lab/cotizador");

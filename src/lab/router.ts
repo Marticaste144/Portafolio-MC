@@ -7,10 +7,10 @@ import { useEffect, useState } from "react";
  */
 export const VIEWS = [
   { id: "inicio", label: "Landing pública", description: "La página completa: presentación, servicios, proyectos, sobre mí, formación, tecnologías y contacto." },
-  { id: "cotizador", label: "Cotizador", description: "Configurador guiado por pasos, con selección múltiple y edición desde el resumen. No envía ni guarda nada." },
-  { id: "admin", label: "Administración", description: "Dashboard privado con datos demostrativos, tablas y control de importes." },
+  { id: "cotizador", label: "Cotizador", description: "Configurador guiado por pasos, con selección múltiple y edición desde el resumen. Guarda la solicitud donde el envío está habilitado (local: npm run local:up)." },
+  { id: "admin", label: "Administración", description: "Referencia de diseño del dashboard con datos demostrativos. La versión con sesión real es la ruta privada." },
   { id: "acceso", label: "Acceso", description: "Inicio de sesión, recuperación y nueva contraseña de la administración (Bloque 5)." },
-  { id: "privado", label: "Ruta privada", description: "Ruta protegida que valida la sesión y el permiso de administración contra la base (Bloque 5)." },
+  { id: "privado", label: "Ruta privada", description: "Administración con sesión real: valida la sesión y el permiso contra la base y muestra las solicitudes guardadas." },
   { id: "pdf", label: "Presupuesto PDF", description: "Referencia de cómo se traslada la identidad MC a un documento comercial." },
   { id: "sistema", label: "Sistema de diseño", description: "Tokens, tipografía, cristal, movimiento y todos los componentes con sus estados." },
   { id: "indice", label: "Índice", description: "Listado de vistas de la nueva versión." },

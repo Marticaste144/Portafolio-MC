@@ -11,6 +11,24 @@ export function Badge({ tone = "neutral", plain, children }: { tone?: Tone; plai
   return <span className={`badge ${tone === "neutral" ? "" : `badge--${tone}`} ${plain ? "badge--plain" : ""}`}>{children}</span>;
 }
 
+/* ---------------- Carga ---------------- */
+/**
+ * Indicador de carga de MC: tres cuadrados como el punto del logo. Se usa en
+ * línea, junto a un texto que dice qué está pasando (nunca solo).
+ */
+export function DotLoader({ label, className = "" }: { label?: string; className?: string }) {
+  return (
+    <span className={`inline-flex items-center gap-2.5 ${className}`} role={label ? "status" : undefined}>
+      <span className="mc-loader" aria-hidden>
+        <span />
+        <span />
+        <span />
+      </span>
+      {label && <span>{label}</span>}
+    </span>
+  );
+}
+
 /* ---------------- Stepper / progreso ---------------- */
 interface StepperProps {
   steps: string[];

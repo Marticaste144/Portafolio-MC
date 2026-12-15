@@ -40,6 +40,17 @@ export const reveal = {
 };
 
 /**
+ * Revelado escalonado de los ítems de una lista: cada uno entra 50 ms después
+ * del anterior, una sola vez. Breve (0,45 s) para no esconder contenido.
+ */
+export const revealItem = (i: number) => ({
+  initial: { opacity: 0, y: 8 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.5 },
+  transition: { duration: 0.45, ease: ease.out, delay: Math.min(i, 6) * 0.05 },
+});
+
+/**
  * Reflejo especular: escribe --mx/--my (en %) sobre el elemento según el puntero.
  * Solo en dispositivos con hover fino; escribe directamente en el estilo del
  * elemento (no en un ancestro) para no recalcular estilos de todo el árbol.

@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { open } from "./helpers";
+import { open, rect } from "./helpers";
 
 /**
  * Acceso a la administración con Auth simulado (contrato de Supabase Auth y
@@ -11,6 +11,19 @@ const AUTH = "http://127.0.0.1:54399";
 const ADMIN = { id: "00000000-0000-4000-8000-0000000000a1", email: "admin@ejemplo.test" };
 const COMUN = { id: "00000000-0000-4000-8000-0000000000b2", email: "comun@ejemplo.test" };
 const CLAVE = "clave-de-prueba-larga";
+const LEADS = [
+  {
+    id: "00000000-0000-4000-8000-00000000f101",
+    created_at: "2026-12-15T12:00:00Z",
+    status: "nuevo",
+    contact_name: "<img src=x onerror=alert(1)>",
+    business_name: "Estudio ficticio",
+    contact_channel: "whatsapp",
+    solutions: ["gestion"],
+    rubros: ["bienestar"],
+    reference_label: "muv-gimnasia-postural",
+  },
+];
 
 interface Calls {
   token: string[];
@@ -63,6 +76,12 @@ async function mockAuth(page: Page, opts: { expiresIn?: number; refreshOk?: bool
       calls.adminChecks.push(auth);
       // Simula la política RLS: solo la cuenta administradora ve su fila
       return json(200, auth.includes(ADMIN.id) ? [{ user_id: ADMIN.id, active: true }] : []);
+    }
+    if (url.pathname === "/rest/v1/leads") {
+      // RLS simulada: solo la administradora ve filas
+      const auth = req.headers()["authorization"] ?? "";
+      const rows = auth.includes(ADMIN.id) ? LEADS : [];
+      return route.fulfill({ status: 200, contentType: "application/json", headers: { "content-range": `0-${rows.length - 1}/${rows.length}` }, body: JSON.stringify(rows) });
     }
     return json(404, {});
   });
@@ -186,6 +205,10 @@ test.describe("Acceso a la administración", () => {
     expect(calls.logout).toBe(1);
     expect(await page.evaluate(() => sessionStorage.getItem("mc-admin-session"))).toBeNull();
     await expect(page.getByText("Cerraste la sesión.")).toBeVisible();
+    // Volver enseguida (durante la transición entre vistas) tampoco deja la ruta trabada
+    await page.evaluate(() => (location.hash = "#/lab/privado"));
+    await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#\/lab\/acceso\?volver=privado/);
+    await expect(page.getByLabel("Correo")).toBeVisible();
     // Volver a la ruta privada exige iniciar sesión otra vez
     await open(page, "#/lab/privado");
     await expect.poll(() => page.evaluate(() => location.hash)).toBe("#/lab/acceso?volver=privado");
@@ -228,4 +251,54 @@ test.describe("Acceso a la administración", () => {
       }
     });
   }
+
+  test("la administradora entra a la estructura de administración y ve las solicitudes con su sesión", async ({ page }) => {
+    await mockAuth(page);
+    let dialogs = 0;
+    page.on("dialog", () => dialogs++);
+    await open(page, "#/lab/acceso?volver=privado");
+    await login(page, ADMIN.email, CLAVE);
+    await expect.poll(() => page.evaluate(() => location.hash)).toBe("#/lab/privado");
+    // Estructura existente (navegación y paneles) con la cuenta y el cierre de sesión
+    await expect(page.getByRole("navigation", { name: "Administración" }).first()).toBeVisible();
+    await expect(page.getByTestId("sesion-correo")).toHaveText(ADMIN.email);
+    await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+    // Solicitudes reales (simuladas acá): el texto se muestra como texto, nunca como HTML
+    const panel = page.getByTestId("solicitudes-reales");
+    await expect(panel.getByTestId("solicitudes-total")).toHaveText("1 en total");
+    await expect(panel).toContainText("<img src=x onerror=alert(1)>");
+    await expect(panel).toContainText("Sistema de gestión");
+    await expect(panel.locator("img")).toHaveCount(0);
+    expect(dialogs).toBe(0);
+  });
+
+  test("una cuenta sin permiso no ve solicitudes ni la estructura", async ({ page }) => {
+    await mockAuth(page);
+    await open(page, "#/lab/acceso?volver=privado");
+    await login(page, COMUN.email, CLAVE);
+    // El ingreso se rechaza en el mismo formulario: nunca llega a la administración
+    await expect(page.getByRole("alert")).toHaveText("Esta cuenta no tiene acceso a la administración.");
+    expect(await page.evaluate(() => location.hash)).toMatch(/^#\/lab\/acceso/);
+    await expect(page.getByTestId("solicitudes-reales")).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Administración" })).toHaveCount(0);
+  });
+
+  test("encabezado del acceso: marca y tema cerca de los bordes, sin pasos", async ({ page }) => {
+    await mockAuth(page);
+    for (const [w, edge] of [
+      [1440, 32],
+      [820, 24],
+      [390, 16],
+    ] as const) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page, "#/lab/acceso");
+      const vw = await page.evaluate(() => document.documentElement.clientWidth);
+      const logo = await rect(page, '[data-testid="acceso-header"] .mc-logo');
+      const toggle = await rect(page, '[data-testid="acceso-header"] [role="switch"]');
+      expect(Math.abs(logo.left - edge), `${w}: logo`).toBeLessThan(2);
+      expect(Math.abs(vw - toggle.right - edge), `${w}: tema`).toBeLessThan(2);
+      expect(Math.abs((logo.top + logo.bottom) / 2 - (toggle.top + toggle.bottom) / 2), `${w}: alineación vertical`).toBeLessThan(4);
+      await expect(page.locator('[data-testid="acceso-header"] nav[aria-label="Progreso"]')).toHaveCount(0);
+    }
+  });
 });

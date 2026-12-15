@@ -7,6 +7,7 @@ import {
   groupedFeatures,
   hasErrors,
   isDirty,
+  LIMITS,
   nextStep,
   OTHER_RUBRO,
   pruneFeatures,
@@ -19,14 +20,19 @@ import {
   toggleSolution,
   UNSURE,
   validate,
+  validateAll,
   type Answers,
   type Feature,
   type SolutionId,
 } from "../cotizador/logic";
+import { buildPayload, SUBMIT_MESSAGES, type SubmitCode } from "../cotizador/submission";
+import { INTAKE_ENABLED, TURNSTILE_SITE_KEY } from "../cotizador/config";
+import { Turnstile } from "../cotizador/Turnstile";
+import { GENERAL_MESSAGE, waLink } from "../data/contact";
 import { findProject } from "../data/portfolio";
 import { dur, ease } from "../motion";
 import { href } from "../router";
-import { Button, ThemeToggle } from "../ui/Controls";
+import { Button, ButtonLink, ThemeToggle } from "../ui/Controls";
 import { Badge, Stepper, SuccessMark } from "../ui/Feedback";
 import { ChoiceCard, Checkbox, TextArea, TextField } from "../ui/Forms";
 import { Icon, type IconName } from "../ui/Icon";
@@ -54,6 +60,20 @@ const SUBTITLES = [
 const list = (items: string[]) =>
   items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
 
+/**
+ * ¿El almacenamiento real está habilitado y verificado en este entorno?
+ * Local: lo escribe «npm run local:up» en .env.local. Producción: se activa
+ * cuando la función de Vercel y la base estén configuradas (Bloque 4, con
+ * autorización). Mientras tanto el cotizador sigue como demostración.
+ */
+const SEND_TIMEOUT_MS = 15000;
+
+const codeFrom = (code: unknown, status: number): SubmitCode => {
+  if (code === "invalid" || code === "consent_required" || code === "rate_limited" || code === "captcha" || code === "unavailable") return code;
+  if (status === 429) return "rate_limited";
+  return status >= 500 || status === 0 ? "unavailable" : "invalid";
+};
+
 interface Editing {
   /** Respuestas antes de editar, para poder cancelar los cambios */
   snapshot: Answers;
@@ -80,6 +100,17 @@ export function Cotizador({ refId }: { refId: string | null }) {
   const [removed, setRemoved] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<SolutionId[]>([]);
   const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  // Envío real
+  const [sending, setSending] = useState(false);
+  const [submitError, setSubmitError] = useState<SubmitCode | null>(null);
+  const [sent, setSent] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const sendingRef = useRef(false);
+  /** Clave de envío: se mantiene mientras el contenido no cambie (un reintento no duplica). */
+  const keyRef = useRef<{ key: string; sig: string } | null>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
+  const doneRef = useRef<HTMLHeadingElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const scrollRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
@@ -120,6 +151,7 @@ export function Cotizador({ refId }: { refId: string | null }) {
   const goto = (to: number) => {
     setErrors({});
     setNotice("");
+    setSubmitError(null);
     setDir(to > step ? 1 : -1);
     setStep(to);
     setReached((r) => Math.max(r, to));
@@ -173,6 +205,69 @@ export function Cotizador({ refId }: { refId: string | null }) {
     goto(to);
   };
 
+  /**
+   * Envía la solicitud. Valida todo otra vez; si algo de un paso anterior
+   * quedó inválido, lleva a ese paso (en modo edición, para volver directo al
+   * resumen). La confirmación aparece SOLO con una respuesta exitosa del
+   * servidor; ante un error las respuestas se conservan y se puede reintentar.
+   */
+  const submit = async () => {
+    if (sendingRef.current || !INTAKE_ENABLED) return;
+    const problem = validateAll(a);
+    if (problem) {
+      if (problem.step !== SUMMARY) {
+        setEditing({ snapshot: a });
+        goto(problem.step);
+      }
+      setErrors(problem.errors);
+      revealError();
+      return;
+    }
+    if (TURNSTILE_SITE_KEY && !captcha) {
+      setSubmitError("captcha");
+      return;
+    }
+    const base = buildPayload(a, { submissionKey: "", reference: ref?.slug, website: honeypotRef.current?.value ?? "" });
+    const sig = JSON.stringify(base);
+    if (!keyRef.current || keyRef.current.sig !== sig) keyRef.current = { key: crypto.randomUUID(), sig };
+    const payload = { ...base, submissionKey: keyRef.current.key, ...(captcha ? { captchaToken: captcha } : {}) };
+
+    sendingRef.current = true;
+    setSending(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/solicitudes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string } | null;
+      if (res.ok && data?.ok === true) {
+        // Recibida: no queda ningún dato personal en memoria ni en pantalla
+        keyRef.current = null;
+        setA(EMPTY);
+        setEditing(null);
+        setSent(true);
+        requestAnimationFrame(() => doneRef.current?.focus({ preventScroll: true }));
+      } else {
+        setSubmitError(codeFrom(data?.code, res.status));
+      }
+    } catch {
+      setSubmitError("network");
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+      // Un token de Turnstile sirve una sola vez
+      if (TURNSTILE_SITE_KEY) {
+        setCaptcha("");
+        setCaptchaReset((n) => n + 1);
+      }
+    }
+  };
+
   const groups = groupedFeatures(a.solutions, a.rubros, a.features);
   const solutionTitles = a.solutions.map((id) => SOLUTIONS.find((s) => s.id === id)?.title ?? id);
   const rubroTitles = a.rubros.map((r) => (r === OTHER_RUBRO && a.rubroOtro.trim() ? a.rubroOtro.trim() : rubroLabel(r)));
@@ -190,14 +285,16 @@ export function Cotizador({ refId }: { refId: string | null }) {
     <div className="cot-shell mc-ambient flex h-[100dvh] flex-col">
       {/* 1 · Encabezado: marca a la izquierda, progreso centrado por su cuenta, controles a la derecha */}
       <header className="cot-bar cot-head z-30 shrink-0 border-b border-hairline">
-        <div className="mx-auto grid max-w-[76rem] grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-8 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:py-3">
-          <a href={href("inicio")} onClick={leave(href("inicio"))} aria-label="MC, volver al inicio" className="-m-2 justify-self-start rounded-full p-2">
-            <Logo size={19} labelled={false} />
+        {/* A todo el ancho: marca y controles cerca de los bordes; el progreso,
+            centrado respecto de la pantalla (las columnas laterales son iguales) */}
+        <div className="cot-head-grid grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)_minmax(0,1fr)] lg:px-8 lg:py-3">
+          <a href={href("inicio")} onClick={leave(href("inicio"))} aria-label="MC, volver al inicio" className="cot-logo -m-2 justify-self-start rounded-full p-2" data-testid="cot-logo">
+            <Logo size={22} labelled={false} />
           </a>
-          <div className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1">
-            <Stepper steps={[...STEPS]} current={step} reached={reached} onStepClick={editing ? undefined : (i) => (i < step ? goto(i) : onContinueTo(i))} />
+          <div className={`col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1 ${sent ? "invisible" : ""}`} data-testid="cot-stepper">
+            <Stepper steps={[...STEPS]} current={step} reached={reached} onStepClick={editing || sent ? undefined : (i) => (i < step ? goto(i) : onContinueTo(i))} />
           </div>
-          <div className="flex items-center gap-2 justify-self-end lg:col-start-3 lg:row-start-1">
+          <div className="flex items-center gap-3 justify-self-end lg:col-start-3 lg:row-start-1" data-testid="cot-controls">
             <ThemeToggle />
             <a href={href("inicio")} onClick={leave(href("inicio"))} className="btn btn--quiet btn--sm">
               Salir
@@ -209,8 +306,13 @@ export function Cotizador({ refId }: { refId: string | null }) {
       {/* 2 · Contenido: único scroll de la vista */}
       <main ref={scrollRef} id="cot-contenido" className="cot-main min-h-0 flex-1 overflow-y-auto overscroll-contain" tabIndex={-1}>
         <div className="cot-inner mx-auto w-full max-w-[60rem] px-5 pt-6 pb-8 sm:px-8 sm:pt-8">
+          {sent ? (
+            <Done headingRef={doneRef} />
+          ) : (
+          <>
+          {(!INTAKE_ENABLED || ref) && (
           <div className="cot-badges mb-5 flex flex-wrap items-center gap-2">
-            <Badge tone="brand">Demostración: no se envía ni se guarda nada</Badge>
+            {!INTAKE_ENABLED && <Badge tone="brand">Demostración: no se envía ni se guarda nada</Badge>}
             {ref && (
               <span className="badge badge--plain gap-1.5 pr-1">
                 Referencia: {ref.name}
@@ -220,6 +322,7 @@ export function Cotizador({ refId }: { refId: string | null }) {
               </span>
             )}
           </div>
+          )}
 
           <AnimatePresence mode="wait" custom={dir} initial={false}>
             <motion.section
@@ -310,7 +413,7 @@ export function Cotizador({ refId }: { refId: string | null }) {
                           transition={{ duration: dur.base, ease: ease.out }}
                           className="mt-6 max-w-md"
                         >
-                          <TextField label="¿Cuál es tu rubro?" value={a.rubroOtro} onChange={(e) => set("rubroOtro", e.target.value)} error={errors.rubroOtro} placeholder="Por ejemplo: taller de cerámica" />
+                          <TextField label="¿Cuál es tu rubro?" maxLength={LIMITS.rubroOtro} value={a.rubroOtro} onChange={(e) => set("rubroOtro", e.target.value)} error={errors.rubroOtro} placeholder="Por ejemplo: taller de cerámica" />
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -375,6 +478,8 @@ export function Cotizador({ refId }: { refId: string | null }) {
                         label="¿Necesitás algo que no está en la lista?"
                         optional
                         rows={3}
+                        maxLength={LIMITS.otherNeeds}
+                        error={errors.otherNeeds}
                         value={a.otherNeeds}
                         onChange={(e) => set("otherNeeds", e.target.value)}
                         placeholder="Contalo con tus palabras. Por ejemplo: que las profesoras vean sus horarios desde el celular."
@@ -389,8 +494,8 @@ export function Cotizador({ refId }: { refId: string | null }) {
 
                 {step === 3 && (
                   <div className="cot-contact grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                    <TextField label="Nombre" autoComplete="name" value={a.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
-                    <TextField label="Nombre del negocio" optional autoComplete="organization" value={a.business} onChange={(e) => set("business", e.target.value)} />
+                    <TextField label="Nombre" autoComplete="name" maxLength={LIMITS.name} value={a.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
+                    <TextField label="Nombre del negocio" optional autoComplete="organization" maxLength={LIMITS.business} value={a.business} onChange={(e) => set("business", e.target.value)} error={errors.business} />
                     <fieldset className="min-w-0 md:col-start-1 md:row-start-2">
                       <legend className="t-label mb-[0.4rem]">¿Por dónde preferís que te escriba?</legend>
                       <div className="flex min-h-[46px] flex-wrap items-center gap-x-6 gap-y-3">
@@ -405,7 +510,8 @@ export function Cotizador({ refId }: { refId: string | null }) {
                       type={a.channel === "whatsapp" ? "tel" : "email"}
                       inputMode={a.channel === "whatsapp" ? "tel" : "email"}
                       autoComplete={a.channel === "whatsapp" ? "tel" : "email"}
-                      hint={a.channel === "whatsapp" ? "Con código de área, sin 0 ni 15." : undefined}
+                      hint={a.channel === "whatsapp" ? "Con código de país y de área. Por ejemplo: +54 9 11 2345 6789." : undefined}
+                      maxLength={a.channel === "whatsapp" ? 24 : LIMITS.email}
                       value={a.contact}
                       onChange={(e) => set("contact", e.target.value)}
                       error={errors.contact}
@@ -417,6 +523,8 @@ export function Cotizador({ refId }: { refId: string | null }) {
                         optional
                         rows={3}
                         className="cot-notes"
+                        maxLength={LIMITS.notes}
+                        error={errors.notes}
                         value={a.notes}
                         onChange={(e) => set("notes", e.target.value)}
                         placeholder="Por ejemplo: hoy tomo los turnos por WhatsApp y se me mezclan."
@@ -470,21 +578,51 @@ export function Cotizador({ refId }: { refId: string | null }) {
                       />
                       {errors.consent && <ErrorLine text={errors.consent} />}
                     </div>
-                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <p className="t-caption flex-1 basis-[16rem]">El envío real y la protección contra spam llegan en el Bloque 4.</p>
-                      <Button variant="ghost" size="sm" onClick={() => setPreview(true)}>
-                        Previsualizar confirmación
-                      </Button>
+                    {/* Campo trampa contra robots: invisible y fuera del orden de tabulación */}
+                    <div className="sr-only" aria-hidden>
+                      <label>
+                        Sitio web
+                        <input ref={honeypotRef} type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                      </label>
                     </div>
+                    {INTAKE_ENABLED && TURNSTILE_SITE_KEY && (
+                      <div className="mt-5">
+                        <Turnstile onToken={setCaptcha} resetKey={captchaReset} />
+                      </div>
+                    )}
+                    {submitError && (
+                      <div className="mt-5 flex items-start gap-3 rounded-[var(--r-md)] bg-danger-soft px-4 py-3 text-[0.9375rem] text-fg" role="alert" data-testid="envio-error">
+                        <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-danger" />
+                        <div className="min-w-0">
+                          <p>{SUBMIT_MESSAGES[submitError]}</p>
+                          {(submitError === "rate_limited" || submitError === "unavailable" || submitError === "network") && (
+                            <a href={waLink(GENERAL_MESSAGE)} target="_blank" rel="noopener noreferrer" className="link link--brand mt-1 inline-flex min-h-11 items-center">
+                              O escribime por WhatsApp
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    {!INTAKE_ENABLED && (
+                      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <p className="t-caption flex-1 basis-[16rem]">En este entorno el envío no está conectado: se muestra la experiencia sin guardar nada.</p>
+                        <Button variant="ghost" size="sm" onClick={() => setPreview(true)}>
+                          Previsualizar confirmación
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
             </motion.section>
           </AnimatePresence>
+          </>
+          )}
         </div>
       </main>
 
       {/* 3 · Acciones: fuera del área de scroll, nunca encima del contenido */}
+      {!sent && (
       <footer className="cot-bar cot-foot z-30 shrink-0 border-t border-hairline">
         <div className="mx-auto flex max-w-[60rem] items-center justify-between gap-3 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8">
           {editing ? (
@@ -497,8 +635,8 @@ export function Cotizador({ refId }: { refId: string | null }) {
             </Button>
           )}
           {isSummary ? (
-            <Button size="lg" disabled title="El envío se implementa en el Bloque 4">
-              Enviar solicitud
+            <Button size="lg" onClick={() => void submit()} loading={sending} disabled={!INTAKE_ENABLED} title={INTAKE_ENABLED ? undefined : "El envío no está conectado en este entorno"} data-testid="enviar">
+              {sending ? "Enviando…" : "Enviar solicitud"}
             </Button>
           ) : (
             <Button size="lg" iconEnd="arrowRight" onClick={onContinue}>
@@ -507,6 +645,7 @@ export function Cotizador({ refId }: { refId: string | null }) {
           )}
         </div>
       </footer>
+      )}
 
       <Dialog
         open={leaveTo !== null}
@@ -553,11 +692,9 @@ export function Cotizador({ refId }: { refId: string | null }) {
                 <SuccessMark size={72} />
               </div>
               <h2 id="gracias" className="t-h1 mt-8 text-fg">
-                ¡Gracias por confiar en mi trabajo!
+                {DONE_TITLE}
               </h2>
-              <p className="t-lead mt-4">
-                Recibí tu solicitud. En menos de 24 horas me pondré en contacto con vos para conversar sobre tu proyecto y preparar una propuesta personalizada.
-              </p>
+              <p className="t-lead mt-4">{DONE_TEXT}</p>
               <div className="mt-8">
                 <Button variant="secondary" onClick={() => setPreview(false)} autoFocus>
                   Volver al resumen
@@ -598,5 +735,42 @@ function ErrorLine({ text, id }: { text: string; id?: string }) {
       <Icon name="alert" size={15} className="mt-[1px] shrink-0" />
       {text}
     </p>
+  );
+}
+
+const DONE_TITLE = "¡Recibí tu solicitud!";
+const DONE_TEXT =
+  "Gracias por contarme tu idea. Voy a revisar la información que me compartiste y me pondré en contacto con vos dentro de las próximas 24 horas para conversar sobre tu proyecto.";
+
+/** Confirmación: solo después de una respuesta exitosa del servidor. Sin datos personales. */
+function Done({ headingRef }: { headingRef: React.RefObject<HTMLHeadingElement | null> }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.section
+      className="cot-done text-center"
+      aria-labelledby="envio-ok"
+      initial={{ opacity: 0, y: reduce ? 0 : 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: dur.slow, ease: ease.out }}
+      data-testid="envio-ok"
+    >
+      <div className="mx-auto max-w-[34rem]">
+        <div className="flex justify-center">
+          <SuccessMark size={72} />
+        </div>
+        <h1 id="envio-ok" ref={headingRef} tabIndex={-1} className="t-h1 mt-8 text-fg outline-none">
+          {DONE_TITLE}
+        </h1>
+        <p className="t-lead mx-auto mt-4 max-w-[46ch]">{DONE_TEXT}</p>
+        <div className="mt-9 flex flex-col items-center justify-center gap-3 min-[26rem]:flex-row">
+          <ButtonLink href={href("inicio")} size="lg">
+            Volver al inicio
+          </ButtonLink>
+          <ButtonLink href={waLink(GENERAL_MESSAGE)} size="lg" variant="quiet" external icon="whatsapp">
+            Escribime por WhatsApp
+          </ButtonLink>
+        </div>
+      </div>
+    </motion.section>
   );
 }

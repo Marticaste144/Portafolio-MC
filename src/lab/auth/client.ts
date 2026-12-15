@@ -17,14 +17,26 @@ export interface AuthConfig {
   anonKey: string;
 }
 
-/** Variables públicas de Vite (VITE_*): quedan en el bundle a propósito. */
-export function readAuthConfig(env: Record<string, string | undefined> = import.meta.env): AuthConfig | null {
-  const url = env.VITE_SUPABASE_URL?.trim();
+/**
+ * Variables públicas de Vite (VITE_*): quedan en el bundle a propósito.
+ *  - Producción: https://<proyecto>.supabase.co
+ *  - Local: http://localhost o 127.0.0.1, o una ruta del mismo origen
+ *    («/supabase») que el servidor de desarrollo reenvía a Auth y a la API
+ *    locales (ver vite.config.ts y npm run local:up).
+ */
+export function readAuthConfig(
+  env: Record<string, string | undefined> = import.meta.env,
+  origin: string | undefined = globalThis.location?.origin,
+): AuthConfig | null {
+  const raw = env.VITE_SUPABASE_URL?.trim();
   const anonKey = env.VITE_SUPABASE_ANON_KEY?.trim();
-  if (!url || !anonKey) return null;
+  if (!raw || !anonKey) return null;
+  const url = raw.replace(/\/$/, "");
+  // Ruta del mismo origen: solo letras, números y guiones (nada de «//» ni «..»)
+  if (/^\/[a-z0-9-]+$/.test(url)) return origin && /^https?:\/\/[^\s/]+$/.test(origin) ? { url: `${origin}${url}`, anonKey } : null;
   // https en producción; http solo para la máquina local
-  if (!/^https:\/\/[^\s/]+$/.test(url.replace(/\/$/, "")) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url.replace(/\/$/, ""))) return null;
-  return { url: url.replace(/\/$/, ""), anonKey };
+  if (!/^https:\/\/[^\s/]+$/.test(url) && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url)) return null;
+  return { url, anonKey };
 }
 
 export class AuthError extends Error {
@@ -104,3 +116,35 @@ export function createAuthClient(cfg: AuthConfig, f: Fetch = (...a) => fetch(...
 }
 
 export type AuthClient = ReturnType<typeof createAuthClient>;
+
+/**
+ * Lectura autorizada de la API REST con el JWT de la sesión. Lo que se ve lo
+ * decide RLS en la base: con una cuenta sin permiso la respuesta es vacía.
+ * Devuelve las filas y el total exacto (encabezado Content-Range).
+ */
+export async function restSelect<T>(
+  cfg: AuthConfig,
+  accessToken: string,
+  table: string,
+  query: Record<string, string>,
+  f: Fetch = (...a) => fetch(...a),
+): Promise<{ rows: T[]; total: number | null }> {
+  if (!/^[a-z_]+$/.test(table)) throw new AuthError("unknown");
+  let res: Response;
+  try {
+    res = await f(`${cfg.url}/rest/v1/${table}?${new URLSearchParams(query)}`, {
+      method: "GET",
+      headers: { apikey: cfg.anonKey, Authorization: `Bearer ${accessToken}`, Prefer: "count=exact" },
+      credentials: "omit",
+      cache: "no-store",
+    });
+  } catch {
+    throw new AuthError("network");
+  }
+  if (res.status === 401) throw new AuthError("expired");
+  if (!res.ok) throw new AuthError(classifyAuthError(res.status));
+  const rows = (await res.json().catch(() => [])) as T[];
+  const range = res.headers.get("content-range");
+  const total = range && /\/\d+$/.test(range) ? Number(range.split("/")[1]) : null;
+  return { rows: Array.isArray(rows) ? rows : [], total };
+}

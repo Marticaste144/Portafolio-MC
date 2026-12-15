@@ -55,15 +55,25 @@ function Notice({ tone, children }: { tone: "info" | "danger" | "ok"; children: 
   );
 }
 
+/** Encabezado del acceso: misma distribución que el cotizador (sin pasos). */
+export function AccessHeader({ children }: { children?: React.ReactNode }) {
+  return (
+    <header className="flex w-full items-center justify-between gap-4 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-6 lg:px-8" data-testid="acceso-header">
+      <a href={href("inicio")} aria-label="MC, volver al inicio" className="-m-2 rounded-full p-2">
+        <Logo size={22} labelled={false} />
+      </a>
+      <div className="flex items-center gap-3">
+        <ThemeToggle />
+        {children}
+      </div>
+    </header>
+  );
+}
+
 export function AccessShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mc-ambient flex min-h-[100dvh] flex-col">
-      <header className="mx-auto flex w-full max-w-[76rem] items-center justify-between px-5 py-4 sm:px-8">
-        <a href={href("inicio")} aria-label="MC, volver al inicio" className="-m-2 rounded-full p-2">
-          <Logo size={19} labelled={false} />
-        </a>
-        <ThemeToggle />
-      </header>
+    <div className="acc-shell mc-ambient flex min-h-[100dvh] flex-col">
+      <AccessHeader />
       <main className="grid flex-1 place-items-center px-5 pb-16 sm:px-8">
         <section aria-labelledby="acceso-titulo" className="slab w-full max-w-[26rem] rounded-[var(--r-xl)] p-6 sm:p-8">
           <h1 id="acceso-titulo" className="t-h2 text-fg">
@@ -81,7 +91,8 @@ export function Unconfigured() {
     <AccessShell title="Administración">
       <div className="mt-5">
         <Notice tone="info">
-          La autenticación todavía no está conectada en este entorno. Falta configurar el proyecto de Supabase (ver docs/arquitectura/entorno-local.md).
+          Este entorno no tiene Supabase configurado. Para usar la administración en local: <code className="font-code text-[0.875em]">npm run local:up</code>, después{" "}
+          <code className="font-code text-[0.875em]">npm run local:admin</code> y reiniciá el servidor de desarrollo.
         </Notice>
       </div>
     </AccessShell>
@@ -211,7 +222,7 @@ export function Acceso() {
             <TextField label="Repetí la contraseña" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
             {formError && <Notice tone="danger">{formError}</Notice>}
             <Button type="submit" loading={busy}>
-              Guardar contraseña
+              {busy ? "Guardando…" : "Guardar contraseña"}
             </Button>
           </form>
         )}
@@ -235,7 +246,7 @@ export function Acceso() {
             <TextField name="email" label="Correo" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
             {formError && <Notice tone="danger">{formError}</Notice>}
             <Button type="submit" loading={busy}>
-              Enviar enlace
+              {busy ? "Enviando…" : "Enviar enlace"}
             </Button>
             <Button variant="quiet" icon="arrowLeft" onClick={() => (setMode("login"), setFormError(null))}>
               Volver
@@ -282,7 +293,7 @@ export function Acceso() {
           </p>
         )}
         <Button type="submit" loading={busy} disabled={wait > 0 || state.status === "loading"}>
-          Iniciar sesión
+          {busy ? "Ingresando…" : "Iniciar sesión"}
         </Button>
       </form>
       <button type="button" className="link mt-5 inline-flex min-h-11 items-center text-[0.9375rem]" onClick={() => (setMode("recover"), setFormError(null))}>

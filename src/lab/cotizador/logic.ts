@@ -273,18 +273,79 @@ export function pruneFeatures(selected: string[], solutions: SolutionId[]): { ke
   };
 }
 
+/**
+ * Límites de cada campo. Son los mismos que aplican el servidor y la base
+ * (supabase/migrations/*_solicitudes.sql): ningún texto se recorta en silencio.
+ */
+export const LIMITS = {
+  name: 120,
+  business: 160,
+  email: 254,
+  phoneMin: 8,
+  phoneMax: 15,
+  rubroOtro: 120,
+  otherNeeds: 2000,
+  notes: 2000,
+} as const;
+
+/** Mismo criterio que la base: algo@dominio.tld, sin espacios. */
+export const EMAIL_RE = /^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/;
+
+/**
+ * Número de WhatsApp en formato internacional, solo dígitos (E.164 sin «+»).
+ * Acepta espacios, guiones, paréntesis, puntos y el prefijo «+» o «00».
+ * No asume país: cualquier número de 8 a 15 dígitos es válido.
+ */
+export function normalizeWhatsapp(raw: string): string {
+  const t = raw.trim();
+  const digits = t.replace(/\D/g, "");
+  return t.startsWith("00") ? digits.slice(2) : digits;
+}
+
+/** Error del dato de contacto según el canal, o null si es válido. */
+export function contactError(channel: Answers["channel"], raw: string): string | null {
+  const v = raw.trim();
+  if (channel === "email") {
+    if (!v) return "Necesito un correo para responderte.";
+    if (v.length > LIMITS.email) return "El correo es demasiado largo. Revisalo.";
+    if (!EMAIL_RE.test(v)) return "Revisá el correo: falta la @ o el dominio.";
+    return null;
+  }
+  if (!v) return "Necesito un número para escribirte por WhatsApp.";
+  if (/[^\d\s+()\-.]/.test(v) || v.indexOf("+") > 0) return "El número solo puede tener dígitos, espacios, guiones y el + inicial.";
+  const n = normalizeWhatsapp(v).length;
+  if (n < LIMITS.phoneMin || n > LIMITS.phoneMax) return "Revisá el número: incluí el código de país y de área. Por ejemplo: +54 9 11 2345 6789.";
+  return null;
+}
+
+const tooLong = (v: string, max: number) => v.trim().length > max;
+
 export function validate(step: number, a: Answers): Record<string, string> {
   const e: Record<string, string> = {};
   if (step === 0 && a.solutions.length === 0) e.solutions = "Elegí al menos una opción. Si no lo tenés claro, elegí «Todavía no sé».";
   if (step === 1 && a.rubros.length === 0) e.rubros = "Elegí el rubro más parecido al tuyo. Podés marcar más de uno.";
   if (step === 1 && a.rubros.includes(OTHER_RUBRO) && !a.rubroOtro.trim()) e.rubroOtro = "Contame brevemente a qué se dedica tu negocio.";
+  if (step === 1 && tooLong(a.rubroOtro, LIMITS.rubroOtro)) e.rubroOtro = `Usá hasta ${LIMITS.rubroOtro} caracteres.`;
+  if (step === 2 && tooLong(a.otherNeeds, LIMITS.otherNeeds)) e.otherNeeds = `Usá hasta ${LIMITS.otherNeeds} caracteres. Lo demás lo vemos en la charla.`;
   if (step === 3) {
     if (!a.name.trim()) e.name = "Necesito tu nombre para responderte.";
-    if (a.channel === "email" && !/^\S+@\S+\.\S+$/.test(a.contact.trim())) e.contact = "Revisá el correo: falta la @ o el dominio.";
-    if (a.channel === "whatsapp" && a.contact.replace(/\D/g, "").length < 8) e.contact = "Ingresá un número con código de área, por ejemplo 11 2345 6789.";
+    else if (tooLong(a.name, LIMITS.name)) e.name = `Usá hasta ${LIMITS.name} caracteres.`;
+    if (tooLong(a.business, LIMITS.business)) e.business = `Usá hasta ${LIMITS.business} caracteres.`;
+    const c = contactError(a.channel, a.contact);
+    if (c) e.contact = c;
+    if (tooLong(a.notes, LIMITS.notes)) e.notes = `Usá hasta ${LIMITS.notes} caracteres. Lo demás lo vemos en la charla.`;
   }
   if (step === SUMMARY && !a.consent) e.consent = "Necesito tu consentimiento para guardar estos datos y contactarte.";
   return e;
+}
+
+/** Todos los pasos juntos: lo que se revisa otra vez antes de enviar. */
+export function validateAll(a: Answers): { step: number; errors: Record<string, string> } | null {
+  for (let step = 0; step <= SUMMARY; step++) {
+    const errors = validate(step, a);
+    if (hasErrors(errors)) return { step, errors };
+  }
+  return null;
 }
 
 export const hasErrors = (e: Record<string, string>) => Object.values(e).some(Boolean);

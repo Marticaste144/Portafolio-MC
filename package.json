@@ -17,7 +17,14 @@
     "db:test": "node scripts/db/local.mjs test",
     "db:test:auth": "node scripts/db/local.mjs reset && node scripts/db/auth-integration.mjs",
     "db:down": "node scripts/db/local.mjs down",
-    "test:security": "npm run build && node scripts/security/scan.mjs bundle && node scripts/security/scan.mjs history && playwright test -c playwright.security.config.ts"
+    "local:up": "node scripts/dev/local-stack.mjs up",
+    "local:admin": "node scripts/dev/local-stack.mjs admin",
+    "local:status": "node scripts/dev/local-stack.mjs status",
+    "local:unblock": "node scripts/dev/local-stack.mjs unblock",
+    "local:down": "node scripts/dev/local-stack.mjs down",
+    "local:destroy": "node scripts/dev/local-stack.mjs destroy",
+    "test:local": "playwright test -c playwright.local.config.ts",
+    "test:security": "tsc -b && vite build --mode security && node scripts/security/scan.mjs bundle && node scripts/security/scan.mjs history && playwright test -c playwright.security.config.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

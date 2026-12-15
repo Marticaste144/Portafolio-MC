@@ -10,6 +10,7 @@ const PATHS = {
   monitor: "M3.5 5.5h17v11h-17zM9 20h6M12 16.5V20",
   arrowRight: "M5 12h14M13 6l6 6-6 6",
   arrowLeft: "M19 12H5M11 18l-6-6 6-6",
+  logout: "M10 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H10M15 8l4 4-4 4M19 12H9",
   arrowUpRight: "M7 17 17 7M8 7h9v9",
   check: "m5 12.5 4.5 4.5L19 7.5",
   x: "M6 6l12 12M18 6 6 18",

@@ -128,7 +128,13 @@ function SlaBadge({ hours, status }: { hours: number; status: ReqStatus }) {
   );
 }
 
-export function Admin() {
+/** Cuenta con sesión real (ruta privada). Sin ella, la vista es la referencia de diseño. */
+export interface AdminAccount {
+  email: string;
+  onSignOut: () => void;
+}
+
+export function Admin({ account, children }: { account?: AdminAccount; children?: ReactNode } = {}) {
   const toast = useToast();
   const [drawer, setDrawer] = useState(false);
   const [filter, setFilter] = useState<"todas" | ReqStatus>("todas");
@@ -219,6 +225,16 @@ export function Admin() {
                 )}
               />
               <ThemeToggle className="ml-1" />
+              {account && (
+                <div className="ml-1 flex items-center gap-2 border-l border-hairline pl-2 sm:ml-2 sm:pl-3">
+                  <span className="hidden max-w-[16rem] truncate text-[0.875rem] text-fg-2 md:inline" data-testid="sesion-correo" title={account.email}>
+                    {account.email}
+                  </span>
+                  <Button variant="quiet" size="sm" icon="logout" onClick={account.onSignOut} className="max-sm:!w-9 max-sm:!px-0" aria-label="Cerrar sesión">
+                    <span className="max-sm:sr-only">Cerrar sesión</span>
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -231,6 +247,8 @@ export function Admin() {
             </div>
             <Badge tone="warn">Datos demostrativos: no son clientes ni importes reales</Badge>
           </div>
+
+          {children}
 
           <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-12">
             {/* Para hoy */}

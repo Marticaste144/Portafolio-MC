@@ -113,7 +113,8 @@ Las tres familias son locales, están en `/public/fonts` y tienen licencia SIL O
   - Cada eje suma dos senos de períodos que no son múltiplos entre sí. El movimiento es continuo, sin saltos, y no se repite de forma perceptible.
   - Inclinación máxima: ±10,4° en Y y ±5,3° en X.
   - **No responde al cursor.**
-  - **Sin botón de pausa.** Cumple WCAG 2.2.2 por duración: se mueve 4,8 s (`MOTION_SECONDS`, menos de los 5 s del criterio) con una envolvente `sin²` que vuelve suave a la pose de reposo, y queda quieta. Se vuelve a reproducir cuando la portada reentra en pantalla (IntersectionObserver, umbral 0,35) y se detiene si la pestaña se oculta. `data-running` indica el estado.
+  - **Continuo y sin control de pausa** (pedido explícito): arranca desde la pose de reposo con una rampa de 4 s y después no se detiene. `SPEED` 0,7; menos de 3,5 °/s. Se pausa sin que se note fuera de pantalla (IntersectionObserver, umbral 0) o con la pestaña oculta, y retoma desde la misma pose. `data-running` indica el estado.
+  - **WCAG 2.2.2:** un movimiento continuo sin control no cumple el criterio. Alternativas y recomendación en [docs/rediseno/animacion-portada.md](docs/rediseno/animacion-portada.md); pendiente de decisión.
   - Con movimiento reducido queda quieta desde el inicio.
 - **Dispositivos de proyectos:**
   - Computadora al 77 % del ancho y celular al 19 %, a la derecha y alineado a la base. El celular nunca tapa la pantalla.
@@ -138,8 +139,15 @@ Las tres familias son locales, están en `/public/fonts` y tienen licencia SIL O
 - Nada aparece desde `scale(0)`.
 - Las acciones de teclado no se animan.
 
+**Microinteracciones (Bloque 4):**
+- Botón principal: sube 1 px y gana sombra violeta al hover; la flecha final avanza 2 px. Presionar siempre gana al hover (`scale(0.97)`).
+- Tarjetas seleccionables: suben 1 px al hover, `scale(0.985)` al presionar y un pulso breve (260 ms) al quedar elegidas.
+- Apariciones al hacer scroll: listas de «Sobre mí» y pasos de contacto con `revealItem(i)` (fundido + 8 px, una sola vez, escalonado de 50 ms hasta 6 ítems). Sin escuchar el scroll de la ventana.
+- **Indicador de carga `mc-loader`:** tres cuadrados que repiten el punto de «MC.», con una onda de 960 ms. Dentro de un botón hereda el color del texto; fuera, violeta. `DotLoader` lo combina con un texto («Verificando la sesión…»). Nunca bloquea la pantalla entera.
+- Sin cursores personalizados ni secuestro del scroll.
+
 **Movimiento reducido:**
-- Se quitan los desplazamientos y quedan fundidos breves.
+- Se quitan los desplazamientos y quedan fundidos breves. El indicador de carga solo cambia de opacidad.
 - El cambio de tema es instantáneo.
 - El scroll interno es inmediato.
 
@@ -232,7 +240,7 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 ## 11. Cotizador
 
 **Distribución en tres zonas** (`views/Cotizador.tsx`):
-- Encabezado: logo alineado con el margen general (`max-w-[76rem]`, `px-5`/`px-8`), progreso centrado por su cuenta (`grid 1fr · 34rem · 1fr`) y tema + «Salir» a la derecha. En celular y tablet, el progreso pasa a una segunda fila.
+- Encabezado a todo el ancho: logo de 22 px (antes 19) a 32 px del borde en escritorio, 24 en tablet y 16 en celular; pasos centrados respecto de la pantalla (`grid minmax(0,1fr) · 34rem · minmax(0,1fr)`, columnas laterales iguales); tema y «Salir» juntos (12 px) cerca del borde derecho. En celular y tablet, los pasos pasan a una segunda fila.
 - Centro: el único scroll de la vista. Ocupa exactamente el espacio entre las barras, así que ninguna barra tapa contenido y no hay doble scroll.
 - Barra de acciones: «Atrás» y «Continuar» / «Enviar solicitud», siempre a la vista, con área segura.
 - Por debajo de 34rem de alto (teclado en horizontal, zoom alto) vuelve al scroll de la página, con la barra de acciones fija al final del flujo.
@@ -249,6 +257,13 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 **Paso de contacto:**
 - Entra completo sin scroll en notebooks y escritorio (verificado de 1024 × 640 a 1920 × 1080, y hasta 1280 × 600). Desde 768 px: nombre y negocio arriba; medio de contacto y dato a la izquierda; comentarios a la derecha ocupando las dos filas. En alturas bajas se compactan márgenes y el alto mínimo del área de comentarios. En celular y pantallas muy bajas se permite el scroll del centro. Nunca `overflow: hidden`.
 
+**Envío y confirmación** (detalle técnico en [docs/arquitectura/cotizador.md](docs/arquitectura/cotizador.md)):
+- «Enviar solicitud» revalida todo; si algo falla en un paso anterior, lleva a ese paso en modo edición.
+- Mientras envía: «Enviando…» con `mc-loader`, `aria-busy`, sin otro clic posible y sin cambiar el tamaño del botón.
+- Error: mensaje claro en el resumen (`role="alert"`), respuestas intactas y reintento con la misma clave. En límite, servidor caído o sin conexión, ofrece WhatsApp.
+- Éxito, solo tras la respuesta del servidor: «¡Recibí tu solicitud!», la promesa de contacto en 24 horas, marca de éxito animada, «Volver al inicio» y WhatsApp como opción secundaria. Sin datos personales ni precios; el foco va al título.
+- La insignia «Demostración» y la vista previa de la confirmación solo aparecen donde el envío no está conectado (`VITE_INTAKE_ENABLED`).
+
 **Edición desde el resumen:**
 - «Continuar» vuelve directo al resumen.
 - Si un cambio de soluciones invalida funciones elegidas, se quitan, se avisa cuáles fueron y se lleva solo al paso de funciones.
@@ -264,12 +279,12 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 | Violeta | Acción principal, detalles | Acción principal, foco, estado activo |
 
 **Acceso** (`#/lab/acceso`, `views/Acceso.tsx`):
-- Pantalla centrada y sobria, con el logo, una tarjeta de cristal y el selector de tema. Sin enlace de registro.
+- Pantalla centrada y sobria, con una tarjeta de cristal. Encabezado equivalente al del cotizador, sin pasos: logo y tema cerca de los bordes (32/24/16 px). Sin enlace de registro.
 - Modos: ingreso, recuperar contraseña, correo enviado, nueva contraseña y contraseña actualizada. Mensajes genéricos que no revelan si un correo existe; espera progresiva tras 3 intentos fallidos con cuenta regresiva visible.
 - Avisos de sesión vencida y de sesión cerrada.
 - Sin variables de Supabase muestra «Acceso no configurado».
 
-**Ruta privada** (`#/lab/privado`, `views/Privado.tsx`): sin sesión redirige al acceso; con sesión sin permiso muestra «Sin acceso»; con permiso, un marcador con la cuenta, el permiso y el cierre de sesión. La administración real se diseña en el Bloque 6.
+**Ruta privada** (`#/lab/privado`, `views/Privado.tsx`): sin sesión redirige al acceso (también si se vuelve durante la transición entre vistas); una cuenta sin permiso no pasa del formulario. Con permiso muestra la estructura de administración existente con la cuenta y «Cerrar sesión» en el encabezado (solo ícono en celular), y un panel con las últimas solicitudes reales del cotizador (nombre, negocio, soluciones, rubros, canal, fecha y estado; sin el dato de contacto). La bandeja completa es del Bloque 7; los módulos, del Bloque 6.
 
 ## 13. Responsive y accesibilidad
 

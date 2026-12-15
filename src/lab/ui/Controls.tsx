@@ -47,7 +47,15 @@ export function Button({
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading ? <span className="btn__spinner" aria-hidden /> : icon && <Icon name={icon} size={size === "sm" ? 16 : 18} />}
+      {loading ? (
+        <span className="mc-loader" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </span>
+      ) : (
+        icon && <Icon name={icon} size={size === "sm" ? 16 : 18} />
+      )}
       {iconOnly ? null : children}
       {!loading && iconEnd && <Icon name={iconEnd} size={size === "sm" ? 16 : 18} />}
     </button>

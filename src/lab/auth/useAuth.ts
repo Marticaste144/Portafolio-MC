@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AuthError, createAuthClient, readAuthConfig, type AuthClient } from "./client";
+import { AuthError, createAuthClient, readAuthConfig, type AuthClient, type AuthConfig } from "./client";
 import { isExpired, refreshDelay, type AuthErrorKind, type Session } from "./session";
 
 /**
@@ -38,10 +38,16 @@ function save(s: Session | null) {
   }
 }
 
+let sharedCfg: AuthConfig | null | undefined;
 let shared: AuthClient | null | undefined;
+/** Configuración pública de Supabase (URL + clave anon), o null si falta. */
+export function authConfig(): AuthConfig | null {
+  if (sharedCfg === undefined) sharedCfg = readAuthConfig();
+  return sharedCfg;
+}
 export function authClient(): AuthClient | null {
   if (shared === undefined) {
-    const cfg = readAuthConfig();
+    const cfg = authConfig();
     shared = cfg ? createAuthClient(cfg) : null;
   }
   return shared;
