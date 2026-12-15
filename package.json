@@ -11,7 +11,13 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "test:e2e:responsive": "playwright test responsive",
-    "test:all": "npm test && npm run test:e2e"
+    "test:all": "npm test && npm run test:e2e && npm run db:test && npm run test:security",
+    "db:up": "node scripts/db/local.mjs up",
+    "db:reset": "node scripts/db/local.mjs reset",
+    "db:test": "node scripts/db/local.mjs test",
+    "db:test:auth": "node scripts/db/local.mjs reset && node scripts/db/auth-integration.mjs",
+    "db:down": "node scripts/db/local.mjs down",
+    "test:security": "npm run build && node scripts/security/scan.mjs bundle && node scripts/security/scan.mjs history && playwright test -c playwright.security.config.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

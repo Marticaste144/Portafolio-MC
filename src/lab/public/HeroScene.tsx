@@ -1,22 +1,18 @@
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { spring } from "../motion";
-import { Icon } from "../ui/Icon";
-import { Tooltip } from "../ui/Overlays";
-import { ambientPose, BASE_X, BASE_Y } from "./ambient";
+import { BASE_X, BASE_Y, MOTION_SECONDS, REST_POSE, settlingPose } from "./ambient";
 
 /**
  * Escena de la portada: el recorrido de un proyecto propio en capas
  * (diseño → código → interfaz) y el punto de MC extruido como cubo de cristal.
  *
- * Movimiento ambiental autónomo: la escena se balancea sola, lenta y continua,
- * como si alguien moviera el cursor con calma. No responde al puntero: pasar
- * el mouse por encima no la frena, ni la acelera, ni le cambia la dirección.
- * El bucle corre solo cuando la escena está en pantalla y la pestaña visible;
- * con movimiento reducido o en pausa, la escena queda quieta. La pausa es un
- * control de ícono discreto en la esquina de la escena.
+ * Movimiento ambiental autónomo: la escena se balancea sola, como si alguien
+ * moviera el cursor con calma, y no responde al puntero. Cada pasada dura menos
+ * de 5 segundos y termina asentada en la pose de reposo (WCAG 2.2.2 sin
+ * necesidad de un control de pausa). Una pasada nueva empieza solo cuando la
+ * portada vuelve a entrar en pantalla. Con movimiento reducido, quieta.
  */
-const PAUSE_KEY = "mc-ambient-paused";
 
 function Pane({
   z,
@@ -76,21 +72,11 @@ function Face({ transform, light }: { transform: string; light: number }) {
   );
 }
 
-function readPaused() {
-  try {
-    return localStorage.getItem(PAUSE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 export function HeroScene() {
   const reduce = useReducedMotion();
-  const [paused, setPaused] = useState(readPaused);
   const rootRef = useRef<HTMLDivElement>(null);
-  const timeRef = useRef(0);
 
-  const base = ambientPose(0);
+  const base = REST_POSE;
   const rotateY = useMotionValue(base.rotateY);
   const rotateX = useMotionValue(base.rotateX);
   const originX = useMotionValue(base.originX);
@@ -103,69 +89,72 @@ export function HeroScene() {
   const specX = useTransform(rotateY, (v) => `${30 - ((v - BASE_Y) / 10.4) * 40}%`);
   const specY = useTransform(rotateX, (v) => `${-20 + ((v - BASE_X) / 5.3) * 30}%`);
 
-  const running = !reduce && !paused;
-
   useEffect(() => {
-    if (!running) return;
+    if (reduce) return;
     const el = rootRef.current;
     if (!el) return;
     let frame = 0;
-    let last = 0;
-    let onScreen = true;
+    let startedAt = 0;
+    let armed = true; // una pasada por entrada en pantalla
 
-    const tick = (now: number) => {
-      // El tiempo solo avanza mientras corre: al reanudar sigue desde donde quedó
-      const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
-      last = now;
-      timeRef.current += dt;
-      const p = ambientPose(timeRef.current);
+    const apply = (t: number) => {
+      const p = settlingPose(t);
       rotateY.set(p.rotateY);
       rotateX.set(p.rotateX);
       originX.set(p.originX);
       originY.set(p.originY);
       cubeY.set(p.cubeY);
       cubeX.set(p.cubeX);
+    };
+    const tick = (now: number) => {
+      if (!startedAt) startedAt = now;
+      const t = (now - startedAt) / 1000;
+      apply(t);
+      if (t < MOTION_SECONDS) frame = requestAnimationFrame(tick);
+      else {
+        frame = 0;
+        el.dataset.running = "false";
+      }
+    };
+    const play = () => {
+      if (!armed || frame || document.visibilityState !== "visible") return;
+      armed = false;
+      startedAt = 0;
+      el.dataset.running = "true";
       frame = requestAnimationFrame(tick);
     };
-    const start = () => {
-      if (frame || !onScreen || document.visibilityState !== "visible") return;
-      last = 0;
-      frame = requestAnimationFrame(tick);
-    };
-    const stop = () => {
+    const settle = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      apply(MOTION_SECONDS);
+      el.dataset.running = "false";
     };
 
-    const io = new IntersectionObserver(([e]) => {
-      onScreen = e.isIntersecting;
-      if (onScreen) start();
-      else stop();
-    });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) play();
+        else {
+          // Fuera de pantalla: queda en reposo y lista para la próxima entrada
+          settle();
+          armed = true;
+        }
+      },
+      { threshold: 0.35 },
+    );
     io.observe(el);
-    const onVisibility = () => (document.visibilityState === "visible" ? start() : stop());
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") settle();
+    };
     document.addEventListener("visibilitychange", onVisibility);
-    start();
     return () => {
-      stop();
+      cancelAnimationFrame(frame);
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [running, rotateY, rotateX, originX, originY, cubeY, cubeX]);
-
-  const togglePause = () => {
-    const next = !paused;
-    setPaused(next);
-    try {
-      localStorage.setItem(PAUSE_KEY, next ? "1" : "0");
-    } catch {
-      /* sin persistencia */
-    }
-  };
+  }, [reduce, rotateY, rotateX, originX, originY, cubeY, cubeX]);
 
   return (
-    <div className="hero-wrap relative">
-      <div ref={rootRef} className="hero-scene relative aspect-[1/0.9] w-full [container-type:inline-size]" data-running={running} aria-hidden>
+    <div ref={rootRef} className="hero-scene relative aspect-[1/0.9] w-full [container-type:inline-size]" data-running="false" aria-hidden>
         {/* Luz ambiental: un único foco violeta detrás del cubo, más una sombra de contacto */}
         <div className="absolute top-[40%] left-[54%] size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,var(--ambient-violet),transparent)] blur-[2cqi]" />
         <div className="absolute bottom-[3%] left-[12%] h-[9%] w-[76%] rounded-[50%] bg-[radial-gradient(closest-side,hsl(var(--shadow-hue)/0.32),transparent)] blur-[1.5cqi]" />
@@ -255,29 +244,6 @@ export function HeroScene() {
             </motion.div>
           </motion.div>
         </motion.div>
-      </div>
-
-      {/*
-        Pausa del movimiento continuo (WCAG 2.2.2): un control de ícono sobre la
-        esquina de la escena, sin texto visible ni espacio propio. Tiene nombre
-        accesible, estado y tooltip; se recuerda entre visitas. Con movimiento
-        reducido no hace falta: la escena ya está quieta.
-      */}
-      {!reduce && (
-        <div className="absolute right-[3%] bottom-[2%] z-[4]">
-          <Tooltip content={paused ? "Reanudar animación" : "Pausar animación"} side="top">
-          <button
-            type="button"
-            onClick={togglePause}
-            aria-pressed={paused}
-            aria-label="Pausar la animación de la portada"
-            className="scene-pause glass glass--quiet press grid size-8 place-items-center rounded-full text-fg-2"
-          >
-            <Icon name={paused ? "play" : "pause"} size={14} className="relative z-[2]" />
-          </button>
-          </Tooltip>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,86 +1,66 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useId, useState } from "react";
 import { profile } from "../../data/profile";
-import { EDUCATION, LANGUAGES, TECH } from "../data/about";
-import { ease, reveal } from "../motion";
-import { Icon } from "../ui/Icon";
+import { AREAS, EDUCATION, LANGUAGES, TECH, type AreaIcon } from "../data/about";
+import { reveal } from "../motion";
+import { Icon, type IconName } from "../ui/Icon";
 
 /*
  * Sobre mí: ingeniería y creatividad como una sola forma de trabajar.
- * La parte creativa no se declara con una ilustración: se ve en el diseño. La
- * única figura es la curva de movimiento real de este sitio, dibujada como se
- * diseña (con sus manejadores) y escrita como se programa.
+ * Sin ilustraciones ni figuras técnicas: la parte creativa se ve en el diseño
+ * del sitio. Debajo, dos columnas compactas (formación / áreas) y el perfil
+ * técnico completo en un desplegable para quien lo quiera ver.
  */
 
-/** Curva --ease-out del sistema: cubic-bezier(0.23, 1, 0.32, 1). */
-const P = { x0: 64, y0: 236, w: 232, h: 200 };
-const pt = (x: number, y: number) => [P.x0 + x * P.w, P.y0 - y * P.h] as const;
-const [ax, ay] = pt(0, 0);
-const [c1x, c1y] = pt(0.23, 1);
-const [c2x, c2y] = pt(0.32, 1);
-const [bx, by] = pt(1, 1);
+const AREA_ICON: Record<AreaIcon, IconName> = {
+  design: "design",
+  code: "code",
+  shield: "shield",
+  plug: "plug",
+  gauge: "gauge",
+};
 
-function EasingStudy() {
-  const reduce = useReducedMotion();
-  const draw = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { pathLength: 0 },
-          whileInView: { pathLength: 1 },
-          viewport: { once: true, amount: 0.6 },
-          transition: { duration: 1.1, ease: ease.inOut, delay },
-        };
+function TechDisclosure() {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
   return (
-    <figure className="min-w-0">
-      <div className="slab relative overflow-hidden rounded-[var(--r-xl)]">
-        <svg viewBox="0 0 360 288" className="block h-auto w-full" role="img" aria-labelledby="curva-titulo">
-          <title id="curva-titulo">Curva de aceleración cubic-bezier(0.23, 1, 0.32, 1), con sus dos puntos de control</title>
-          <defs>
-            <pattern id="cuadricula" width="16" height="16" patternUnits="userSpaceOnUse">
-              <path d="M16 0H0V16" fill="none" stroke="var(--mc-hairline)" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="360" height="288" fill="url(#cuadricula)" opacity="0.7" />
-          {/* Ejes */}
-          <path d={`M${ax} ${P.y0 - P.h - 8}V${ay}H${bx + 8}`} fill="none" stroke="var(--mc-hairline-strong)" strokeWidth="1.25" />
-          <text x={ax} y={ay + 22} className="fill-fg-3 font-code text-[10px]">
-            tiempo
-          </text>
-          <text x={ax - 12} y={P.y0 - P.h - 14} className="fill-fg-3 font-code text-[10px]">
-            avance
-          </text>
-          {/* Recorrido lineal de referencia */}
-          <path d={`M${ax} ${ay}L${bx} ${by}`} stroke="var(--mc-hairline-strong)" strokeWidth="1" strokeDasharray="3 5" />
-          {/* Manejadores */}
-          <motion.path d={`M${ax} ${ay}L${c1x} ${c1y}`} stroke="var(--mc-fg-3)" strokeWidth="1.25" fill="none" {...draw(0.1)} />
-          <motion.path d={`M${bx} ${by}L${c2x} ${c2y}`} stroke="var(--mc-fg-3)" strokeWidth="1.25" fill="none" {...draw(0.1)} />
-          {/* La curva */}
-          <motion.path
-            d={`M${ax} ${ay}C${c1x} ${c1y} ${c2x} ${c2y} ${bx} ${by}`}
-            fill="none"
-            stroke="var(--mc-brand)"
-            strokeWidth="3"
-            strokeLinecap="round"
-            {...draw(0.35)}
-          />
-          {/* Puntos: extremos redondos, controles cuadrados (el punto de MC) */}
-          <circle cx={ax} cy={ay} r="4.5" fill="var(--mc-canvas)" stroke="var(--mc-fg)" strokeWidth="1.5" />
-          <circle cx={bx} cy={by} r="4.5" fill="var(--mc-canvas)" stroke="var(--mc-fg)" strokeWidth="1.5" />
-          <rect x={c1x - 5} y={c1y - 5} width="10" height="10" rx="2" fill="var(--mc-brand)" />
-          <rect x={c2x - 5} y={c2y - 5} width="10" height="10" rx="2" fill="var(--mc-brand)" />
-          <text x={c1x - 4} y={c1y - 12} className="fill-fg-2 font-code text-[10px]">
-            0.23, 1
-          </text>
-          <text x={c2x + 10} y={c2y + 18} className="fill-fg-2 font-code text-[10px]">
-            0.32, 1
-          </text>
-        </svg>
+    <div className="tech-disclosure mt-14 border-t border-hairline lg:mt-16" data-open={open || undefined}>
+      <h3 className="m-0">
+        <button
+          type="button"
+          className="tech-trigger group flex w-full items-center justify-between gap-6 py-6 text-left"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <span className="min-w-0">
+            <span className="t-h3 block text-fg">Tecnologías y herramientas</span>
+            <span className="t-caption mt-1 block">Conocé mi perfil técnico en detalle</span>
+          </span>
+          <span className="tech-chevron grid size-10 shrink-0 place-items-center rounded-full border border-hairline-strong text-fg-2">
+            <Icon name="chevronDown" size={18} />
+          </span>
+        </button>
+      </h3>
+      <div id={panelId} className="tech-panel" role="region" aria-label="Tecnologías y herramientas">
+        <div className="min-h-0 overflow-hidden">
+          <ul className="grid gap-x-10 gap-y-8 pt-2 pb-10 sm:grid-cols-2 lg:grid-cols-3">
+            {TECH.map((g) => (
+              <li key={g.id} className="min-w-0">
+                <h4 className="t-caption font-medium">{g.title}</h4>
+                <ul className="mt-3 flex flex-wrap gap-1.5" aria-label={g.title}>
+                  {g.items.map((t) => (
+                    <li key={t} className="tech-tag">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <figcaption className="mt-4 flex flex-col gap-1">
-        <code className="font-code text-[0.875rem] text-fg">cubic-bezier(0.23, 1, 0.32, 1)</code>
-        <span className="t-caption">La curva con la que se mueve este sitio: se ajusta a ojo y se escribe en código.</span>
-      </figcaption>
-    </figure>
+    </div>
   );
 }
 
@@ -88,44 +68,43 @@ export function AboutSection() {
   return (
     <section id="sobre-mi" tabIndex={-1} aria-labelledby="sobre-titulo" className="outline-none">
       <div className="mx-auto max-w-[76rem] px-5 py-24 sm:px-8 lg:py-32">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <motion.div className="min-w-0 lg:col-span-7" {...reveal}>
+        <motion.div className="grid gap-6 lg:grid-cols-12 lg:gap-16" {...reveal}>
+          <div className="min-w-0 lg:col-span-6">
             <p className="t-label text-brand-ink">Sobre mí</p>
             <h2 id="sobre-titulo" className="t-h1 mt-3 max-w-[17ch] text-fg">
               Ingeniería y creatividad, en el mismo proyecto<span className="text-brand">.</span>
             </h2>
-            <p className="t-lead mt-6 max-w-[46ch]">
+          </div>
+          <div className="min-w-0 lg:col-span-6 lg:pt-9">
+            <p className="t-lead max-w-[46ch]">
               Soy estudiante avanzada de Ingeniería en Sistemas de Información y Técnica en Programación. El arte, la pintura y el diseño también forman parte de lo que me interesa.
             </p>
-            <p className="t-body mt-4 max-w-[52ch]">
+            <p className="t-body mt-4 max-w-[56ch]">
               La formación técnica pone la estructura: datos ordenados, sistemas que se pueden mantener y decisiones que se pueden explicar. La mirada artística suma lo que no entra en un diagrama: cómo se ve, cómo se siente usarlo y qué tan claro le resulta a quien no es técnico. Por eso cada proyecto que desarrollo busca ser funcional, intuitivo y visualmente cuidado.
             </p>
-          </motion.div>
-          <motion.div className="mx-auto w-full max-w-[26rem] min-w-0 lg:col-span-5 lg:max-w-none" {...reveal} transition={{ ...reveal.transition, delay: 0.08 }}>
-            <EasingStudy />
-          </motion.div>
-        </div>
+          </div>
+        </motion.div>
 
-        {/* Formación, tecnologías e idiomas */}
-        <div id="formacion" className="mt-24 grid gap-14 border-t border-hairline pt-14 lg:mt-32 lg:grid-cols-12 lg:gap-10">
-          <motion.div className="min-w-0 lg:col-span-4" {...reveal}>
-            <h3 className="t-h2 text-fg">Formación</h3>
-            <ol className="mt-6 space-y-6">
+        {/* Formación e idiomas | áreas de conocimiento */}
+        <div id="formacion" className="mt-16 grid gap-12 border-t border-hairline pt-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 lg:mt-20 lg:gap-24 lg:pt-14">
+          <motion.div className="min-w-0" {...reveal}>
+            <h3 className="t-h3 text-fg">Formación</h3>
+            <ol className="mt-5 space-y-5">
               {EDUCATION.map((e) => (
                 <li key={e.title} className="border-l-2 border-brand pl-4">
-                  <p className="font-heading text-[1.1875rem] leading-snug font-semibold tracking-[-0.01em] text-fg">{e.title}</p>
+                  <p className="font-heading text-[1.125rem] leading-snug font-semibold tracking-[-0.01em] text-fg">{e.title}</p>
                   {e.status && <p className="mt-1 text-[0.9375rem] font-medium text-brand-ink">{e.status}</p>}
-                  {e.place && <p className="t-caption mt-1">{e.place}</p>}
+                  {e.place && <p className="t-caption mt-0.5">{e.place}</p>}
                 </li>
               ))}
             </ol>
 
-            <h3 className="t-h3 mt-12 text-fg">Idiomas</h3>
-            <ul className="mt-3 divide-y divide-hairline border-y border-hairline">
+            <h3 className="t-h3 mt-10 text-fg">Idiomas</h3>
+            <ul className="languages mt-4 grid grid-cols-3 gap-4">
               {LANGUAGES.map((l) => (
-                <li key={l.name} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <span className="text-fg">{l.name}</span>
-                  <span className="t-caption">{l.level}</span>
+                <li key={l.name} className="min-w-0">
+                  <span className="block font-medium text-fg">{l.name}</span>
+                  <span className="t-caption block">{l.level}</span>
                 </li>
               ))}
             </ul>
@@ -145,19 +124,25 @@ export function AboutSection() {
             </div>
           </motion.div>
 
-          <motion.div className="min-w-0 lg:col-span-8" {...reveal} transition={{ ...reveal.transition, delay: 0.06 }}>
-            <h3 className="t-h2 text-fg">Con qué trabajo</h3>
-            <p className="t-body mt-3 max-w-[52ch]">Las herramientas que uso en proyectos reales, del diseño de la interfaz a la base de datos y la publicación.</p>
-            <ul className="mt-8 grid gap-x-8 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
-              {TECH.map((g) => (
-                <li key={g.id} className="min-w-0 border-t border-hairline pt-3">
-                  <h4 className="t-caption font-medium">{g.title}</h4>
-                  <p className="mt-2 text-[1rem] leading-relaxed text-fg">{g.items.join(", ")}</p>
+          <motion.div className="min-w-0" {...reveal} transition={{ ...reveal.transition, delay: 0.06 }}>
+            <h3 className="t-h3 text-fg">Áreas de conocimiento</h3>
+            <ul className="areas mt-5 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+              {AREAS.map((a) => (
+                <li key={a.id} className="flex min-w-0 gap-3.5">
+                  <span className="area-icon grid size-9 shrink-0 place-items-center rounded-[var(--r-md)] text-brand-ink">
+                    <Icon name={AREA_ICON[a.icon]} size={19} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-medium leading-snug text-fg">{a.title}</span>
+                    <span className="t-caption mt-0.5 block">{a.text}</span>
+                  </span>
                 </li>
               ))}
             </ul>
           </motion.div>
         </div>
+
+        <TechDisclosure />
       </div>
     </section>
   );

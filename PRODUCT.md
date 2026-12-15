@@ -36,7 +36,7 @@ Martina diseña **y** desarrolla soluciones digitales a medida para negocios rea
 
 ## Capabilities and Constraints
 
-- Stack actual: Vite + React 19 + TypeScript + Tailwind CSS v4 + Framer Motion. Sin backend, sin router, sin auth. La arquitectura definitiva para el área privada se decide en el Bloque 5 **[a confirmar]**.
+- Stack actual: Vite + React 19 + TypeScript + Tailwind CSS v4 + Framer Motion. Arquitectura propuesta en el Bloque 5 (pendiente de aprobación): Supabase (PostgreSQL + Auth + Storage con RLS) y funciones de servidor de Vercel para lo privilegiado. Ver `docs/arquitectura/README.md`. Todavía sin recursos remotos creados.
 - Trabajo por bloques; cada bloque espera aprobación explícita.
 - No hay reglas comerciales, financieras ni estados comerciales definitivos: se relevan con Martina.
 - Seguridad desde el diseño: autorización del lado del servidor, nada sensible en el frontend, la publicación de contenido es siempre una acción explícita.

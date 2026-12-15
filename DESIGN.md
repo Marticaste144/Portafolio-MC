@@ -113,9 +113,8 @@ Las tres familias son locales, están en `/public/fonts` y tienen licencia SIL O
   - Cada eje suma dos senos de períodos que no son múltiplos entre sí. El movimiento es continuo, sin saltos, y no se repite de forma perceptible.
   - Inclinación máxima: ±10,4° en Y y ±5,3° en X.
   - **No responde al cursor.**
-  - Corre solo en pantalla y con la pestaña visible.
-  - Pausa (WCAG 2.2.2): control de ícono de 32 px en la esquina inferior derecha de la escena, sin texto visible ni espacio propio. Opacidad 0,55 en reposo y plena con puntero o foco. Nombre accesible «Pausar la animación de la portada», `aria-pressed` y tooltip. Se recuerda en `mc-ambient-paused`.
-  - Con movimiento reducido queda quieta y el control no aparece.
+  - **Sin botón de pausa.** Cumple WCAG 2.2.2 por duración: se mueve 4,8 s (`MOTION_SECONDS`, menos de los 5 s del criterio) con una envolvente `sin²` que vuelve suave a la pose de reposo, y queda quieta. Se vuelve a reproducir cuando la portada reentra en pantalla (IntersectionObserver, umbral 0,35) y se detiene si la pestaña se oculta. `data-running` indica el estado.
+  - Con movimiento reducido queda quieta desde el inicio.
 - **Dispositivos de proyectos:**
   - Computadora al 77 % del ancho y celular al 19 %, a la derecha y alineado a la base. El celular nunca tapa la pantalla.
   - Galería inclinada (−22°, 11°). En el detalle giran a la vista frontal con `layoutId` y un spring.
@@ -205,10 +204,12 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 
 **Sobre mí:**
 - Idea: la ingeniería y la creatividad se complementan. Se dice una vez y se muestra en el diseño, no con una ilustración.
-- La única figura es la curva `--ease-out` real del sitio, dibujada con sus manejadores y escrita en código. No es arte ni se atribuye a nadie.
+- Sin figuras: la curva Bézier se quitó. Apertura en dos columnas (título a la izquierda, texto a la derecha); en celular, una.
+- Bloque «Formación» en dos columnas (5:7): a la izquierda formación, idiomas y los enlaces a CV y LinkedIn; a la derecha «Áreas de conocimiento», 5 áreas con ícono propio en una grilla de 2 columnas. En celular se apila.
+- «Tecnologías y herramientas» a todo el ancho, en un desplegable cerrado por defecto («Conocé mi perfil técnico en detalle»): botón con `aria-expanded` y `aria-controls`, operable con teclado, panel que anima `grid-template-rows` y queda instantáneo con movimiento reducido. 9 categorías con etiquetas compactas, en 3/2/1 columnas.
 - Formación, siempre en este orden: Ingeniería en Sistemas de Información (estudiante avanzada, UTN FRLP) y Técnica en Programación.
 - Tecnologías por categoría, en texto, sin barras, porcentajes ni niveles. Solo lo verificado en repositorios reales (`lab/data/about.ts`).
-- Idiomas: español nativo, inglés intermedio, italiano A1 completado.
+- Idiomas, debajo de formación, con el nivel en la línea de abajo: Español · Nativo, Inglés · Intermedio, Italiano · Básico. Sin banderas, barras ni niveles del marco europeo.
 - Frases descartadas que no vuelven: «Me apasiona resolver problemas complejos», «La ingeniería me enseñó a entender cómo funcionan las cosas», «Pintar con acuarelas me enseñó…».
 
 **Contenido:**
@@ -219,7 +220,8 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 - Modelo tipado y centralizado, listo para cargarse desde una administración futura. Lo no verificado queda vacío.
 - Solo se muestran los proyectos con `visibility: "publico"`; los borradores necesitan autorización.
 - Cada captura declara su revisión: `aprobada` (se ve), `revision` (solo con `#/lab?capturas=revision`) o `excluida` (nunca: importes, nombres o pantallas administrativas sensibles).
-- Galería: el primero ocupa todo el ancho con el texto al costado; si queda uno solo, también, en espejo. Con más proyectos, dos columnas. Los filtros por tipo aparecen desde 4 proyectos de al menos 2 tipos.
+- Galería: carrusel horizontal a sangre, alineado al margen del contenido (`container-type: inline-size`, `--pad`). Se ven unos 3 proyectos en escritorio, 2 en tablet y 1 en celular, con el siguiente asomando. Flechas «Proyectos anteriores» / «Más proyectos» que avanzan de a una página visible, contador «1–3 de N», deslizamiento táctil con `scroll-snap`, y en teclado flechas, Inicio y Fin mueven el foco entre tarjetas. Sin reproducción automática ni scroll horizontal de la página; los controles se ocultan si todo entra. Al cerrar el detalle se restauran la posición del carrusel, el scroll de la página y el foco. Los filtros por tipo aparecen desde 4 proyectos de al menos 2 tipos.
+- Laboratorio: `#/lab?muestra=carrusel` agrega 8 proyectos de prueba (`lab/data/fixtures.ts`) para probar el carrusel; nunca forman parte de los datos públicos.
 - Detalle a pantalla completa desde 1024 × 576: sin scroll, los dispositivos se escalan con el alto libre (`container-type: size`) y nunca se recortan. Columnas 2:3 hasta 1279 px y 7:5 desde 1280. Si un texto largo no entra, solo la columna de información se desplaza. En celular y pantallas bajas, una columna con scroll: dispositivos, información y capturas.
 - Contenido comercial: necesidad, solución, qué permite, mi participación y tecnologías. Sin métricas ni testimonios.
 - Sin enlace público no hay botón deshabilitado: una nota explica por qué (sistema privado, prototipo o enlace por confirmar).
@@ -244,6 +246,9 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 - Las integraciones reguladas o complejas no se prometen: WhatsApp automático aclara que requiere la vía oficial y la verificación de la cuenta; las integraciones «se evalúan».
 - «Quiero que me asesores» se combina con funciones marcadas (quedan como punto de partida). Campo libre para necesidades que no están en la lista.
 
+**Paso de contacto:**
+- Entra completo sin scroll en notebooks y escritorio (verificado de 1024 × 640 a 1920 × 1080, y hasta 1280 × 600). Desde 768 px: nombre y negocio arriba; medio de contacto y dato a la izquierda; comentarios a la derecha ocupando las dos filas. En alturas bajas se compactan márgenes y el alto mínimo del área de comentarios. En celular y pantallas muy bajas se permite el scroll del centro. Nunca `overflow: hidden`.
+
 **Edición desde el resumen:**
 - «Continuar» vuelve directo al resumen.
 - Si un cambio de soluciones invalida funciones elegidas, se quitan, se avisa cuáles fueron y se lleva solo al paso de funciones.
@@ -257,6 +262,14 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 | Densidad | Aire generoso (`py-24`–`py-32`) | Compacta, tablas y paneles |
 | Movimiento | Entradas editoriales, ambiente continuo | Solo retroalimentación de UI |
 | Violeta | Acción principal, detalles | Acción principal, foco, estado activo |
+
+**Acceso** (`#/lab/acceso`, `views/Acceso.tsx`):
+- Pantalla centrada y sobria, con el logo, una tarjeta de cristal y el selector de tema. Sin enlace de registro.
+- Modos: ingreso, recuperar contraseña, correo enviado, nueva contraseña y contraseña actualizada. Mensajes genéricos que no revelan si un correo existe; espera progresiva tras 3 intentos fallidos con cuenta regresiva visible.
+- Avisos de sesión vencida y de sesión cerrada.
+- Sin variables de Supabase muestra «Acceso no configurado».
+
+**Ruta privada** (`#/lab/privado`, `views/Privado.tsx`): sin sesión redirige al acceso; con sesión sin permiso muestra «Sin acceso»; con permiso, un marcador con la cuenta, el permiso y el cierre de sesión. La administración real se diseña en el Bloque 6.
 
 ## 13. Responsive y accesibilidad
 
@@ -278,3 +291,6 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 - `npm test`: lógica del cotizador, proyectos, WhatsApp, router y escena (`node --test`).
 - `npm run test:e2e`: Playwright Test con el Chrome instalado (no descarga navegadores). Landing, proyectos, cotizador, auditoría responsive y contraste.
 - `npm run test:e2e:responsive`: solo la auditoría responsive.
+- E2E de esta ronda: escena sin control de pausa que se detiene y se repite, Sobre mí sin figura, formación y desplegable de tecnologías en 1440/820/390, carrusel (`carrusel.spec.ts`), paso de contacto sin scroll en 8 tamaños de notebook y acceso (`acceso.spec.ts`).
+- `npm run test:security`: build, escaneo de secretos (bundle e historial de la rama) y encabezados/CSP en Chrome.
+- `npm run db:test` y `npm run db:test:auth`: base, políticas y Auth en local (ver `docs/arquitectura/entorno-local.md`).

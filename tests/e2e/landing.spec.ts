@@ -28,34 +28,37 @@ test.describe("Landing", () => {
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
   });
 
-  test("la escena se mueve sola, sin depender del cursor, y se puede pausar con un control discreto", async ({ page }) => {
-    await open(page, "#/lab");
-    const rig = () => page.locator(".scene-rig").evaluate((el) => getComputedStyle(el).transform);
-    const t1 = await rig();
-    await page.waitForTimeout(700);
-    expect(await rig()).not.toBe(t1);
-    await page.mouse.move(1100, 400);
-    const t2 = await rig();
-    await page.waitForTimeout(500);
-    expect(await rig()).not.toBe(t2);
+  for (const theme of ["light", "dark"] as const) {
+    test(`la escena se mueve sola, se asienta antes de 5 s y no hay control de pausa · tema ${theme}`, async ({ page }) => {
+      await open(page, "#/lab", theme);
+      const rig = () => page.locator(".scene-rig").evaluate((el) => getComputedStyle(el).transform);
+      const t1 = await rig();
+      await page.waitForTimeout(700);
+      expect(await rig()).not.toBe(t1);
+      // Independiente del cursor
+      await page.mouse.move(1100, 400);
+      const t2 = await rig();
+      await page.waitForTimeout(400);
+      expect(await rig()).not.toBe(t2);
 
-    // Sin el botón de texto anterior
-    await expect(page.getByRole("button", { name: /Pausar movimiento/ })).toHaveCount(0);
-    const pause = page.getByRole("button", { name: "Pausar la animación de la portada" });
-    await expect(pause).toBeVisible();
-    const box = await pause.boundingBox();
-    expect(box!.width).toBeLessThanOrEqual(40);
-    expect(box!.width).toBeGreaterThanOrEqual(24); // WCAG 2.5.8
-    await pause.click();
-    await expect(pause).toHaveAttribute("aria-pressed", "true");
-    const p1 = await rig();
-    await page.waitForTimeout(600);
-    expect(await rig()).toBe(p1);
-    // Se recuerda entre visitas
-    await page.reload();
-    await expect(page.getByRole("button", { name: "Pausar la animación de la portada" })).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Pausar la animación de la portada" }).click();
-  });
+      // WCAG 2.2.2: termina antes de 5 s y queda quieta
+      await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "false", { timeout: 6000 });
+      const rest = await rig();
+      await page.waitForTimeout(800);
+      expect(await rig()).toBe(rest);
+
+      // Sin botón de pausa/reproducción, ícono, tooltip ni estado guardado
+      await expect(page.getByRole("button", { name: /paus|reanud|reproduc|animación/i })).toHaveCount(0);
+      await expect(page.locator(".scene-pause, .hero-wrap")).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage.getItem("mc-ambient-paused"))).toBeNull();
+
+      // Al volver a entrar en pantalla hace otra pasada corta
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+      await page.waitForTimeout(300);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expect(page.locator(".hero-scene")).toHaveAttribute("data-running", "true", { timeout: 2000 });
+    });
+  }
 
   test("con movimiento reducido la escena queda quieta y no hay control de pausa", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -79,19 +82,109 @@ test.describe("Landing", () => {
     expect(order[2]).toBe("Servicios");
   });
 
-  test("Sobre mí: sin acuarelas ni frases descartadas, con la formación en orden", async ({ page }) => {
+  test("Sobre mí: sin la curva Bézier ni figuras, con la formación en orden", async ({ page }) => {
     await open(page, "#/lab#sobre-mi");
     const text = await page.locator("#sobre-mi").innerText();
     expect(text).not.toMatch(/acuarela|En el papel|Me apasiona resolver|me enseñó a entender cómo funcionan/i);
+    expect(text).not.toMatch(/cubic-bezier|0\.23, 1|curva/i);
+    await expect(page.locator("#sobre-mi figure, #sobre-mi svg[role='img']")).toHaveCount(0);
     expect(text).toContain("Ingeniería y creatividad");
     const items = await page.locator("#formacion ol > li").allInnerTexts();
     expect(items[0]).toContain("Ingeniería en Sistemas de Información");
-    expect(items[0]).toContain("Universidad Tecnológica Nacional · Facultad Regional La Plata");
+    expect(items[0]).toContain("Estudiante avanzada");
+    expect(items[0]).toContain("Universidad Tecnológica Nacional · Facultad Regional La Plata.");
     expect(items[1]).toContain("Técnica en Programación");
-    await expect(page.locator("#formacion")).toContainText("A1 completado");
     // Sin barras ni porcentajes inventados
     expect(text).not.toMatch(/\d+\s?%/);
   });
+
+  for (const [w, h, cols] of [
+    [1440, 900, 2],
+    [820, 1180, 2],
+    [390, 844, 1],
+  ] as const) {
+    test(`formación e idiomas a la izquierda, áreas a la derecha · ${w}px`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page, "#/lab#formacion");
+      await page.waitForTimeout(1500); // scroll suave al ancla y entrada de las columnas
+      const columns = page.locator("#formacion > div");
+      await expect(columns).toHaveCount(2);
+      const [left, right] = [await columns.nth(0).boundingBox(), await columns.nth(1).boundingBox()];
+      if (cols === 2) {
+        expect(right!.x).toBeGreaterThan(left!.x + left!.width + 24); // separación suficiente
+        expect(Math.abs(right!.y - left!.y)).toBeLessThan(4);
+      } else {
+        expect(right!.y).toBeGreaterThan(left!.y + left!.height - 1);
+      }
+
+      // Idiomas dentro de la columna de formación, nivel debajo de cada idioma
+      const langs = columns.nth(0).locator(".languages > li");
+      await expect(langs).toHaveText([/Español\s*Nativo/, /Inglés\s*Intermedio/, /Italiano\s*Básico/]);
+      await expect(page.locator("#formacion")).not.toContainText("A1");
+      for (let i = 0; i < 3; i++) {
+        const [name, level] = await langs.nth(i).locator("span").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+        expect(level.top).toBeGreaterThanOrEqual(name.bottom - 1);
+        expect(Math.abs(level.left - name.left)).toBeLessThan(1);
+      }
+      const edu = await columns.nth(0).locator("ol").boundingBox();
+      const langBox = await columns.nth(0).locator(".languages").boundingBox();
+      expect(langBox!.y).toBeGreaterThan(edu!.y + edu!.height);
+      await expect(columns.nth(0).getByRole("link", { name: /Descargar CV/ })).toBeVisible();
+
+      // Cinco áreas con ícono, título y descripción breve
+      const areas = columns.nth(1).locator(".areas > li");
+      await expect(areas).toHaveCount(5);
+      await expect(areas.first()).toContainText("Diseño y experiencia de usuario");
+      await expect(areas.first()).toContainText("Interfaces intuitivas y visualmente cuidadas.");
+      await expect(areas.locator("svg")).toHaveCount(5);
+    });
+  }
+
+  for (const [w, cols] of [
+    [1440, 3],
+    [820, 2],
+    [390, 1],
+  ] as const) {
+    test(`tecnologías: desplegable accesible, cerrado por defecto, ${cols} columna(s) en ${w}px`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page, "#/lab#formacion");
+      const trigger = page.getByRole("button", { name: /Tecnologías y herramientas/ });
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toContainText("Conocé mi perfil técnico en detalle");
+      const panel = page.locator(".tech-panel");
+      await expect(panel).toBeHidden();
+      await expect(page.getByText("PostgreSQL", { exact: true })).toBeHidden();
+
+      // Teclado
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      await expect(panel).toBeVisible();
+      const groups = panel.locator(":scope > div > ul > li");
+      await expect(groups.locator("h4")).toHaveText([
+        "Lenguajes",
+        "Frontend",
+        "Backend",
+        "Bases de datos",
+        "Autenticación y seguridad",
+        "Integraciones",
+        "Infraestructura y despliegue",
+        "Pruebas y calidad",
+        "Diseño y producto digital",
+      ]);
+      await expect(page.locator(".tech-tag", { hasText: "PostgreSQL" })).toBeVisible();
+      // Sin logos
+      await expect(panel.locator("img")).toHaveCount(0);
+      await page.waitForTimeout(450);
+      const xs = await groups.evaluateAll((els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().left)))]);
+      expect(xs.length).toBe(cols);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+      await page.keyboard.press("Space");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(panel).toBeHidden();
+    });
+  }
 
   test("contacto: dos botones del mismo tamaño, en fila en escritorio y apilados en celular", async ({ page }) => {
     await open(page, "#/lab#contacto");

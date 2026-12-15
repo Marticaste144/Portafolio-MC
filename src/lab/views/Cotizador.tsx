@@ -208,8 +208,8 @@ export function Cotizador({ refId }: { refId: string | null }) {
 
       {/* 2 · Contenido: único scroll de la vista */}
       <main ref={scrollRef} id="cot-contenido" className="cot-main min-h-0 flex-1 overflow-y-auto overscroll-contain" tabIndex={-1}>
-        <div className="mx-auto w-full max-w-[60rem] px-5 pt-6 pb-8 sm:px-8 sm:pt-8">
-          <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="cot-inner mx-auto w-full max-w-[60rem] px-5 pt-6 pb-8 sm:px-8 sm:pt-8">
+          <div className="cot-badges mb-5 flex flex-wrap items-center gap-2">
             <Badge tone="brand">Demostración: no se envía ni se guarda nada</Badge>
             {ref && (
               <span className="badge badge--plain gap-1.5 pr-1">
@@ -248,7 +248,7 @@ export function Cotizador({ refId }: { refId: string | null }) {
               </h1>
               <p className="t-body mt-2">{SUBTITLES[step]}</p>
 
-              <div className={isSummary ? "mt-5" : "mt-7"}>
+              <div className={isSummary || step === 3 ? "cot-step-body mt-5" : "cot-step-body mt-7"}>
                 {step === 0 && (
                   <fieldset aria-describedby="soluciones-ayuda">
                     <legend className="sr-only">Tipo de solución (podés seleccionar más de una)</legend>
@@ -388,31 +388,39 @@ export function Cotizador({ refId }: { refId: string | null }) {
                 )}
 
                 {step === 3 && (
-                  <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="cot-contact grid gap-x-5 gap-y-4 sm:grid-cols-2">
                     <TextField label="Nombre" autoComplete="name" value={a.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
                     <TextField label="Nombre del negocio" optional autoComplete="organization" value={a.business} onChange={(e) => set("business", e.target.value)} />
-                    <fieldset className="sm:col-span-2">
-                      <legend className="t-label mb-2">¿Por dónde preferís que te escriba?</legend>
-                      <div className="flex flex-wrap gap-x-6 gap-y-3">
+                    <fieldset className="min-w-0 md:col-start-1 md:row-start-2">
+                      <legend className="t-label mb-[0.4rem]">¿Por dónde preferís que te escriba?</legend>
+                      <div className="flex min-h-[46px] flex-wrap items-center gap-x-6 gap-y-3">
                         <Checkbox type="radio" name="channel" label="WhatsApp" checked={a.channel === "whatsapp"} onChange={() => (set("channel", "whatsapp"), set("contact", ""))} />
                         <Checkbox type="radio" name="channel" label="Correo electrónico" checked={a.channel === "email"} onChange={() => (set("channel", "email"), set("contact", ""))} />
                       </div>
                     </fieldset>
-                    <div className="sm:col-span-2">
-                      <TextField
-                        key={a.channel}
-                        label={a.channel === "whatsapp" ? "Número de WhatsApp" : "Correo electrónico"}
-                        type={a.channel === "whatsapp" ? "tel" : "email"}
-                        inputMode={a.channel === "whatsapp" ? "tel" : "email"}
-                        autoComplete={a.channel === "whatsapp" ? "tel" : "email"}
-                        hint={a.channel === "whatsapp" ? "Con código de área, sin 0 ni 15." : undefined}
-                        value={a.contact}
-                        onChange={(e) => set("contact", e.target.value)}
-                        error={errors.contact}
-                      />
+                    <div className="min-w-0 md:col-start-1 md:row-start-3">
+                    <TextField
+                      key={a.channel}
+                      label={a.channel === "whatsapp" ? "Número de WhatsApp" : "Correo electrónico"}
+                      type={a.channel === "whatsapp" ? "tel" : "email"}
+                      inputMode={a.channel === "whatsapp" ? "tel" : "email"}
+                      autoComplete={a.channel === "whatsapp" ? "tel" : "email"}
+                      hint={a.channel === "whatsapp" ? "Con código de área, sin 0 ni 15." : undefined}
+                      value={a.contact}
+                      onChange={(e) => set("contact", e.target.value)}
+                      error={errors.contact}
+                    />
                     </div>
-                    <div className="sm:col-span-2">
-                      <TextArea label="¿Algo más que quieras contarme?" optional value={a.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Por ejemplo: hoy tomo los turnos por WhatsApp y se me mezclan." />
+                    <div className="cot-notes-wrap min-w-0 sm:col-span-2 md:col-span-1 md:col-start-2 md:row-span-2 md:row-start-2">
+                      <TextArea
+                        label="¿Algo más que quieras contarme?"
+                        optional
+                        rows={3}
+                        className="cot-notes"
+                        value={a.notes}
+                        onChange={(e) => set("notes", e.target.value)}
+                        placeholder="Por ejemplo: hoy tomo los turnos por WhatsApp y se me mezclan."
+                      />
                     </div>
                   </div>
                 )}

@@ -174,4 +174,81 @@ test.describe("Cotizador", () => {
     await next(page);
     await expect(page.getByRole("alert")).toContainText("Elegí el rubro");
   });
+
+  test("paso de contacto: entra completo sin scroll en notebooks y escritorio", async ({ page }) => {
+    await open(page, "#/lab/cotizador");
+    await card(page, "Sistema de gestión").click();
+    await next(page);
+    await card(page, "Salud y consultorios").click();
+    await next(page);
+    await next(page);
+    await expect(heading(page)).toHaveText("¿Cómo te contacto?");
+    // Alturas útiles reales con las barras del navegador (y la del sistema) visibles
+    for (const [w, h] of [
+      [1920, 950],
+      [1536, 730],
+      [1440, 789],
+      [1366, 657],
+      [1366, 625],
+      [1280, 650],
+      [1280, 600],
+      [1024, 640],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(250);
+      const r = await page.evaluate(() => {
+        const main = document.querySelector<HTMLElement>(".cot-main")!;
+        const need = [
+          "header.cot-head",
+          "nav[aria-label] ol, .cot-head ol",
+          "h1#paso-titulo",
+          ".cot-contact",
+          "textarea",
+          "footer.cot-foot",
+        ];
+        const off = need
+          .map((s) => [s, document.querySelector<HTMLElement>(s)?.getBoundingClientRect()] as const)
+          .filter(([, b]) => !b || b.top < -1 || b.bottom > innerHeight + 1)
+          .map(([s]) => s);
+        const labels = [...document.querySelectorAll<HTMLElement>(".cot-contact label, .cot-contact legend, .cot-contact input, .cot-contact textarea")];
+        const cut = labels.filter((el) => el.getBoundingClientRect().bottom > main.getBoundingClientRect().bottom + 1).length;
+        const font = parseFloat(getComputedStyle(document.querySelector("input")!).fontSize);
+        return { scroll: main.scrollHeight - main.clientHeight, doc: document.documentElement.scrollHeight - innerHeight, off, cut, font, hidden: getComputedStyle(main).overflowY };
+      });
+      expect(r.scroll, `${w}×${h}: scroll interno`).toBeLessThanOrEqual(0);
+      expect(r.doc, `${w}×${h}: scroll de página`).toBeLessThanOrEqual(0);
+      expect(r.off, `${w}×${h}: fuera de pantalla`).toEqual([]);
+      expect(r.cut).toBe(0);
+      expect(r.font).toBeGreaterThanOrEqual(16);
+      expect(r.hidden, "no se recorta con overflow hidden").not.toBe("hidden");
+      for (const name of [/^Nombre$/, /^Nombre del negocio/, /^Número de WhatsApp/]) await expect(page.getByLabel(name)).toBeInViewport();
+      await expect(page.getByRole("radio", { name: "WhatsApp" })).toBeInViewport();
+      await expect(page.getByRole("button", { name: "Atrás" })).toBeInViewport();
+      await expect(page.getByRole("button", { name: "Continuar" })).toBeInViewport();
+      // Nombre y negocio en una misma fila
+      const [n, b] = [await page.getByLabel("Nombre", { exact: true }).boundingBox(), await page.getByLabel("Nombre del negocio").boundingBox()];
+      expect(Math.abs(n!.y - b!.y)).toBeLessThan(2);
+    }
+
+    // Celular y pantallas muy bajas: se permite el scroll y todo sigue alcanzable
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(250);
+      const notes = page.getByLabel("¿Algo más que quieras contarme?");
+      await notes.scrollIntoViewIfNeeded();
+      await expect(notes).toBeInViewport();
+      await expect(page.getByRole("button", { name: "Continuar" })).toBeInViewport();
+    }
+    // Las respuestas se conservan
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByLabel("Nombre", { exact: true }).fill("Ana Demo");
+    await page.getByLabel("Número de WhatsApp").fill("11 2345 6789");
+    await next(page);
+    await expect(heading(page)).toHaveText("Revisá tu solicitud");
+    await page.getByRole("button", { name: "Editar contacto" }).click();
+    await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue("Ana Demo");
+  });
 });

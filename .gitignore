@@ -27,3 +27,12 @@ dist-ssr
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Variables de entorno: nunca se versionan (solo la plantilla)
+.env
+.env.*
+!.env.example
+
+# Supabase CLI (estado local)
+supabase/.temp/
+supabase/.branches/

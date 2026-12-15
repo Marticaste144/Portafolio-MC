@@ -11,6 +11,8 @@ import { LabIndex } from "./views/LabIndex";
 import { Landing } from "./views/Landing";
 import { Cotizador } from "./views/Cotizador";
 import { Admin } from "./views/Admin";
+import { Acceso } from "./views/Acceso";
+import { Privado } from "./views/Privado";
 import { PresupuestoPDF } from "./views/PresupuestoPDF";
 import { Sistema } from "./views/Sistema";
 
@@ -18,6 +20,8 @@ const TITLES: Record<ViewId, string> = {
   inicio: "Martina Castellani · Webs y sistemas a medida",
   cotizador: "Pedir presupuesto · MC.",
   admin: "Administración · MC.",
+  acceso: "Acceso · MC.",
+  privado: "Administración privada · MC.",
   pdf: "Presupuesto PDF · MC.",
   sistema: "Sistema de diseño · MC.",
   indice: "Índice · Nueva versión MC.",
@@ -32,6 +36,10 @@ function View({ view, params }: { view: ViewId; params: URLSearchParams }) {
       return <Cotizador refId={params.get("ref")} />;
     case "admin":
       return <Admin />;
+    case "acceso":
+      return <Acceso />;
+    case "privado":
+      return <Privado />;
     case "pdf":
       return <PresupuestoPDF />;
     case "sistema":

@@ -1086,6 +1086,48 @@ body[data-surface="lab"] {
   }
 }
 
+/* Paso de contacto desde tableta: el comentario ocupa la columna derecha junto
+   al medio de contacto y crece hasta igualar su alto. */
+@media (min-width: 48rem) {
+  .cot-notes-wrap > .field {
+    height: 100%;
+  }
+  .cot-notes-wrap textarea.input {
+    flex: 1;
+    min-height: 6.5rem;
+  }
+}
+
+/* Notebooks (alto útil de 560 a 780 px con las barras del navegador): el paso
+   de contacto entra completo sin scroll. Se compactan márgenes y el alto del
+   comentario; la tipografía y los campos mantienen su tamaño. */
+@media (min-width: 40rem) and (max-height: 49rem) {
+  .cot-inner {
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+  .cot-badges {
+    margin-bottom: 0.875rem;
+  }
+  textarea.input.cot-notes {
+    min-height: 4.75rem;
+  }
+}
+/* Pantallas bajas de notebook (≈ 600 px útiles): barras más finas */
+@media (min-width: 40rem) and (max-height: 41rem) {
+  .cot-head > div {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .cot-foot > div {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .cot-inner {
+    padding-top: 1rem;
+  }
+}
+
 /* Herramienta de revisión «Vistas» (solo local): nunca tapa diálogos ni la barra de acciones.
    Sin capa a propósito, para ganarle a las utilidades de posición. */
 body:has([aria-modal="true"]) .lab-switcher {
@@ -1098,25 +1140,6 @@ body:has(.cot-bar) .lab-switcher {
 /* El cotizador maneja su propio scroll: sin canal reservado para la barra de la página */
 html:has(body[data-surface="lab"] .cot-shell) {
   scrollbar-gutter: auto;
-}
-
-/* Pausa de la escena de portada (WCAG 2.2.2): discreta, sin ocupar espacio.
-   Visible a media intensidad, plena al pasar el puntero o con foco de teclado. */
-.scene-pause {
-  opacity: 0.55;
-  transition: opacity 160ms ease, transform 160ms var(--ease-out);
-}
-.scene-pause:focus-visible,
-.scene-pause[aria-pressed="true"] {
-  opacity: 1;
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero-wrap:hover .scene-pause {
-    opacity: 0.9;
-  }
-  .scene-pause:hover {
-    opacity: 1;
-  }
 }
 
 /* ---------- Detalle de proyecto ----------
@@ -1249,5 +1272,205 @@ html:has(body[data-surface="lab"] .cot-shell) {
   }
   [data-theme="dark"] .wa-glyph {
     color: #25d366;
+  }
+}
+
+/* ---------- Sobre mí: áreas e idiomas ---------- */
+@layer components {
+  .area-icon {
+    background: color-mix(in oklab, var(--mc-brand) 9%, transparent);
+  }
+  [data-theme="dark"] .area-icon {
+    background: color-mix(in oklab, var(--mc-brand) 18%, transparent);
+  }
+
+  /* Desplegable de tecnologías: la altura se anima con grid-template-rows
+     (0fr → 1fr) para no medir en JS; cerrado, el contenido sale del árbol de
+     accesibilidad con visibility, una vez terminada la transición. */
+  .tech-trigger {
+    cursor: pointer;
+    border-radius: var(--r-md);
+  }
+  .tech-trigger:focus-visible {
+    outline: 2px solid var(--mc-brand);
+    outline-offset: 4px;
+  }
+  .tech-chevron {
+    transition: transform 280ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+  }
+  .tech-disclosure[data-open] .tech-chevron {
+    transform: rotate(180deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tech-trigger:hover .tech-chevron {
+      background: var(--mc-raised);
+      color: var(--mc-fg);
+    }
+  }
+  .tech-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      grid-template-rows 360ms var(--ease-out),
+      opacity 240ms ease,
+      visibility 0s linear 360ms;
+  }
+  .tech-disclosure[data-open] .tech-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition:
+      grid-template-rows 360ms var(--ease-out),
+      opacity 280ms ease 60ms,
+      visibility 0s;
+  }
+  .tech-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.875rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--mc-hairline);
+    background: var(--mc-surface);
+    color: var(--mc-fg);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tech-panel,
+    .tech-disclosure[data-open] .tech-panel,
+    .tech-chevron {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- Carrusel de proyectos ----------
+   El panel ocupa todo el ancho de la ventana para que el proyecto siguiente
+   asome por el borde; el primero queda alineado con el contenido de la página
+   (mismo margen que los títulos). Solo el panel se desplaza en horizontal:
+   la página nunca. */
+@layer components {
+  .pj-viewport {
+    container-type: inline-size;
+  }
+  .pj-track {
+    --gut: 1.25rem;
+    --gap: 1rem;
+    --pad: max(var(--gut), (100cqw - 72rem) / 2);
+    --inner: calc(100cqw - 2 * var(--pad));
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--pad);
+    scrollbar-width: none;
+    /* Aire para la elevación al pasar el puntero, sin recortarla */
+    padding-block: 0.75rem 1.25rem;
+    margin-block: -0.75rem -1.25rem;
+  }
+  .pj-track::-webkit-scrollbar {
+    display: none;
+  }
+  .pj-list {
+    display: flex;
+    gap: var(--gap);
+    padding-inline: var(--pad);
+    width: max-content;
+  }
+  /* Celular: uno por vez, con el siguiente asomando */
+  .pj-item {
+    flex: 0 0 auto;
+    width: calc(var(--inner) - 2.75rem);
+    scroll-snap-align: start;
+  }
+  @container (min-width: 40rem) {
+    .pj-track {
+      --gut: 2rem;
+      --gap: 1.5rem;
+    }
+    .pj-item {
+      width: calc((var(--inner) - var(--gap)) / 2 - 1.5rem);
+    }
+  }
+  @container (min-width: 64rem) {
+    .pj-item {
+      width: calc((var(--inner) - 2 * var(--gap)) / 3);
+    }
+  }
+
+  .pj-slab {
+    transition:
+      box-shadow 300ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  .pj-lift {
+    transition: transform 500ms var(--ease-out);
+  }
+  .pj-open {
+    transition: color 160ms ease;
+  }
+  .pj-open svg {
+    transition: transform 200ms var(--ease-out);
+  }
+  .pj-card:active .pj-slab {
+    transform: scale(0.99);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pj-card:hover .pj-slab {
+      box-shadow: var(--elev-3);
+    }
+    .pj-card:hover .pj-lift {
+      transform: translateY(-6px);
+    }
+    .pj-card:hover .pj-open {
+      color: var(--mc-fg);
+    }
+    .pj-card:hover .pj-open svg {
+      transform: translateX(2px);
+    }
+  }
+  .pj-card:focus-visible {
+    outline: 2px solid var(--mc-brand);
+    outline-offset: 4px;
+  }
+
+  .pj-arrow {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--mc-hairline-strong);
+    color: var(--mc-fg);
+    background: var(--mc-raised);
+    transition:
+      background-color 160ms ease,
+      opacity 160ms ease,
+      transform 140ms var(--ease-out);
+  }
+  .pj-arrow:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .pj-arrow:focus-visible {
+    outline: 2px solid var(--mc-brand);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pj-arrow:not(:disabled):hover {
+      background: var(--mc-surface);
+    }
+  }
+  .pj-controls[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pj-lift,
+    .pj-slab {
+      transition: none;
+    }
   }
 }
