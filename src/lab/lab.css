@@ -1,0 +1,993 @@
+/*
+ * MC. — Sistema visual (Bloque 1)
+ * --------------------------------------------------------------
+ * Todo lo del laboratorio vive bajo `.mc` para no alterar el sitio
+ * publicado, que sigue usando los tokens de index.css.
+ *
+ * Capas:
+ *   1. Primitivos (escala tonal titanio / grafito / violeta)
+ *   2. Tokens semánticos por tema (light = Titanio, dark = Grafito)
+ *   3. Propuesta B (Titanio esmerilado + Sora) como override acotado
+ *   4. Liquid Glass
+ *   5. Movimiento
+ *   6. Componentes base
+ */
+
+/* ---------- Utilidades Tailwind que leen los tokens ---------- */
+@theme inline {
+  --color-canvas: var(--mc-canvas);
+  --color-surface: var(--mc-surface);
+  --color-surface-2: var(--mc-surface-2);
+  --color-raised: var(--mc-raised);
+  --color-fg: var(--mc-fg);
+  --color-fg-2: var(--mc-fg-2);
+  --color-fg-3: var(--mc-fg-3);
+  --color-hairline: var(--mc-hairline);
+  --color-hairline-strong: var(--mc-hairline-strong);
+  --color-brand: var(--mc-brand);
+  --color-brand-ink: var(--mc-brand-ink);
+  --color-brand-soft: var(--mc-brand-soft);
+  --color-on-brand: var(--mc-on-brand);
+  --color-ok: var(--mc-ok);
+  --color-ok-soft: var(--mc-ok-soft);
+  --color-warn: var(--mc-warn);
+  --color-warn-soft: var(--mc-warn-soft);
+  --color-danger: var(--mc-danger);
+  --color-danger-soft: var(--mc-danger-soft);
+  --color-info: var(--mc-info);
+  --color-info-soft: var(--mc-info-soft);
+
+  --font-ui: var(--mc-font-ui);
+  --font-heading: var(--mc-font-display);
+  --font-code: var(--mc-font-mono);
+  --font-logo: "Sora", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+
+  --ease-out-mc: var(--ease-out);
+  --ease-in-out-mc: var(--ease-in-out);
+}
+
+@layer components {
+/* ---------- 1 + 2. Tokens ---------- */
+:root {
+  /* Tipografía: Geist para interfaz y titulares, Geist Mono solo para código y datos técnicos.
+     El logo queda fuera: siempre Sora 700. */
+  --mc-font-ui: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mc-font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --mc-font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --display-weight: 600;
+  --display-tracking: -0.035em;
+
+  /* Radios: una sola escala. Botones pill, controles 10, tarjetas 20. */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-stage: 720ms;
+
+  /* Marca: invariable entre temas */
+  --mc-violet: #7c3aed;
+  --mc-lavender: #c4b5fd;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  /* Titanio: fondo neutro frío, ni blanco ni pastel */
+  --mc-canvas: #e4e6eb;
+  --mc-canvas-deep: #d6d9e0;
+  --mc-surface: #f2f3f6;
+  --mc-surface-2: #eaecf0;
+  --mc-raised: #fafbfc;
+  --mc-fg: #1b1d25;
+  --mc-fg-2: #444855;
+  --mc-fg-3: #5b6070;
+  --mc-hairline: rgb(27 29 37 / 0.1);
+  --mc-hairline-strong: rgb(27 29 37 / 0.2);
+  --mc-brand: #7c3aed;
+  --mc-brand-hover: #6d28d9;
+  --mc-brand-ink: #5b21b6;
+  --mc-brand-soft: rgb(124 58 237 / 0.1);
+  --mc-on-brand: #ffffff;
+  --mc-focus: #7c3aed;
+  --mc-selection: rgb(124 58 237 / 0.2);
+
+  --mc-ok: #166534;
+  --mc-ok-soft: rgb(22 101 52 / 0.1);
+  --mc-warn: #92400e;
+  --mc-warn-soft: rgb(180 83 9 / 0.12);
+  --mc-danger: #b42318;
+  --mc-danger-soft: rgb(180 35 24 / 0.1);
+  --mc-info: #1e40af;
+  --mc-info-soft: rgb(30 64 175 / 0.1);
+
+  /* Sombras teñidas con el fondo (nunca negras puras) */
+  --shadow-hue: 226 18% 32%;
+  --elev-1: 0 1px 1px hsl(var(--shadow-hue) / 0.06), 0 2px 6px -1px hsl(var(--shadow-hue) / 0.08);
+  --elev-2: 0 1px 2px hsl(var(--shadow-hue) / 0.06), 0 6px 16px -4px hsl(var(--shadow-hue) / 0.14);
+  --elev-3: 0 2px 4px hsl(var(--shadow-hue) / 0.06), 0 18px 44px -12px hsl(var(--shadow-hue) / 0.26);
+  --elev-4: 0 4px 10px hsl(var(--shadow-hue) / 0.08), 0 40px 90px -24px hsl(var(--shadow-hue) / 0.36);
+
+  /* Liquid Glass */
+  --glass-tint: rgb(248 249 251 / 0.56);
+  --glass-tint-strong: rgb(248 249 251 / 0.8);
+  --glass-tint-quiet: rgb(248 249 251 / 0.4);
+  --glass-blur: 20px;
+  --glass-saturate: 1.7;
+  --glass-edge-hi: rgb(255 255 255 / 0.95);
+  --glass-edge-lo: rgb(120 126 145 / 0.28);
+  --glass-inner-hi: rgb(255 255 255 / 0.85);
+  --glass-inner-lo: rgb(27 29 37 / 0.06);
+  --glass-specular: rgb(255 255 255 / 0.7);
+
+  /* Iluminación ambiental */
+  --ambient-key: rgb(255 255 255 / 0.85);
+  --ambient-cool: rgb(168 180 210 / 0.38);
+  --ambient-violet: rgb(124 58 237 / 0.16);
+  --grain-opacity: 0.05;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Grafito: oscuro pero no negro; las superficies suben en luminosidad */
+  --mc-canvas: #1d2028;
+  --mc-canvas-deep: #16181e;
+  --mc-surface: #262a33;
+  --mc-surface-2: #21242c;
+  --mc-raised: #2e323d;
+  --mc-fg: #f2f3f7;
+  --mc-fg-2: #bfc3cf;
+  --mc-fg-3: #9398a7;
+  --mc-hairline: rgb(242 243 247 / 0.1);
+  --mc-hairline-strong: rgb(242 243 247 / 0.18);
+  --mc-brand: #7c3aed;
+  --mc-brand-hover: #8b5cf6;
+  --mc-brand-ink: #c4b5fd;
+  --mc-brand-soft: rgb(167 139 250 / 0.14);
+  --mc-on-brand: #ffffff;
+  --mc-focus: #a78bfa;
+  --mc-selection: rgb(167 139 250 / 0.3);
+
+  --mc-ok: #86efac;
+  --mc-ok-soft: rgb(134 239 172 / 0.12);
+  --mc-warn: #fcd34d;
+  --mc-warn-soft: rgb(252 211 77 / 0.12);
+  --mc-danger: #fca5a5;
+  --mc-danger-soft: rgb(252 165 165 / 0.12);
+  --mc-info: #93c5fd;
+  --mc-info-soft: rgb(147 197 253 / 0.12);
+
+  --shadow-hue: 230 30% 4%;
+  --elev-1: 0 1px 1px hsl(var(--shadow-hue) / 0.3), 0 2px 6px -1px hsl(var(--shadow-hue) / 0.3);
+  --elev-2: 0 1px 2px hsl(var(--shadow-hue) / 0.3), 0 8px 18px -4px hsl(var(--shadow-hue) / 0.42);
+  --elev-3: 0 2px 4px hsl(var(--shadow-hue) / 0.3), 0 20px 48px -12px hsl(var(--shadow-hue) / 0.6);
+  --elev-4: 0 4px 10px hsl(var(--shadow-hue) / 0.34), 0 44px 96px -24px hsl(var(--shadow-hue) / 0.7);
+
+  --glass-tint: rgb(48 52 64 / 0.52);
+  --glass-tint-strong: rgb(44 48 59 / 0.82);
+  --glass-tint-quiet: rgb(48 52 64 / 0.34);
+  --glass-blur: 22px;
+  --glass-saturate: 1.5;
+  --glass-edge-hi: rgb(255 255 255 / 0.22);
+  --glass-edge-lo: rgb(0 0 0 / 0.4);
+  --glass-inner-hi: rgb(255 255 255 / 0.12);
+  --glass-inner-lo: rgb(0 0 0 / 0.25);
+  --glass-specular: rgb(255 255 255 / 0.12);
+
+  --ambient-key: rgb(120 128 150 / 0.22);
+  --ambient-cool: rgb(70 84 120 / 0.3);
+  --ambient-violet: rgb(124 58 237 / 0.22);
+  --grain-opacity: 0.06;
+}
+
+/* ---------- 3. Propuesta B: Titanio esmerilado + Sora ---------- */
+[data-variant="b"] {
+  --mc-font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --display-weight: 600;
+  --display-tracking: -0.04em;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+}
+[data-variant="b"][data-theme="light"],
+[data-variant="b"]:not([data-theme]) {
+  --glass-tint: rgb(236 238 242 / 0.82);
+  --glass-tint-strong: rgb(240 241 244 / 0.92);
+  --glass-tint-quiet: rgb(236 238 242 / 0.66);
+  --glass-blur: 10px;
+  --glass-saturate: 1.15;
+  --glass-specular: rgb(255 255 255 / 0.45);
+}
+[data-variant="b"][data-theme="dark"] {
+  --glass-tint: rgb(52 56 68 / 0.82);
+  --glass-tint-strong: rgb(50 54 66 / 0.92);
+  --glass-tint-quiet: rgb(52 56 68 / 0.66);
+  --glass-blur: 10px;
+  --glass-saturate: 1.1;
+  --glass-specular: rgb(255 255 255 / 0.07);
+}
+
+/* ---------- Base del laboratorio ---------- */
+
+.mc {
+  min-height: 100dvh;
+  background-color: var(--mc-canvas);
+  color: var(--mc-fg);
+  font-family: var(--mc-font-ui);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01" 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mc ::selection {
+  background: var(--mc-selection);
+  color: inherit;
+}
+
+.mc :focus-visible {
+  outline: 2px solid var(--mc-focus);
+  outline-offset: 3px;
+}
+
+.mc a {
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+.mc .tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de desplazamiento con la paleta */
+.mc,
+.mc * {
+  scrollbar-color: var(--mc-hairline-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* Lienzo con luz: titanio iluminado desde arriba a la izquierda + grano mineral */
+.mc-ambient {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(70rem 40rem at 12% -12%, var(--ambient-key), transparent 62%),
+    radial-gradient(60rem 42rem at 100% 8%, var(--ambient-cool), transparent 64%),
+    linear-gradient(180deg, var(--mc-canvas) 0%, var(--mc-canvas) 55%, var(--mc-canvas-deep) 100%);
+}
+.mc-ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.55  0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+}
+
+/* ---------- Tipografía ---------- */
+.t-display {
+  font-family: var(--mc-font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(2.375rem, 1.5rem + 3.4vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: var(--display-tracking);
+  text-wrap: balance;
+}
+.t-h1 {
+  font-family: var(--mc-font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(2rem, 1.45rem + 2.1vw, 3.25rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.t-h2 {
+  font-family: var(--mc-font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.t-h3 {
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+.t-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.55;
+  color: var(--mc-fg-2);
+  text-wrap: pretty;
+}
+.t-body {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--mc-fg-2);
+  text-wrap: pretty;
+}
+.t-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.t-caption {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--mc-fg-3);
+}
+.t-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--mc-fg);
+}
+.t-amount {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+/* ---------- Logo MC. (fiel a producción: Sora 700, tracking -0.025em) ---------- */
+.mc-logo {
+  font-family: "Sora", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--mc-fg);
+  white-space: nowrap;
+}
+.mc-logo__dot {
+  color: var(--mc-violet);
+}
+
+/* ---------- 4. Liquid Glass ---------- */
+/*
+ * Receta: tinte translúcido + desenfoque con saturación (el fondo se "enriquece"
+ * al pasar por el cristal) + borde luminoso en gradiente (más brillante arriba,
+ * como luz cenital) + reflejo especular interno + sombra teñida.
+ * El reflejo especular sigue al puntero solo en dispositivos con hover fino
+ * (--mx / --my los escribe useSpecular()).
+ */
+.glass {
+  --_tint: var(--glass-tint);
+  position: relative;
+  isolation: isolate;
+  background: var(--_tint);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inner-hi),
+    inset 0 -1px 0 0 var(--glass-inner-lo),
+    var(--elev-2);
+}
+/* Borde de luz: gradiente enmascarado para dejar solo 1px de contorno */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    160deg,
+    var(--glass-edge-hi) 0%,
+    color-mix(in oklab, var(--glass-edge-hi) 30%, transparent) 38%,
+    var(--glass-edge-lo) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Reflejo especular */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(
+      120% 90% at var(--mx, 30%) var(--my, -20%),
+      var(--glass-specular),
+      transparent 55%
+    );
+  opacity: 0.9;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.glass--strong {
+  --_tint: var(--glass-tint-strong);
+}
+.glass--quiet {
+  --_tint: var(--glass-tint-quiet);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inner-hi),
+    var(--elev-1);
+}
+.glass--float {
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-inner-hi),
+    inset 0 -1px 0 0 var(--glass-inner-lo),
+    var(--elev-4);
+}
+
+/* Navegadores sin backdrop-filter, o usuarios que piden menos transparencia/más contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    --_tint: var(--mc-raised);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    --_tint: var(--mc-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glass {
+    --_tint: var(--mc-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    outline: 1px solid var(--mc-hairline-strong);
+  }
+  .glass::after {
+    display: none;
+  }
+}
+
+/* Superficie sólida para contenido de lectura (no todo es cristal) */
+.slab {
+  background: var(--mc-surface);
+  border: 1px solid var(--mc-hairline);
+  box-shadow: var(--elev-1);
+}
+
+/* ---------- 5. Movimiento ---------- */
+.press {
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.press:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+/* Cambio de tema: transición circular desde el selector (View Transitions) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: mc-theme-reveal 620ms var(--ease-in-out) both;
+}
+@keyframes mc-theme-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+}
+/* Respaldo sin View Transitions: fundido de colores breve */
+.mc-theme-fade,
+.mc-theme-fade * {
+  transition:
+    background-color 280ms var(--ease-out),
+    color 280ms var(--ease-out),
+    border-color 280ms var(--ease-out),
+    fill 280ms var(--ease-out) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+  .mc *,
+  .mc *::before,
+  .mc *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- 6. Componentes base ---------- */
+
+/* Botones */
+.btn {
+  --_h: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--_h);
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease;
+}
+.btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.btn--sm {
+  --_h: 36px;
+  padding: 0 0.9rem;
+  font-size: 0.875rem;
+}
+.btn--lg {
+  --_h: 52px;
+  padding: 0 1.6rem;
+  font-size: 1rem;
+}
+.btn--icon {
+  padding: 0;
+  width: var(--_h);
+}
+.btn--primary {
+  background: var(--mc-brand);
+  color: var(--mc-on-brand);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 1px 2px rgb(76 29 149 / 0.3),
+    0 6px 18px -6px rgb(124 58 237 / 0.55);
+}
+.btn--secondary {
+  background: var(--mc-fg);
+  color: var(--mc-canvas);
+  box-shadow: var(--elev-1);
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--mc-fg);
+  box-shadow: inset 0 0 0 1px var(--mc-hairline-strong);
+}
+.btn--quiet {
+  background: transparent;
+  color: var(--mc-fg-2);
+}
+.btn--danger {
+  background: transparent;
+  color: var(--mc-danger);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mc-danger) 40%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover:not(:disabled) {
+    background: var(--mc-brand-hover);
+  }
+  .btn--secondary:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--mc-fg) 86%, var(--mc-canvas));
+  }
+  .btn--ghost:hover:not(:disabled),
+  .btn--quiet:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--mc-fg) 6%, transparent);
+    color: var(--mc-fg);
+  }
+  .btn--danger:hover:not(:disabled) {
+    background: var(--mc-danger-soft);
+  }
+}
+.btn[data-loading="true"] {
+  cursor: progress;
+}
+.btn__spinner {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: mc-spin 700ms linear infinite;
+}
+@keyframes mc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Enlaces de texto */
+.link {
+  color: var(--mc-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--mc-hairline-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    text-decoration-color: var(--mc-brand);
+  }
+}
+.link--brand {
+  color: var(--mc-brand-ink);
+}
+
+/* Campos */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--r-sm);
+  background: var(--mc-raised);
+  color: var(--mc-fg);
+  font: inherit;
+  font-size: 1rem; /* 16px: evita el zoom de iOS al enfocar */
+  box-shadow:
+    inset 0 0 0 1px var(--mc-hairline-strong),
+    inset 0 1px 2px hsl(var(--shadow-hue) / 0.06);
+  transition: box-shadow var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+.input::placeholder {
+  color: var(--mc-fg-3);
+  opacity: 1;
+}
+.input:focus {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--mc-focus),
+    0 0 0 4px color-mix(in oklab, var(--mc-focus) 18%, transparent);
+}
+.input[aria-invalid="true"] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--mc-danger),
+    0 0 0 4px color-mix(in oklab, var(--mc-danger) 14%, transparent);
+}
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+textarea.input {
+  min-height: 112px;
+  resize: vertical;
+  line-height: 1.55;
+}
+select.input {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23767b8a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  cursor: pointer;
+}
+.field__hint {
+  font-size: 0.8125rem;
+  color: var(--mc-fg-3);
+}
+.field__error {
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+  font-size: 0.8125rem;
+  color: var(--mc-danger);
+}
+
+/* Checkbox y radio nativos con piel MC: el tilde es el punto cuadrado */
+.check {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  border-radius: 6px;
+  background: var(--mc-raised);
+  box-shadow: inset 0 0 0 1.5px var(--mc-hairline-strong);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.check[type="radio"] {
+  border-radius: 999px;
+}
+.check::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--mc-on-brand);
+  border-radius: 1.5px;
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.check[type="radio"]::after {
+  border-radius: 999px;
+}
+.check:checked {
+  background: var(--mc-brand);
+  box-shadow: inset 0 0 0 1.5px var(--mc-brand);
+}
+.check:checked::after {
+  transform: scale(1);
+  opacity: 1;
+}
+.check:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Tarjeta seleccionable */
+.choice {
+  position: relative;
+  display: flex;
+  gap: 0.85rem;
+  align-items: flex-start;
+  padding: 1rem 1.1rem;
+  border-radius: var(--r-md);
+  background: var(--mc-raised);
+  box-shadow: inset 0 0 0 1px var(--mc-hairline);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    box-shadow var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+.choice:active {
+  transform: scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover {
+    box-shadow: inset 0 0 0 1px var(--mc-hairline-strong), var(--elev-1);
+  }
+}
+.choice:has(input:checked),
+.choice[aria-pressed="true"],
+.choice[aria-checked="true"] {
+  background: color-mix(in oklab, var(--mc-brand) 7%, var(--mc-raised));
+  box-shadow: inset 0 0 0 1.5px var(--mc-brand), var(--elev-1);
+}
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--mc-focus);
+  outline-offset: 2px;
+}
+.choice input.check {
+  margin-top: 2px;
+}
+
+/* Etiquetas de estado */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 0.25rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  background: color-mix(in oklab, var(--mc-fg) 7%, transparent);
+  color: var(--mc-fg-2);
+}
+.badge::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  background: currentColor;
+}
+.badge--plain::before {
+  display: none;
+}
+.badge--brand {
+  background: var(--mc-brand-soft);
+  color: var(--mc-brand-ink);
+}
+.badge--ok {
+  background: var(--mc-ok-soft);
+  color: var(--mc-ok);
+}
+.badge--warn {
+  background: var(--mc-warn-soft);
+  color: var(--mc-warn);
+}
+.badge--danger {
+  background: var(--mc-danger-soft);
+  color: var(--mc-danger);
+}
+.badge--info {
+  background: var(--mc-info-soft);
+  color: var(--mc-info);
+}
+
+/* Popovers (menú, tooltip) */
+.popover {
+  transform-origin: var(--origin, top left);
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.tooltip {
+  pointer-events: none;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  background: var(--mc-fg);
+  color: var(--mc-canvas);
+  box-shadow: var(--elev-2);
+  white-space: nowrap;
+}
+
+/* Tablas */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+}
+.table th {
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--mc-fg-3);
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--mc-hairline);
+  white-space: nowrap;
+}
+.table td {
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid var(--mc-hairline);
+  vertical-align: middle;
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table tbody tr {
+  transition: background-color var(--dur-fast) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .table tbody tr:hover {
+    background: color-mix(in oklab, var(--mc-fg) 3.5%, transparent);
+  }
+}
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Esqueletos de carga */
+.skeleton {
+  border-radius: var(--r-xs);
+  background:
+    linear-gradient(90deg, transparent, color-mix(in oklab, var(--mc-fg) 6%, transparent), transparent) 0 0 / 200% 100%,
+    color-mix(in oklab, var(--mc-fg) 7%, transparent);
+  animation: mc-shimmer 1.4s linear infinite;
+}
+@keyframes mc-shimmer {
+  from {
+    background-position: 100% 0, 0 0;
+  }
+  to {
+    background-position: -100% 0, 0 0;
+  }
+}
+
+/* Divisor */
+.rule {
+  height: 1px;
+  background: var(--mc-hairline);
+  border: 0;
+}
+
+/* Diálogo nativo */
+dialog.mc-dialog {
+  margin: auto;
+  border: 0;
+  padding: 0;
+  max-width: min(32rem, calc(100vw - 2rem));
+  width: 100%;
+  border-radius: var(--r-lg);
+  color: var(--mc-fg);
+  background: transparent;
+  overflow: visible;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out),
+    overlay var(--dur-base) allow-discrete,
+    display var(--dur-base) allow-discrete;
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+dialog.mc-dialog::backdrop {
+  background: color-mix(in oklab, var(--mc-canvas-deep) 55%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+/* Barra de herramientas del laboratorio: sin hover en táctiles */
+.lab-toolbar a,
+.lab-toolbar button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------- Impresión del presupuesto ---------- */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body[data-surface="lab"],
+  .mc {
+    background: #fff !important;
+  }
+  .mc-ambient::before {
+    display: none;
+  }
+  .pdf-sheet {
+    width: 210mm !important;
+    height: 297mm !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+}
+
+/* Fuera de capas a propósito: debe ganarle a la regla body del sitio publicado (index.css) */
+body[data-surface="lab"] {
+  background: var(--mc-canvas);
+  color: var(--mc-fg);
+  font-family: var(--mc-font-ui);
+  cursor: auto;
+}

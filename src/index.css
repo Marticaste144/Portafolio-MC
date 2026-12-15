@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./lab/lab.css";
 
 @theme {
   --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
