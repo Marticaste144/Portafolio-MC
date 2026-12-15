@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { profile } from "../../data/profile";
 import { ease, reveal } from "../motion";
-import { ArtEngineering, WatercolorSlot } from "../public/ArtEngineering";
+import { AboutSection } from "../public/AboutSection";
+import { GENERAL_MESSAGE, waLink } from "../data/contact";
 import { HeroScene } from "../public/HeroScene";
 import { ProjectsSection } from "../public/ProjectsSection";
 import { PublicFooter } from "../public/PublicFooter";
@@ -14,9 +14,10 @@ import { Icon } from "../ui/Icon";
  * Recorrido comercial de la landing (una sola página):
  *   1. Hero: qué hago y para quién. Acción principal: pedir presupuesto.
  *   2. Servicios: el abanico completo, de una página web a un sistema.
- *   3. Proyectos: la prueba. Acción contextual: «Quiero un sistema similar».
- *   4. Sobre mí: arte e ingeniería, formación y herramientas.
- *   5. Contacto: cierre con las dos vías (cotizador y WhatsApp).
+ *   3. Proyectos: la prueba. Acción contextual: «Quiero … similar» (WhatsApp
+ *      con el proyecto nombrado) y «Pedir presupuesto» con la referencia.
+ *   4. Sobre mí: ingeniería y creatividad, formación, tecnologías e idiomas.
+ *   5. Contacto: cierre con las dos vías (cotizador y WhatsApp) y qué pasa después.
  * «Pedir presupuesto» aparece en el hero y en el cierre; el del header se
  * muestra solo cuando ninguno de esos dos está en pantalla.
  */
@@ -44,16 +45,6 @@ const SERVICES = [
   },
 ];
 
-const stackOf = (category: string) => profile.stack.find((s) => s.category === category)?.items.join(", ") ?? "";
-
-const FACTS = [
-  { k: "Formación", v: "Técnica en Programación. Estudiante de Ingeniería en Sistemas." },
-  { k: "Desarrollo", v: stackOf("Frontend") },
-  { k: "Datos e integraciones", v: stackOf("Backend / Datos") },
-  { k: "Herramientas", v: stackOf("Herramientas") },
-  { k: "Idiomas", v: profile.languages.map((l) => `${l.name} ${l.level.toLowerCase()}`).join(" · ") },
-];
-
 const intro = (delay: number) => ({
   initial: { opacity: 0, y: 14 },
   animate: { opacity: 1, y: 0 },
@@ -61,8 +52,6 @@ const intro = (delay: number) => ({
 });
 
 export function Landing() {
-  const whatsapp = `https://wa.me/549${profile.phone}`;
-
   return (
     <div className="mc-ambient">
       <PublicNav />
@@ -138,90 +127,46 @@ export function Landing() {
         {/* 3 · Proyectos */}
         <ProjectsSection />
 
-        {/* 4 · Sobre mí: arte e ingeniería */}
-        <section id="sobre-mi" tabIndex={-1} aria-labelledby="sobre-titulo" className="outline-none">
-          <div className="mx-auto max-w-[76rem] px-5 py-24 sm:px-8 lg:py-32">
-            <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-              <motion.div className="min-w-0 lg:col-span-5" {...reveal}>
-                <p className="t-label text-brand-ink">Sobre mí</p>
-                <h2 id="sobre-titulo" className="t-h1 mt-3 max-w-[14ch] text-fg">
-                  Entre la lógica y la creatividad<span className="text-brand">.</span>
-                </h2>
-                <p className="t-lead mt-6 max-w-[42ch]">
-                  La ingeniería me enseñó a entender cómo funcionan las cosas. Pintar con acuarelas, a imaginar cómo podrían ser.
-                </p>
-                <p className="t-body mt-4 max-w-[46ch]">
-                  Disfruto tanto de resolver un problema complejo con código como de probar colores y composiciones en el papel. Esa combinación es mi forma de trabajar: precisión técnica, sensibilidad estética y atención a los detalles en cada proyecto.
-                </p>
-              </motion.div>
-              <motion.div className="min-w-0 lg:col-span-7" {...reveal} transition={{ ...reveal.transition, delay: 0.08 }}>
-                <ArtEngineering />
-              </motion.div>
-            </div>
-
-            {/* Acuarelas reales: espacios reservados para sus fotos */}
-            <div className="mt-16 grid gap-6 lg:grid-cols-12 lg:gap-10">
-              <div className="lg:col-span-5">
-                <h3 className="t-h3 text-fg">En el papel</h3>
-                <p className="t-body mt-2 max-w-[40ch]">Algunas de mis acuarelas. Las fotos se suman en estos espacios.</p>
-              </div>
-              <ul className="grid grid-cols-3 gap-3 sm:gap-4 lg:col-span-7" aria-label="Acuarelas (fotos pendientes)">
-                {[1, 2, 3].map((n) => (
-                  <WatercolorSlot key={n} n={n} />
-                ))}
-              </ul>
-            </div>
-
-            {/* Formación y herramientas */}
-            <div id="formacion" className="mt-24 grid gap-8 lg:grid-cols-12 lg:gap-10">
-              <motion.div className="lg:col-span-5" {...reveal}>
-                <h3 className="t-h2 text-fg">Formación y herramientas</h3>
-                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-                  <a href={profile.cvUrl} download className="link inline-flex min-h-11 items-center gap-1.5 font-medium">
-                    <Icon name="download" size={17} />
-                    Descargar CV
-                  </a>
-                  {profile.linkedinUrl && (
-                    <a href={profile.linkedinUrl} target="_blank" rel="noreferrer" className="link inline-flex min-h-11 items-center gap-1.5 font-medium">
-                      LinkedIn
-                      <Icon name="arrowUpRight" size={16} />
-                      <span className="sr-only">(se abre en una pestaña nueva)</span>
-                    </a>
-                  )}
-                </div>
-              </motion.div>
-              <motion.dl className="min-w-0 divide-y divide-hairline border-y border-hairline lg:col-span-7" {...reveal} transition={{ ...reveal.transition, delay: 0.06 }}>
-                {FACTS.map((f) => (
-                  <div key={f.k} className="grid gap-1 py-5 sm:grid-cols-[11rem_1fr] sm:gap-4">
-                    <dt className="t-caption pt-0.5">{f.k}</dt>
-                    <dd className="text-fg">{f.v}</dd>
-                  </div>
-                ))}
-              </motion.dl>
-            </div>
-          </div>
-        </section>
+        {/* 4 · Sobre mí, formación y tecnologías */}
+        <AboutSection />
 
         {/* 5 · Contacto */}
         <section id="contacto" tabIndex={-1} aria-labelledby="contacto-titulo" className="px-3 pb-24 outline-none sm:px-5">
           <motion.div className="glass glass--float mx-auto max-w-[76rem] overflow-hidden rounded-[var(--r-xl)]" {...reveal}>
-            <div className="relative z-[2] grid gap-8 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-7">
+            <div className="relative z-[2] grid gap-10 px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-12 lg:gap-12">
+              <div className="min-w-0 lg:col-span-7">
                 <h2 id="contacto-titulo" className="t-h1 text-fg">
                   ¿Tenés un proyecto en mente?
                 </h2>
-                <p className="t-lead mt-4 max-w-[46ch]">
-                  Contame qué necesitás con el cotizador, o escribime directo. Te respondo en menos de 24 horas.
-                </p>
+                <p className="t-lead mt-4 max-w-[46ch]">Contame qué necesitás con el cotizador, o escribime directo. Te respondo en menos de 24 horas.</p>
+                {/* Mismo alto, mismo ancho y mismo radio: dos caminos del mismo peso visual, con el principal en violeta */}
+                <div className="contact-actions mt-9 grid max-w-[36rem] gap-3 sm:grid-cols-2">
+                  <ButtonLink href={href("cotizador")} size="lg" iconEnd="arrowRight" className="w-full" data-primary-cta>
+                    Pedir presupuesto
+                  </ButtonLink>
+                  <ButtonLink href={waLink(GENERAL_MESSAGE)} size="lg" variant="glass" external className="w-full" data-whatsapp>
+                    <Icon name="whatsapp" size={19} className="wa-glyph relative z-[2]" />
+                    <span className="relative z-[2]">Escribime por WhatsApp</span>
+                  </ButtonLink>
+                </div>
               </div>
-              <div className="flex flex-col gap-3 min-[26rem]:flex-row min-[26rem]:flex-wrap lg:col-span-5 lg:justify-end">
-                <ButtonLink href={href("cotizador")} size="lg" iconEnd="arrowRight" data-primary-cta>
-                  Pedir presupuesto
-                </ButtonLink>
-                <ButtonLink href={whatsapp} size="lg" variant="ghost" icon="whatsapp" external>
-                  Escribime por WhatsApp
-                </ButtonLink>
-              </div>
+              <ol className="min-w-0 self-end lg:col-span-5">
+                {[
+                  { t: "Me contás tu idea", d: "Con el cotizador o por WhatsApp, con tus palabras." },
+                  { t: "Te respondo en menos de 24 horas", d: "Si hace falta, te hago algunas preguntas para entender bien el caso." },
+                  { t: "Te preparo una propuesta a medida", d: "Con el alcance, los tiempos y el presupuesto." },
+                ].map((s, i) => (
+                  <li key={s.t} className="grid grid-cols-[1.75rem_1fr] gap-x-3 border-t border-hairline py-4 first:border-t-0 first:pt-0 last:pb-0">
+                    <span className="tnum pt-0.5 font-code text-[0.875rem] text-brand-ink" aria-hidden>
+                      {i + 1}
+                    </span>
+                    <span>
+                      <span className="block font-medium text-fg">{s.t}</span>
+                      <span className="t-caption mt-0.5 block">{s.d}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </motion.div>
         </section>

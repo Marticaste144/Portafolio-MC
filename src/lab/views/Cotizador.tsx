@@ -1,30 +1,37 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { projects } from "../../data/projects";
 import {
   ADVICE,
   EMPTY,
   featureLabel,
-  featuresFor,
+  groupedFeatures,
   hasErrors,
+  isDirty,
   nextStep,
+  OTHER_RUBRO,
   pruneFeatures,
   RUBROS,
+  rubroLabel,
   SOLUTIONS,
   STEPS,
   SUMMARY,
+  toggleIn,
   toggleSolution,
+  UNSURE,
   validate,
   type Answers,
+  type Feature,
   type SolutionId,
 } from "../cotizador/logic";
+import { findProject } from "../data/portfolio";
 import { dur, ease } from "../motion";
 import { href } from "../router";
-import { Button, ButtonLink, ThemeToggle } from "../ui/Controls";
+import { Button, ThemeToggle } from "../ui/Controls";
 import { Badge, Stepper, SuccessMark } from "../ui/Feedback";
 import { ChoiceCard, Checkbox, TextArea, TextField } from "../ui/Forms";
 import { Icon, type IconName } from "../ui/Icon";
 import { Logo } from "../ui/Logo";
+import { Dialog } from "../ui/Overlays";
 
 const ICONS: Record<SolutionId, IconName> = {
   web: "globe",
@@ -37,9 +44,9 @@ const ICONS: Record<SolutionId, IconName> = {
 
 const TITLES = ["¿Qué te gustaría construir?", "¿A qué se dedica tu negocio?", "¿Qué debería poder hacer?", "¿Cómo te contacto?", "Revisá tu solicitud"];
 const SUBTITLES = [
-  "Podés seleccionar más de una opción. Los detalles los vemos en una charla.",
-  "Así te muestro funciones que suelen servir en tu rubro.",
-  "Marcá todo lo que te interese. Nada es definitivo.",
+  "Podés elegir más de una opción. Los detalles los vemos en una charla.",
+  "Podés marcar más de un rubro. Así te muestro primero lo que suele servir.",
+  "Marcá lo que te interese. Nada es definitivo.",
   "Solo lo necesario para responderte.",
   "Si querés cambiar algo, tocá «Editar» y volvés directo acá.",
 ];
@@ -52,6 +59,13 @@ interface Editing {
   snapshot: Answers;
 }
 
+/**
+ * Cotizador en tres zonas: encabezado (marca, progreso, controles), contenido
+ * con su propio scroll y barra de acciones. Las barras no se superponen al
+ * contenido: el centro ocupa exactamente el espacio que queda entre ambas.
+ * En pantallas muy bajas (teclado abierto en horizontal, zoom alto) vuelve al
+ * scroll de la página, con la barra de acciones fija al final.
+ */
 export function Cotizador({ refId }: { refId: string | null }) {
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
@@ -59,23 +73,44 @@ export function Cotizador({ refId }: { refId: string | null }) {
   const [dir, setDir] = useState(1);
   const [a, setA] = useState<Answers>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [ref, setRef] = useState(() => projects.find((p) => p.id === refId) ?? null);
+  const [ref, setRef] = useState(() => findProject(refId));
   const [preview, setPreview] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [notice, setNotice] = useState("");
   const [removed, setRemoved] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState<SolutionId[]>([]);
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const scrollRef = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
+  const dirty = isDirty(a);
 
-  // Cada paso empieza arriba y con el foco en su título (sin salto: el scroll es el de la página)
+  // Cada paso empieza arriba y con el foco en su título
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
     headingRef.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    const behavior = reduce ? "auto" : "smooth";
+    scrollRef.current?.scrollTo({ top: 0, behavior });
+    window.scrollTo({ top: 0, behavior });
   }, [step, reduce]);
+
+  // Cerrar o recargar la pestaña con respuestas cargadas: aviso del navegador
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [dirty]);
+
+  /** Salir sin perder respuestas por accidente: si hay algo cargado, se confirma. */
+  const leave = (to: string) => (e: React.MouseEvent) => {
+    if (!dirty) return;
+    e.preventDefault();
+    setLeaveTo(to);
+  };
 
   const set = <K extends keyof Answers>(k: K, v: Answers[K]) => {
     setA((prev) => ({ ...prev, [k]: v }));
@@ -138,251 +173,311 @@ export function Cotizador({ refId }: { refId: string | null }) {
     goto(to);
   };
 
-  const features = featuresFor(a.solutions);
+  const groups = groupedFeatures(a.solutions, a.rubros, a.features);
   const solutionTitles = a.solutions.map((id) => SOLUTIONS.find((s) => s.id === id)?.title ?? id);
+  const rubroTitles = a.rubros.map((r) => (r === OTHER_RUBRO && a.rubroOtro.trim() ? a.rubroOtro.trim() : rubroLabel(r)));
   const isSummary = step === SUMMARY;
+  const unsure = a.solutions.includes(UNSURE) || a.solutions.length === 0;
+  const chosen = a.features.filter((f) => f !== ADVICE);
+
+  const toggleFeature = (id: string) => set("features", toggleIn(a.features, id));
+
+  const featureCard = (f: Feature) => (
+    <ChoiceCard key={f.id} type="checkbox" title={f.label} description={f.description} checked={a.features.includes(f.id)} onChange={() => toggleFeature(f.id)} />
+  );
 
   return (
-    <div className="mc-ambient flex min-h-[100dvh] flex-col">
-      {/* Progreso: siempre a la vista */}
-      <header className="cot-bar cot-head sticky top-0 z-30 border-b border-hairline [@media(max-height:34rem)]:static">
-        <div className="mx-auto flex max-w-[60rem] items-center justify-between gap-3 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-8">
-          <a href={href("inicio")} aria-label="MC, volver al inicio" className="-m-2 rounded-full p-2">
+    <div className="cot-shell mc-ambient flex h-[100dvh] flex-col">
+      {/* 1 · Encabezado: marca a la izquierda, progreso centrado por su cuenta, controles a la derecha */}
+      <header className="cot-bar cot-head z-30 shrink-0 border-b border-hairline">
+        <div className="mx-auto grid max-w-[76rem] grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:px-8 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:py-3">
+          <a href={href("inicio")} onClick={leave(href("inicio"))} aria-label="MC, volver al inicio" className="-m-2 justify-self-start rounded-full p-2">
             <Logo size={19} labelled={false} />
           </a>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <ButtonLink href={href("inicio")} variant="quiet" size="sm">
-              Salir
-            </ButtonLink>
+          <div className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+            <Stepper steps={[...STEPS]} current={step} reached={reached} onStepClick={editing ? undefined : (i) => (i < step ? goto(i) : onContinueTo(i))} />
           </div>
-        </div>
-        <div className="mx-auto max-w-[60rem] px-5 pb-4 sm:px-8">
-          <Stepper steps={[...STEPS]} current={step} reached={reached} onStepClick={editing ? undefined : (i) => (i < step ? goto(i) : onContinueTo(i))} />
+          <div className="flex items-center gap-2 justify-self-end lg:col-start-3 lg:row-start-1">
+            <ThemeToggle />
+            <a href={href("inicio")} onClick={leave(href("inicio"))} className="btn btn--quiet btn--sm">
+              Salir
+            </a>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[60rem] flex-1 px-5 pt-7 pb-10 sm:px-8 sm:pt-9">
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          <Badge tone="brand">Demostración: no se envía ni se guarda nada</Badge>
-          {ref && (
-            <span className="badge badge--plain gap-1.5 pr-1">
-              Referencia: {ref.title}
-              <button type="button" onClick={() => setRef(null)} aria-label="Quitar referencia" className="grid size-6 place-items-center rounded-full hover:text-fg">
-                <Icon name="x" size={12} />
-              </button>
-            </span>
-          )}
-        </div>
-
-        <AnimatePresence mode="wait" custom={dir} initial={false}>
-          <motion.section
-            key={step}
-            custom={dir}
-            variants={{
-              enter: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * 24, filter: reduce ? "none" : "blur(2px)" }),
-              center: { opacity: 1, x: 0, filter: "blur(0px)" },
-              exit: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * -16, filter: reduce ? "none" : "blur(2px)" }),
-            }}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: dur.slow * 0.75, ease: ease.out }}
-            aria-labelledby="paso-titulo"
-          >
-            {editing && (
-              <p className="mb-5 flex items-start gap-2.5 rounded-[var(--r-md)] bg-info-soft px-3.5 py-2.5 text-[0.9375rem] text-fg">
-                <Icon name="info" size={18} className="mt-0.5 shrink-0 text-info" />
-                Estás editando: «Continuar» te devuelve al resumen.
-              </p>
+      {/* 2 · Contenido: único scroll de la vista */}
+      <main ref={scrollRef} id="cot-contenido" className="cot-main min-h-0 flex-1 overflow-y-auto overscroll-contain" tabIndex={-1}>
+        <div className="mx-auto w-full max-w-[60rem] px-5 pt-6 pb-8 sm:px-8 sm:pt-8">
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <Badge tone="brand">Demostración: no se envía ni se guarda nada</Badge>
+            {ref && (
+              <span className="badge badge--plain gap-1.5 pr-1">
+                Referencia: {ref.name}
+                <button type="button" onClick={() => setRef(null)} aria-label="Quitar referencia" className="grid size-6 place-items-center rounded-full hover:text-fg">
+                  <Icon name="x" size={12} />
+                </button>
+              </span>
             )}
+          </div>
 
-            <h1 id="paso-titulo" ref={headingRef} tabIndex={-1} className="t-h2 text-fg outline-none">
-              {TITLES[step]}
-            </h1>
-            <p className="t-body mt-2">{SUBTITLES[step]}</p>
-
-            <div className="mt-7">
-              {step === 0 && (
-                <fieldset aria-describedby="soluciones-ayuda">
-                  <legend className="sr-only">Tipo de solución (podés seleccionar más de una)</legend>
-                  <p id="soluciones-ayuda" className="sr-only">
-                    Podés seleccionar más de una opción. «Todavía no sé» no se combina con las demás.
-                  </p>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {SOLUTIONS.map((s) => (
-                      <ChoiceCard
-                        key={s.id}
-                        name="solutions"
-                        type="checkbox"
-                        title={s.title}
-                        description={s.description}
-                        icon={ICONS[s.id]}
-                        checked={a.solutions.includes(s.id)}
-                        onChange={() => {
-                          const r = toggleSolution(a.solutions, s.id);
-                          set("solutions", r.next);
-                          setNotice(r.note ?? "");
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <p className="t-caption mt-4 min-h-[1.25rem]" aria-live="polite">
-                    {notice ||
-                      (a.solutions.length === 0
-                        ? "Ninguna opción elegida todavía."
-                        : `${a.solutions.length} ${a.solutions.length === 1 ? "opción elegida" : "opciones elegidas"}.`)}
-                  </p>
-                  {errors.solutions && <ErrorLine text={errors.solutions} />}
-                </fieldset>
+          <AnimatePresence mode="wait" custom={dir} initial={false}>
+            <motion.section
+              key={step}
+              custom={dir}
+              variants={{
+                enter: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * 24, filter: reduce ? "none" : "blur(2px)" }),
+                center: { opacity: 1, x: 0, filter: "blur(0px)" },
+                exit: (d: number) => ({ opacity: 0, x: reduce ? 0 : d * -16, filter: reduce ? "none" : "blur(2px)" }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: dur.slow * 0.75, ease: ease.out }}
+              aria-labelledby="paso-titulo"
+            >
+              {editing && (
+                <p className="mb-5 flex items-start gap-2.5 rounded-[var(--r-md)] bg-info-soft px-3.5 py-2.5 text-[0.9375rem] text-fg">
+                  <Icon name="info" size={18} className="mt-0.5 shrink-0 text-info" />
+                  Estás editando: «Continuar» te devuelve al resumen.
+                </p>
               )}
 
-              {step === 1 && (
-                <fieldset>
-                  <legend className="sr-only">Rubro</legend>
-                  <div className="flex flex-wrap gap-2">
-                    {RUBROS.map((r) => (
-                      <label key={r} className="choice !min-h-11 !items-center !rounded-full !px-4 !py-2.5">
-                        <input type="radio" name="rubro" className="sr-only" checked={a.rubro === r} onChange={() => set("rubro", r)} />
-                        <span className="text-[0.9375rem] font-medium text-fg">{r}</span>
-                      </label>
-                    ))}
-                  </div>
-                  {errors.rubro && <ErrorLine text={errors.rubro} />}
-                  <AnimatePresence initial={false}>
-                    {a.rubro === "Otro" && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6, transition: { duration: dur.fast } }}
-                        transition={{ duration: dur.base, ease: ease.out }}
-                        className="mt-6 max-w-md"
-                      >
-                        <TextField label="¿Cuál es tu rubro?" value={a.rubroOtro} onChange={(e) => set("rubroOtro", e.target.value)} error={errors.rubroOtro} placeholder="Por ejemplo: taller de cerámica" />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </fieldset>
-              )}
+              <h1 id="paso-titulo" ref={headingRef} tabIndex={-1} className="t-h2 text-fg outline-none">
+                {TITLES[step]}
+              </h1>
+              <p className="t-body mt-2">{SUBTITLES[step]}</p>
 
-              {step === 2 && (
-                <fieldset>
-                  <legend className="sr-only">Funcionalidades</legend>
-                  {removed.length > 0 && (
-                    <p className="mb-5 flex items-start gap-2.5 rounded-[var(--r-md)] bg-warn-soft px-4 py-3 text-[0.9375rem] text-fg" role="status">
-                      <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-warn" />
-                      <span>
-                        Quité {removed.length === 1 ? "una función que ya no corresponde" : "funciones que ya no corresponden"} a lo que elegiste:{" "}
-                        <span className="font-medium">{list(removed.map(featureLabel))}</span>. Revisá si querés sumar otras.
-                      </span>
+              <div className={isSummary ? "mt-5" : "mt-7"}>
+                {step === 0 && (
+                  <fieldset aria-describedby="soluciones-ayuda">
+                    <legend className="sr-only">Tipo de solución (podés seleccionar más de una)</legend>
+                    <p id="soluciones-ayuda" className="sr-only">
+                      Podés seleccionar más de una opción. «Todavía no sé» no se combina con las demás.
                     </p>
-                  )}
-                  <p className="t-caption mb-3">
-                    Para: <span className="font-medium text-fg-2">{solutionTitles.length ? list(solutionTitles) : "Todavía no sé"}</span>
-                  </p>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {features.map((f) => (
-                      <ChoiceCard
-                        key={f.id}
-                        type="checkbox"
-                        title={f.label}
-                        checked={a.features.includes(f.id)}
-                        onChange={(e) => set("features", e.target.checked ? [...a.features, f.id] : a.features.filter((x) => x !== f.id))}
-                      />
-                    ))}
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {SOLUTIONS.map((s) => (
+                        <ChoiceCard
+                          key={s.id}
+                          name="solutions"
+                          type="checkbox"
+                          title={s.title}
+                          description={s.description}
+                          icon={ICONS[s.id]}
+                          checked={a.solutions.includes(s.id)}
+                          onChange={() => {
+                            const r = toggleSolution(a.solutions, s.id);
+                            set("solutions", r.next);
+                            setNotice(r.note ?? "");
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <p className="t-caption mt-4 min-h-[1.25rem]" aria-live="polite">
+                      {notice ||
+                        (a.solutions.length === 0
+                          ? "Ninguna opción elegida todavía."
+                          : `${a.solutions.length} ${a.solutions.length === 1 ? "opción elegida" : "opciones elegidas"}.`)}
+                    </p>
+                    {errors.solutions && <ErrorLine text={errors.solutions} />}
+                  </fieldset>
+                )}
+
+                {step === 1 && (
+                  <fieldset aria-describedby={errors.rubros ? "rubros-error" : undefined}>
+                    <legend className="sr-only">Rubro (podés seleccionar más de uno)</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {RUBROS.map((r) => {
+                        const on = a.rubros.includes(r.id);
+                        return (
+                          <label key={r.id} className="choice !min-h-11 !items-center !gap-2 !rounded-full !py-2.5 !pr-4 !pl-3">
+                            <input type="checkbox" className="sr-only" checked={on} onChange={() => set("rubros", toggleIn(a.rubros, r.id))} />
+                            <span className={`grid size-5 place-items-center rounded-full transition-colors ${on ? "bg-brand text-on-brand" : "text-fg-3 shadow-[inset_0_0_0_1.5px_var(--mc-hairline-strong)]"}`} aria-hidden>
+                              {on && <Icon name="check" size={12} />}
+                            </span>
+                            <span className="text-[0.9375rem] font-medium text-fg">{r.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    {errors.rubros && <ErrorLine id="rubros-error" text={errors.rubros} />}
+                    <AnimatePresence initial={false}>
+                      {a.rubros.includes(OTHER_RUBRO) && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6, transition: { duration: dur.fast } }}
+                          transition={{ duration: dur.base, ease: ease.out }}
+                          className="mt-6 max-w-md"
+                        >
+                          <TextField label="¿Cuál es tu rubro?" value={a.rubroOtro} onChange={(e) => set("rubroOtro", e.target.value)} error={errors.rubroOtro} placeholder="Por ejemplo: taller de cerámica" />
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </fieldset>
+                )}
+
+                {step === 2 && (
+                  <div>
+                    {removed.length > 0 && (
+                      <p className="mb-5 flex items-start gap-2.5 rounded-[var(--r-md)] bg-warn-soft px-4 py-3 text-[0.9375rem] text-fg" role="status">
+                        <Icon name="alert" size={18} className="mt-0.5 shrink-0 text-warn" />
+                        <span>
+                          Quité {removed.length === 1 ? "una función que ya no corresponde" : "funciones que ya no corresponden"} a lo que elegiste:{" "}
+                          <span className="font-medium">{list(removed.map(featureLabel))}</span>. Revisá si querés sumar otras.
+                        </span>
+                      </p>
+                    )}
+
+                    {/* Asesoramiento: se puede combinar con funciones marcadas */}
                     <ChoiceCard
                       type="checkbox"
-                      title="Prefiero que me asesores"
-                      description="Conversamos y te propongo lo que tenga sentido."
+                      icon="users"
+                      title="Quiero que me asesores"
+                      description={
+                        unsure
+                          ? "Te propongo una solución a partir de lo que me cuentes. Si algo de abajo te suena, marcalo como punto de partida."
+                          : "Te propongo las funciones según tu negocio. Lo que marques abajo queda como punto de partida."
+                      }
                       checked={a.features.includes(ADVICE)}
-                      onChange={(e) => set("features", e.target.checked ? [...a.features, ADVICE] : a.features.filter((x) => x !== ADVICE))}
+                      onChange={() => toggleFeature(ADVICE)}
+                      className="mb-7"
                     />
-                  </div>
-                  <p className="t-caption mt-4 min-h-[1.25rem]" aria-live="polite">
-                    {a.features.length === 0 ? "Podés seguir sin marcar nada." : `${a.features.length} ${a.features.length === 1 ? "función elegida" : "funciones elegidas"}.`}
-                  </p>
-                </fieldset>
-              )}
 
-              {step === 3 && (
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <TextField label="Nombre" autoComplete="name" value={a.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
-                  <TextField label="Nombre del negocio" optional autoComplete="organization" value={a.business} onChange={(e) => set("business", e.target.value)} />
-                  <fieldset className="sm:col-span-2">
-                    <legend className="t-label mb-2">¿Por dónde preferís que te escriba?</legend>
-                    <div className="flex flex-wrap gap-x-6 gap-y-3">
-                      <Checkbox type="radio" name="channel" label="WhatsApp" checked={a.channel === "whatsapp"} onChange={() => (set("channel", "whatsapp"), set("contact", ""))} />
-                      <Checkbox type="radio" name="channel" label="Correo electrónico" checked={a.channel === "email"} onChange={() => (set("channel", "email"), set("contact", ""))} />
+                    <div className="space-y-7">
+                      {groups.map((g) => {
+                        const open = expanded.includes(g.solution);
+                        return (
+                          <fieldset key={g.solution}>
+                            <legend className="t-label mb-3 text-fg-2">{g.title}</legend>
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                              {g.primary.map(featureCard)}
+                              {open && g.more.map(featureCard)}
+                            </div>
+                            {g.more.length > 0 && (
+                              <button
+                                type="button"
+                                aria-expanded={open}
+                                onClick={() => setExpanded((e) => toggleIn(e, g.solution) as SolutionId[])}
+                                className="link link--brand mt-3 inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-medium"
+                              >
+                                <Icon name="chevronDown" size={16} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+                                {open ? "Mostrar menos" : `Ver ${g.more.length} opciones más`}
+                              </button>
+                            )}
+                          </fieldset>
+                        );
+                      })}
                     </div>
-                  </fieldset>
-                  <div className="sm:col-span-2">
-                    <TextField
-                      key={a.channel}
-                      label={a.channel === "whatsapp" ? "Número de WhatsApp" : "Correo electrónico"}
-                      type={a.channel === "whatsapp" ? "tel" : "email"}
-                      inputMode={a.channel === "whatsapp" ? "tel" : "email"}
-                      autoComplete={a.channel === "whatsapp" ? "tel" : "email"}
-                      hint={a.channel === "whatsapp" ? "Con código de área, sin 0 ni 15." : undefined}
-                      value={a.contact}
-                      onChange={(e) => set("contact", e.target.value)}
-                      error={errors.contact}
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <TextArea label="¿Algo más que quieras contarme?" optional value={a.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Por ejemplo: hoy tomo los turnos por WhatsApp y se me mezclan." />
-                  </div>
-                </div>
-              )}
 
-              {isSummary && (
-                <div>
-                  <dl className="divide-y divide-hairline border-y border-hairline">
-                    {[
-                      { k: "Solución", v: list(solutionTitles), to: 0 },
-                      { k: "Rubro", v: a.rubro === "Otro" ? a.rubroOtro : a.rubro, to: 1 },
-                      { k: "Funciones", v: a.features.length ? list(a.features.map(featureLabel)) : "Sin preferencias por ahora", to: 2 },
-                      { k: "Contacto", v: [a.name, a.business, a.contact].filter(Boolean).join(" · "), to: 3 },
-                      ...(ref ? [{ k: "Referencia", v: ref.title, to: -1 }] : []),
-                    ].map((row) => (
-                      <div key={row.k} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-4 sm:grid-cols-[8rem_1fr_auto]">
-                        <dt className="t-caption pt-0.5">{row.k}</dt>
-                        <dd className="col-span-2 row-start-2 min-w-0 break-words text-fg sm:col-span-1 sm:row-start-auto">{row.v}</dd>
-                        {row.to >= 0 && (
-                          <button
-                            type="button"
-                            onClick={() => onEdit(row.to)}
-                            className="link link--brand col-start-2 row-start-1 -my-2 inline-flex min-h-11 items-center self-start text-[0.875rem] sm:col-start-3"
-                          >
-                            Editar<span className="sr-only"> {row.k.toLowerCase()}</span>
-                          </button>
-                        )}
+                    <div className="mt-8 max-w-[40rem]">
+                      <TextArea
+                        label="¿Necesitás algo que no está en la lista?"
+                        optional
+                        rows={3}
+                        value={a.otherNeeds}
+                        onChange={(e) => set("otherNeeds", e.target.value)}
+                        placeholder="Contalo con tus palabras. Por ejemplo: que las profesoras vean sus horarios desde el celular."
+                      />
+                    </div>
+
+                    <p className="t-caption mt-4 min-h-[1.25rem]" aria-live="polite">
+                      {chosen.length === 0 ? "Podés seguir sin marcar nada." : `${chosen.length} ${chosen.length === 1 ? "opción elegida" : "opciones elegidas"}.`}
+                    </p>
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <TextField label="Nombre" autoComplete="name" value={a.name} onChange={(e) => set("name", e.target.value)} error={errors.name} />
+                    <TextField label="Nombre del negocio" optional autoComplete="organization" value={a.business} onChange={(e) => set("business", e.target.value)} />
+                    <fieldset className="sm:col-span-2">
+                      <legend className="t-label mb-2">¿Por dónde preferís que te escriba?</legend>
+                      <div className="flex flex-wrap gap-x-6 gap-y-3">
+                        <Checkbox type="radio" name="channel" label="WhatsApp" checked={a.channel === "whatsapp"} onChange={() => (set("channel", "whatsapp"), set("contact", ""))} />
+                        <Checkbox type="radio" name="channel" label="Correo electrónico" checked={a.channel === "email"} onChange={() => (set("channel", "email"), set("contact", ""))} />
                       </div>
-                    ))}
-                  </dl>
-                  <div className="mt-6">
-                    <Checkbox
-                      label="Acepto que se guarden estos datos para responder mi consulta."
-                      description="Solo se usan para contactarte sobre este proyecto. No se comparten."
-                      checked={a.consent}
-                      onChange={(e) => set("consent", e.target.checked)}
-                    />
-                    {errors.consent && <ErrorLine text={errors.consent} />}
+                    </fieldset>
+                    <div className="sm:col-span-2">
+                      <TextField
+                        key={a.channel}
+                        label={a.channel === "whatsapp" ? "Número de WhatsApp" : "Correo electrónico"}
+                        type={a.channel === "whatsapp" ? "tel" : "email"}
+                        inputMode={a.channel === "whatsapp" ? "tel" : "email"}
+                        autoComplete={a.channel === "whatsapp" ? "tel" : "email"}
+                        hint={a.channel === "whatsapp" ? "Con código de área, sin 0 ni 15." : undefined}
+                        value={a.contact}
+                        onChange={(e) => set("contact", e.target.value)}
+                        error={errors.contact}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <TextArea label="¿Algo más que quieras contarme?" optional value={a.notes} onChange={(e) => set("notes", e.target.value)} placeholder="Por ejemplo: hoy tomo los turnos por WhatsApp y se me mezclan." />
+                    </div>
                   </div>
-                  <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-hairline pt-5">
-                    <p className="t-caption flex-1 basis-[16rem]">El envío real y la protección contra spam llegan en el Bloque 4.</p>
-                    <Button variant="ghost" size="sm" onClick={() => setPreview(true)}>
-                      Previsualizar confirmación
-                    </Button>
+                )}
+
+                {isSummary && (
+                  <div>
+                    <dl className="divide-y divide-hairline border-y border-hairline">
+                      {[
+                        { k: "Solución", v: list(solutionTitles), to: 0 },
+                        { k: "Rubro", v: list(rubroTitles), to: 1 },
+                        {
+                          k: "Funciones",
+                          v: [
+                            chosen.length ? list(chosen.map(featureLabel)) : a.features.includes(ADVICE) ? "" : "Sin preferencias por ahora",
+                            a.features.includes(ADVICE) ? "Quiero que me asesores" : "",
+                            a.otherNeeds.trim() ? `Además: ${a.otherNeeds.trim()}` : "",
+                          ]
+                            .filter(Boolean)
+                            .join(". "),
+                          to: 2,
+                        },
+                        { k: "Contacto", v: [a.name, a.business, a.contact].filter(Boolean).join(" · "), to: 3 },
+                        ...(a.notes.trim() ? [{ k: "Comentarios", v: a.notes.trim(), to: 3 }] : []),
+                        ...(ref ? [{ k: "Referencia", v: ref.name, to: -1 }] : []),
+                      ].map((row) => (
+                        <div key={row.k} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 py-3 sm:grid-cols-[8rem_1fr_auto]">
+                          <dt className="t-caption pt-0.5">{row.k}</dt>
+                          <dd className="col-span-2 row-start-2 min-w-0 break-words text-fg sm:col-span-1 sm:row-start-auto">{row.v}</dd>
+                          {row.to >= 0 && (
+                            <button
+                              type="button"
+                              onClick={() => onEdit(row.to)}
+                              className="link link--brand col-start-2 row-start-1 -my-2.5 inline-flex min-h-11 items-center self-start text-[0.875rem] sm:col-start-3"
+                            >
+                              Editar<span className="sr-only"> {row.k.toLowerCase()}</span>
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="mt-5">
+                      <Checkbox
+                        label="Acepto que se guarden estos datos para responder mi consulta."
+                        description="Solo se usan para contactarte sobre este proyecto. No se comparten."
+                        checked={a.consent}
+                        onChange={(e) => set("consent", e.target.checked)}
+                      />
+                      {errors.consent && <ErrorLine text={errors.consent} />}
+                    </div>
+                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <p className="t-caption flex-1 basis-[16rem]">El envío real y la protección contra spam llegan en el Bloque 4.</p>
+                      <Button variant="ghost" size="sm" onClick={() => setPreview(true)}>
+                        Previsualizar confirmación
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </motion.section>
-        </AnimatePresence>
+                )}
+              </div>
+            </motion.section>
+          </AnimatePresence>
+        </div>
       </main>
 
-      {/* Acciones: siempre a mano, sin tener que buscar el botón */}
-      <footer className="cot-bar sticky bottom-0 z-30 border-t border-hairline">
+      {/* 3 · Acciones: fuera del área de scroll, nunca encima del contenido */}
+      <footer className="cot-bar cot-foot z-30 shrink-0 border-t border-hairline">
         <div className="mx-auto flex max-w-[60rem] items-center justify-between gap-3 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-8">
           {editing ? (
             <Button variant="quiet" icon="x" onClick={onBack}>
@@ -404,6 +499,31 @@ export function Cotizador({ refId }: { refId: string | null }) {
           )}
         </div>
       </footer>
+
+      <Dialog
+        open={leaveTo !== null}
+        onClose={() => setLeaveTo(null)}
+        title="¿Salir del cotizador?"
+        description="Las respuestas que cargaste no se guardan: si salís, se pierden."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setLeaveTo(null)} autoFocus>
+              Seguir completando
+            </Button>
+            <Button
+              variant="quiet"
+              onClick={() => {
+                const to = leaveTo;
+                setLeaveTo(null);
+                setA(EMPTY);
+                if (to) window.location.hash = to.replace(/^#/, "");
+              }}
+            >
+              Salir sin guardar
+            </Button>
+          </>
+        }
+      />
 
       <AnimatePresence>
         {preview && (
@@ -464,9 +584,9 @@ export function Cotizador({ refId }: { refId: string | null }) {
   }
 }
 
-function ErrorLine({ text }: { text: string }) {
+function ErrorLine({ text, id }: { text: string; id?: string }) {
   return (
-    <p className="field__error mt-4" role="alert" data-step-error>
+    <p id={id} className="field__error mt-4" role="alert" data-step-error>
       <Icon name="alert" size={15} className="mt-[1px] shrink-0" />
       {text}
     </p>

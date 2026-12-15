@@ -5,7 +5,7 @@ import { Icon } from "../ui/Icon";
  * muestra el formato que hay que entregar.
  */
 function ScreenSlot({ kind, src, alt }: { kind: "desktop" | "mobile"; src?: string; alt?: string }) {
-  if (src) return <img src={src} alt={alt ?? ""} className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />;
+  if (src) return <img src={src} alt={alt ?? ""} className="absolute inset-0 h-full w-full object-cover object-left-top" loading="lazy" decoding="async" />;
   const desktop = kind === "desktop";
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-[6%] bg-surface-2 text-fg-3 [container-type:inline-size]">

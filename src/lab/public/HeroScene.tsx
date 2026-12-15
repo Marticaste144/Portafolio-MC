@@ -2,6 +2,7 @@ import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useTransfo
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { spring } from "../motion";
 import { Icon } from "../ui/Icon";
+import { Tooltip } from "../ui/Overlays";
 import { ambientPose, BASE_X, BASE_Y } from "./ambient";
 
 /**
@@ -12,7 +13,8 @@ import { ambientPose, BASE_X, BASE_Y } from "./ambient";
  * como si alguien moviera el cursor con calma. No responde al puntero: pasar
  * el mouse por encima no la frena, ni la acelera, ni le cambia la dirección.
  * El bucle corre solo cuando la escena está en pantalla y la pestaña visible;
- * con movimiento reducido o en pausa, la escena queda quieta.
+ * con movimiento reducido o en pausa, la escena queda quieta. La pausa es un
+ * control de ícono discreto en la esquina de la escena.
  */
 const PAUSE_KEY = "mc-ambient-paused";
 
@@ -162,7 +164,7 @@ export function HeroScene() {
   };
 
   return (
-    <div className="relative">
+    <div className="hero-wrap relative">
       <div ref={rootRef} className="hero-scene relative aspect-[1/0.9] w-full [container-type:inline-size]" data-running={running} aria-hidden>
         {/* Luz ambiental: un único foco violeta detrás del cubo, más una sombra de contacto */}
         <div className="absolute top-[40%] left-[54%] size-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,var(--ambient-violet),transparent)] blur-[2cqi]" />
@@ -255,17 +257,26 @@ export function HeroScene() {
         </motion.div>
       </div>
 
-      {/* Pausa accesible del movimiento continuo (WCAG 2.2.2). Con movimiento reducido la escena ya está quieta. */}
+      {/*
+        Pausa del movimiento continuo (WCAG 2.2.2): un control de ícono sobre la
+        esquina de la escena, sin texto visible ni espacio propio. Tiene nombre
+        accesible, estado y tooltip; se recuerda entre visitas. Con movimiento
+        reducido no hace falta: la escena ya está quieta.
+      */}
       {!reduce && (
-        <button
-          type="button"
-          onClick={togglePause}
-          aria-pressed={paused}
-          className="glass glass--quiet press absolute right-[6%] bottom-0 z-[4] inline-flex h-9 items-center gap-1.5 rounded-full pr-3 pl-2.5 text-[0.8125rem] font-medium text-fg-2 hover:text-fg"
-        >
-          <Icon name={paused ? "play" : "pause"} size={15} className="relative z-[2]" />
-          <span className="relative z-[2]">{paused ? "Reanudar movimiento" : "Pausar movimiento"}</span>
-        </button>
+        <div className="absolute right-[3%] bottom-[2%] z-[4]">
+          <Tooltip content={paused ? "Reanudar animación" : "Pausar animación"} side="top">
+          <button
+            type="button"
+            onClick={togglePause}
+            aria-pressed={paused}
+            aria-label="Pausar la animación de la portada"
+            className="scene-pause glass glass--quiet press grid size-8 place-items-center rounded-full text-fg-2"
+          >
+            <Icon name={paused ? "play" : "pause"} size={14} className="relative z-[2]" />
+          </button>
+          </Tooltip>
+        </div>
       )}
     </div>
   );

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  * (cotizador, administración, PDF, sistema) son experiencias independientes.
  */
 export const VIEWS = [
-  { id: "inicio", label: "Landing pública", description: "La página completa: presentación, servicios, proyectos, sobre mí, arte e ingeniería, formación y contacto." },
+  { id: "inicio", label: "Landing pública", description: "La página completa: presentación, servicios, proyectos, sobre mí, formación, tecnologías y contacto." },
   { id: "cotizador", label: "Cotizador", description: "Configurador guiado por pasos, con selección múltiple y edición desde el resumen. No envía ni guarda nada." },
   { id: "admin", label: "Administración", description: "Dashboard privado con datos demostrativos, tablas y control de importes." },
   { id: "pdf", label: "Presupuesto PDF", description: "Referencia de cómo se traslada la identidad MC a un documento comercial." },
@@ -70,6 +70,9 @@ export const sectionHref = (id: string) => `#/lab#${id}`;
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Parámetros actuales de la landing (por ejemplo, el modo de revisión), para no perderlos al navegar. */
+const landingQuery = () => window.location.hash.match(/^#\/lab\/?(\?[^#]*)?/)?.[1] ?? "";
+
 /**
  * Lleva a una sección de la landing sin cambiar de vista: scroll suave (o
  * inmediato con movimiento reducido), dirección actualizada sin sumar entradas
@@ -80,7 +83,8 @@ export function goToSection(id: string, opts: { smooth?: boolean; focus?: boolea
   if (!el) return;
   const smooth = opts.smooth ?? !reduced();
   el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-  const next = id === "inicio" ? "#/lab" : sectionHref(id);
+  const q = landingQuery();
+  const next = id === "inicio" ? `#/lab${q}` : `#/lab${q}#${id}`;
   if (window.location.hash !== next) history.replaceState(null, "", next);
   if (opts.focus) el.focus({ preventScroll: true });
 }
@@ -88,5 +92,6 @@ export function goToSection(id: string, opts: { smooth?: boolean; focus?: boolea
 /** Vuelve al comienzo de la landing. */
 export function goToTop() {
   window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
-  if (window.location.hash !== "#/lab") history.replaceState(null, "", "#/lab");
+  const next = `#/lab${landingQuery()}`;
+  if (window.location.hash !== next) history.replaceState(null, "", next);
 }

@@ -114,11 +114,12 @@ Las tres familias son locales, están en `/public/fonts` y tienen licencia SIL O
   - Inclinación máxima: ±10,4° en Y y ±5,3° en X.
   - **No responde al cursor.**
   - Corre solo en pantalla y con la pestaña visible.
-  - Tiene botón «Pausar movimiento», que se recuerda en `mc-ambient-paused`.
-  - Con movimiento reducido queda quieta y el botón no aparece.
+  - Pausa (WCAG 2.2.2): control de ícono de 32 px en la esquina inferior derecha de la escena, sin texto visible ni espacio propio. Opacidad 0,55 en reposo y plena con puntero o foco. Nombre accesible «Pausar la animación de la portada», `aria-pressed` y tooltip. Se recuerda en `mc-ambient-paused`.
+  - Con movimiento reducido queda quieta y el control no aparece.
 - **Dispositivos de proyectos:**
   - Computadora al 77 % del ancho y celular al 19 %, a la derecha y alineado a la base. El celular nunca tapa la pantalla.
   - Galería inclinada (−22°, 11°). En el detalle giran a la vista frontal con `layoutId` y un spring.
+  - Las capturas llenan la pantalla del dispositivo ancladas arriba a la izquierda; la imagen completa se ve en la ampliación.
 
 ## 8. Movimiento
 
@@ -177,7 +178,7 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 1. Hero.
 2. Servicios.
 3. Proyectos.
-4. Sobre mí: arte e ingeniería, acuarelas reales y formación y herramientas.
+4. Sobre mí: ingeniería y creatividad, formación, tecnologías e idiomas.
 5. Contacto.
 6. Footer.
 
@@ -190,32 +191,58 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 **Acciones:**
 - La principal es «Pedir presupuesto», y aparece en dos lugares: el hero y el cierre.
 - El botón del header se muestra solo cuando ninguno de esos dos está a la vista. Nunca hay dos botones iguales en pantalla.
-- Las acciones contextuales tienen un texto propio: «Ver proyectos», «Quiero un sistema similar» y «Escribime por WhatsApp».
+- Las acciones contextuales tienen un texto propio: «Ver proyectos», «Quiero una página / un sistema / una plataforma similar» (según el tipo del proyecto) y «Escribime por WhatsApp».
+- Cada acción tiene un destino fijo: «Pedir presupuesto» → cotizador (con `?ref` desde un proyecto); «Quiero … similar» y «Escribime por WhatsApp» → `wa.me` con el mensaje prellenado y codificado, en una pestaña nueva, sin envío automático; «Visitar sitio web» → pestaña nueva, solo si hay enlace público confirmado.
+
+**Contacto:**
+- Los dos botones tienen el mismo ancho, alto y radio: en fila desde 640 px, apilados debajo.
+- «Pedir presupuesto» es el principal en violeta; WhatsApp va en cristal con el glifo oficial en su verde (#15803d en claro, #25d366 en oscuro).
+- A la derecha, qué pasa después en tres pasos, con lo que ya promete el sitio (respuesta en menos de 24 horas y propuesta a medida).
 
 **Firma:**
 - Es «Diseño & desarrollo por MC», la misma que en los sitios de clientes.
 - Enlaza a `https://portafolio-mc.vercel.app/`. Dentro del propio sitio vuelve al inicio sin recargar.
 
-**Arte e ingeniería:**
-- Lámina generativa en SVG: cuadrícula, círculos de construcción y cotas que se transforman en aguadas.
-- Las aguadas se simulan con turbulencia y desplazamiento, borde de secado, acumulación de pigmento y granulado.
-- Lleva una leyenda explícita: no es una obra de Martina.
-- Las acuarelas reales van en los espacios «Acuarela 1–3».
+**Sobre mí:**
+- Idea: la ingeniería y la creatividad se complementan. Se dice una vez y se muestra en el diseño, no con una ilustración.
+- La única figura es la curva `--ease-out` real del sitio, dibujada con sus manejadores y escrita en código. No es arte ni se atribuye a nadie.
+- Formación, siempre en este orden: Ingeniería en Sistemas de Información (estudiante avanzada, UTN FRLP) y Técnica en Programación.
+- Tecnologías por categoría, en texto, sin barras, porcentajes ni niveles. Solo lo verificado en repositorios reales (`lab/data/about.ts`).
+- Idiomas: español nativo, inglés intermedio, italiano A1 completado.
+- Frases descartadas que no vuelven: «Me apasiona resolver problemas complejos», «La ingeniería me enseñó a entender cómo funcionan las cosas», «Pintar con acuarelas me enseñó…».
 
 **Contenido:**
 - No se inventan estadísticas, testimonios, resultados ni interfaces de clientes.
-- Las capturas y los enlaces de proyectos quedan reservados hasta que se entreguen.
+- Las capturas y los enlaces de proyectos quedan reservados hasta que se aprueben.
+
+**Proyectos** (`lab/data/portfolio.ts`, `public/ProjectsSection.tsx`):
+- Modelo tipado y centralizado, listo para cargarse desde una administración futura. Lo no verificado queda vacío.
+- Solo se muestran los proyectos con `visibility: "publico"`; los borradores necesitan autorización.
+- Cada captura declara su revisión: `aprobada` (se ve), `revision` (solo con `#/lab?capturas=revision`) o `excluida` (nunca: importes, nombres o pantallas administrativas sensibles).
+- Galería: el primero ocupa todo el ancho con el texto al costado; si queda uno solo, también, en espejo. Con más proyectos, dos columnas. Los filtros por tipo aparecen desde 4 proyectos de al menos 2 tipos.
+- Detalle a pantalla completa desde 1024 × 576: sin scroll, los dispositivos se escalan con el alto libre (`container-type: size`) y nunca se recortan. Columnas 2:3 hasta 1279 px y 7:5 desde 1280. Si un texto largo no entra, solo la columna de información se desplaza. En celular y pantallas bajas, una columna con scroll: dispositivos, información y capturas.
+- Contenido comercial: necesidad, solución, qué permite, mi participación y tecnologías. Sin métricas ni testimonios.
+- Sin enlace público no hay botón deshabilitado: una nota explica por qué (sistema privado, prototipo o enlace por confirmar).
+- Ampliación de capturas: diálogo con imagen entera (`object-fit: contain`), texto alternativo como pie, flechas, Escape (solo cierra la ampliación) y foco devuelto a la miniatura. Miniaturas con `loading="lazy"`.
+
+
 
 ## 11. Cotizador
 
-**Distribución:**
-- Arriba, una barra fija con el logo, el tema y el progreso. En pantallas de menos de 34rem de alto deja de ser fija.
-- Abajo, una barra fija con «Atrás» y «Continuar», que respeta el área segura.
+**Distribución en tres zonas** (`views/Cotizador.tsx`):
+- Encabezado: logo alineado con el margen general (`max-w-[76rem]`, `px-5`/`px-8`), progreso centrado por su cuenta (`grid 1fr · 34rem · 1fr`) y tema + «Salir» a la derecha. En celular y tablet, el progreso pasa a una segunda fila.
+- Centro: el único scroll de la vista. Ocupa exactamente el espacio entre las barras, así que ninguna barra tapa contenido y no hay doble scroll.
+- Barra de acciones: «Atrás» y «Continuar» / «Enviar solicitud», siempre a la vista, con área segura.
+- Por debajo de 34rem de alto (teclado en horizontal, zoom alto) vuelve al scroll de la página, con la barra de acciones fija al final del flujo.
+- Salir con respuestas cargadas pide confirmación («Seguir completando» / «Salir sin guardar»); cerrar la pestaña muestra el aviso del navegador.
 
 **Lógica** (`cotizador/logic.ts`, probada con `npm test`):
-- Las soluciones admiten selección múltiple.
-- «Todavía no sé» es excluyente y cada cambio se anuncia.
-- Las funciones son la unión de las que corresponden a las soluciones elegidas, sin duplicados.
+- Soluciones y rubros admiten selección múltiple. «Todavía no sé» es excluyente y cada cambio se anuncia.
+- Catálogo único con título en lenguaje simple y aclaración opcional: 13 funciones de página web, 17 de gestión, 10 de tienda, 13 de portal, 11 de automatización y 8 necesidades para quien todavía no sabe.
+- Agrupado por solución elegida; una función compartida aparece solo en el primer grupo que le corresponde.
+- Dentro de cada grupo, primero las 6 más útiles para los rubros elegidos; el resto, detrás de «Ver N opciones más». Lo ya marcado nunca queda escondido.
+- Las integraciones reguladas o complejas no se prometen: WhatsApp automático aclara que requiere la vía oficial y la verificación de la cuenta; las integraciones «se evalúan».
+- «Quiero que me asesores» se combina con funciones marcadas (quedan como punto de partida). Campo libre para necesidades que no están en la lista.
 
 **Edición desde el resumen:**
 - «Continuar» vuelve directo al resumen.
@@ -226,14 +253,14 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 
 | | Público | Administración |
 |---|---|---|
-| Expresión | Escena 3D, lámina de arte, cristal flotante | Cristal mínimo, sin escenas ni arte |
+| Expresión | Escena 3D, curva de movimiento, cristal flotante | Cristal mínimo, sin escenas |
 | Densidad | Aire generoso (`py-24`–`py-32`) | Compacta, tablas y paneles |
 | Movimiento | Entradas editoriales, ambiente continuo | Solo retroalimentación de UI |
 | Violeta | Acción principal, detalles | Acción principal, foco, estado activo |
 
 ## 13. Responsive y accesibilidad
 
-**Anchos verificados:** 320, 360, 375, 390, 430, 768, 1024, 1280, 1366, 1440 y 1920 px, en ambos temas. También el zoom (125, 150 y 200 %) y la altura baja (360 px).
+**Anchos verificados:** 320, 360, 375, 390, 430, 480, 600, 768, 900, 1024, 1180, 1280, 1366, 1440, 1600 y 1920 px, en ambos temas. Alturas de 390 a 1080 px, y el zoom de 125, 150 y 200 % emulado con el viewport equivalente.
 
 **Reglas de responsive:**
 - No se usa `overflow-x: hidden` como parche.
@@ -241,12 +268,13 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 - Las áreas táctiles miden 44 px o más.
 
 **Accesibilidad:**
-- Contraste AA en todo el texto.
+- Contraste AA en todo el texto, medido por prueba. En esta ronda se aclaró `--mc-fg-3` oscuro (#9398a7 → #9a9fae): sobre tarjetas elevadas daba 4,45:1.
 - Foco visible: violeta de 2 px con 3 px de separación.
 - Enlace para saltar al contenido.
 - `aria-current` en la sección activa.
 - Diálogos con foco contenido, Escape para cerrar y el foco devuelto al elemento que los abrió.
 
 **Pruebas:**
-- `npm test`: lógica.
-- `tests/e2e/flows.js` y `tests/e2e/audit-responsive.js`: se corren con Playwright.
+- `npm test`: lógica del cotizador, proyectos, WhatsApp, router y escena (`node --test`).
+- `npm run test:e2e`: Playwright Test con el Chrome instalado (no descarga navegadores). Landing, proyectos, cotizador, auditoría responsive y contraste.
+- `npm run test:e2e:responsive`: solo la auditoría responsive.
