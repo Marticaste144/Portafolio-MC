@@ -1,0 +1,450 @@
+[
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/solicitudes.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/presupuestos.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/clientes.png"
+  },
+  {
+    "route": "proyectos",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/proyectos.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/cobros.png"
+  },
+  {
+    "route": "infraestructura",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/infraestructura.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/configuracion.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/solicitudes.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/presupuestos.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/clientes.png"
+  },
+  {
+    "route": "proyectos",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/proyectos.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/cobros.png"
+  },
+  {
+    "route": "infraestructura",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/infraestructura.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/configuracion.png"
+  },
+  {
+    "route": "solicitudes/r16",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/solicitudes-r16.png"
+  },
+  {
+    "route": "presupuestos/P-0001",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/presupuestos-P-0001.png"
+  },
+  {
+    "route": "presupuestos/nuevo",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/presupuestos-nuevo.png"
+  },
+  {
+    "route": "presupuestos/P-0001/vista-previa",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/presupuestos-P-0001-vista-previa.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/clientes-c1.png"
+  },
+  {
+    "route": "proyectos/p3",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/proyectos-p3.png"
+  },
+  {
+    "route": "cobros/pay47",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/cobros-pay47.png"
+  },
+  {
+    "route": "infraestructura/res1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/infraestructura-res1.png"
+  },
+  {
+    "route": "solicitudes/r16",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/solicitudes-r16.png"
+  },
+  {
+    "route": "presupuestos/P-0001",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/presupuestos-P-0001.png"
+  },
+  {
+    "route": "presupuestos/nuevo",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/presupuestos-nuevo.png"
+  },
+  {
+    "route": "presupuestos/P-0001/vista-previa",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/presupuestos-P-0001-vista-previa.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/clientes-c1.png"
+  },
+  {
+    "route": "proyectos/p3",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/proyectos-p3.png"
+  },
+  {
+    "route": "cobros/pay47",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/cobros-pay47.png"
+  },
+  {
+    "route": "infraestructura/res1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/infraestructura-res1.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/solicitudes.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/presupuestos.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/clientes.png"
+  },
+  {
+    "route": "proyectos",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/proyectos.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/cobros.png"
+  },
+  {
+    "route": "infraestructura",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/infraestructura.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/configuracion.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/solicitudes.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/presupuestos.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/clientes.png"
+  },
+  {
+    "route": "proyectos",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/proyectos.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/cobros.png"
+  },
+  {
+    "route": "infraestructura",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/infraestructura.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/configuracion.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/menu-contraido.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/menu-lateral.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/registrar-pago.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/claro/seguridad.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/menu-contraido.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/menu-lateral.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/registrar-pago.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "fichas-y-formularios/oscuro/seguridad.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "file": "escritorio/oscuro/notebook-1366x768.png"
+  },
+  {
+    "route": "solicitudes/r16",
+    "theme": "light",
+    "width": 360,
+    "height": 800,
+    "file": "movil/claro/ficha-solicitud-360px.png"
+  },
+  {
+    "route": "proyectos/nuevo",
+    "theme": "light",
+    "width": 360,
+    "height": 800,
+    "file": "movil/claro/nuevo-proyecto-360px.png"
+  },
+  {
+    "route": "clientes?data=worst",
+    "theme": "dark",
+    "width": 360,
+    "height": 800,
+    "file": "movil/oscuro/nombres-extremos-360px.png"
+  }
+]

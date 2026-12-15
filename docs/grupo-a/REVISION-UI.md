@@ -1,81 +1,69 @@
-# Revisión visual y de interacción
+# Revisión visual, skills y accesibilidad — prototipo integral
 
-## Skills disponibles y utilizadas
+## Skills disponibles y aplicadas
 
-Se inspeccionó el catálogo de skills provisto por el entorno y se enumeraron los archivos locales de skills de usuario. No se encontraron Impeccable, Frontend Design ni UI/UX Pro Max en el catálogo disponible. No se instalaron herramientas para sustituirlas ni se usaron servicios pagos.
+Se inspeccionó el catálogo disponible y se leyeron las skills locales pertinentes. No están disponibles Impeccable, Frontend Design, UI/UX Pro Max, UI Styling, Brand Design ni Canvas Design en el catálogo de esta sesión. No se instalaron herramientas ni dependencias para sustituirlas.
 
-| Skill aplicada | Aporte concreto |
+| Skill utilizada | Aplicación concreta |
 | --- | --- |
-| `emil-design-eng` | Jerarquía operativa, reaprovechamiento de identidad B, acciones frecuentes inmediatas, feedback de pulsación, popovers coherentes y superficies menos decorativas que la landing |
-| `break-ui` + correcciones autorizadas por el pedido | Fixture extrema por la misma interfaz que Demo, selector DEV persistente en URL, pruebas con nombres largos, caracteres no latinos, importes del rango admitido por el esquema, cero/un registro y 1.000 filas |
-| `review-animations` | Revisión de duración, propiedades animadas, frecuencia, foco, movimiento reducido y teclado; transiciones de panel de 220 ms, mensajes de 180 ms y pulsación de 140 ms |
+| Emil Design Engineering | Encabezado reducido, jerarquía funcional, reutilización de identidad B, controles frecuentes inmediatos, formularios por grupos y densidad con texto mayor |
+| Review Animations | Revisión de curvas, duraciones y frecuencia; paneles con transform/opacity, navegación directa, supresión de movimiento con teclado y `prefers-reduced-motion` |
+| Break UI | Escenarios por la misma fábrica de datos: nombres largos y Unicode, importes extremos, vacío, un registro y 1.000 solicitudes paginadas; sin controles flotantes de desarrollo |
+| Mobile Native | `dvh`, safe areas y `viewport-fit`, `interactive-widget=resizes-content`, inputs de 16 px, `touch-action: manipulation`, feedback al presionar y color del navegador sincronizado con tema |
 
-Archivos leídos: `C:\Users\caste\.agents\skills\emil-design-eng\SKILL.md`, `break-ui\SKILL.md`, `break-ui\CATALOG.md`, `review-animations\SKILL.md` y `review-animations\STANDARDS.md`.
+Se reutilizan Logo, Icon, Button, campos, selectores, badges, estados, menú y diálogo de `src/lab/ui`; los tokens, fuentes y providers existentes no se modifican. El gráfico y las tablas no requieren una librería adicional.
 
-Las demás skills del catálogo se revisaron por pertinencia: `imagegen`, `openai-docs`, `skill-creator`, `skill-installer`, `find-skills`, `mobile-native`; las de Google Drive/Docs/Sheets/Slides/comentarios; Pages y comentarios/organización/schedules; Sites y Remix; plugin-management; video-understanding; visualize; y Work Pets. No se aplicaron porque esta tarea es implementación web local sin generación de imágenes, integración con OpenAI, instalación de skills, app nativa, documentos remotos, publicación, video o mascotas. La visualización económica se implementó directamente en el proyecto, sin una herramienta adicional. Se aplicaron criterios de accesibilidad, responsive y rendimiento con las herramientas ya presentes.
+Los criterios de Mobile Native se comprobaron en código y en Chrome emulado. No se dispone de teléfono físico en esta ejecución: teclado del sistema, áreas seguras reales, tacto, elasticidad de scroll y Safari requieren revisión en hardware. No se afirma una certificación nativa ni una auditoría con lector de pantalla.
 
-## Sistema visual
-
-Se inspeccionaron `DESIGN.md`, `src/lab/lab.css`, el logo original y los componentes de interfaz existentes. Se mantienen Sora para titulares/logo, Geist para interfaz, violeta MC, Titanio/Grafito y Liquid Glass contenido en la navegación. Las tablas y formularios usan superficies de lectura, sin perspectiva ni movimiento ornamental.
-
-El resumen monetario distingue cobrado de pendiente y comparte un selector ARS/USD. Los costos y el resultado se ubican debajo del gráfico para no crear dos tarjetas adicionales. Los proyectos usan estados y próximas tareas, sin porcentajes. Se omite un buscador global ficticio y un feed de actividad repetitivo.
-
-En móvil, los pendientes se muestran primero, las tablas se convierten en registros apilados y el menú usa un panel modal. En altura baja de notebook, el menú reduce espacios y conserva scroll propio cuando hace falta. El contenido principal mantiene scroll vertical natural.
-
-## Superficie de datos — Break UI
-
-Los límites del esquema se consultaron en lectura; no hubo modificaciones de migraciones ni tablas. Son referencia de pruebas, no nuevos contratos de validación.
-
-| Valores renderizados | Fuente tipada | Límite/estado | Casos preparados |
-| --- | --- | --- | --- |
-| Negocio, rubro, solución y estado de solicitud | `RequestItem` / `demo.ts` | Presentación con cadenas; `business_name` real admite hasta 160 caracteres y `rubro_other` 120. Catálogos reales deberán mapearse. | Cooperativa con nombre compuesto, Jo, japonés/emoji, solución larga, tres estados |
-| Fechas de solicitudes, propuestas, avisos y vencimientos | Campos ISO del adaptador | Formato ISO local; no valores de reloj o zona horaria implícitos | Fechas de corte, futuras y vencidas; formato UTC de calendario |
-| Cliente, nombre, estado y próxima tarea de proyecto | `Project` | Cadenas sin máximo en interfaz; `next` opcional | Nombre largo y próxima tarea ausente, sin línea vacía artificial |
-| Título/detalle/categoría de vencimiento | `Deadline` | Cadenas sin máximo en interfaz; categoría enumerada | Dominio largo, abono vencido y tres tipos de renovación |
-| Valores cobrados, pendientes, egresos y resultado | Movimientos/cuentas tipadas | Monedas enumeradas; importes reales de referencia `numeric(14,2)` | ARS 987.654.321.098,75, decimales, cero, USD, ocultamiento |
-| Valores y ejes del gráfico | `chartSeries` | Seis meses derivados de fecha de corte | Mes con cero ingresos, escala extrema, tabla alternativa y privacidad |
-| Clientes, solicitudes, pendientes y no leídas | Resumen y colecciones | Números sin máximo en interfaz | 0, 1, 8, 1.284 clientes, 500 solicitudes nuevas de 1.000 registros |
-| Cantidad de registros y páginas | `RequestsTable` | Pagina cuatro filas antes de renderizar | 0, 1, 4 y 1.000 registros, búsqueda sin resultados |
-| Título, descripción, categoría y fecha de notificación | `Notice` | Cadenas sin máximo en interfaz; destino enumerado | Aviso con negocio largo, seis categorías, leído/no leído, filtro vacío |
-| Etiquetas de navegación y módulos | `MODULES` | Catálogo fijo; no proviene de API | Sección activa, tooltips, menú contraído y scroll en altura baja |
-| Títulos y descripciones de preparación/acciones | `MODULES`, catálogo de accesos | Texto fijo; no se muestra como funcionalidad disponible | Presupuesto pendiente, cinco accesos, destino conocido |
-| Perfil, contacto y mensajes de seguridad | Vista local de referencia | Perfil fijo de presentación; sin datos de cuenta real | Avatar tipográfico sin imagen remota, edición pendiente |
-| Valores de campos de biblioteca | Estado local | Nombre 180 y notas 1.000 solo en ejemplo; no contrato comercial | Validación nativa, importe decimal, moneda, fecha y notas opcionales |
-| Preferencias | `usePreference` y providers existentes | Valores validados por tipo | Persistencia, ambos temas y almacenamiento tolerante a error |
-
-Los identificadores no se exponen como contenido comercial. Los importes y fechas no se truncan. Los textos de identificación se permiten envolver; los números monetarios se mantienen completos. Los listados no renderizan 1.000 filas simultáneamente. No se usa `dangerouslySetInnerHTML` ni imágenes remotas.
-
-## Hallazgos y correcciones
-
-El pedido autoriza implementar y corregir la interfaz. Se aplicaron las correcciones durante esta ejecución; no se dejó una aprobación intermedia impidiendo completar el Grupo A.
-
-| # | Severidad original | Campo / caso | Qué se observó | Corrección |
-| --- | --- | --- | --- | --- |
-| 1 | Broken | Menú móvil / ciclo completo de Tab | Chrome nativo podía llevar el foco fuera del contenido al agotar los controles; la prueba falló | Ciclo explícito de Tab/Shift+Tab dentro de `Drawer`, Escape y restauración del disparador. `src/admin/components.tsx` |
-| 2 | Broken | ARS extremo con contenido ampliado al 200 % | El mínimo de la grilla y las cifras sin corte producían ancho de página extra | Contenedor de ancho disponible y reflujo de tarjetas/paneles; prueba y captura finales. `src/admin/admin.css` |
-| 3 | Ugly | Nombre de solicitud móvil largo | El contenedor del menú contextual recibía el mismo `flex: 1` que el texto y reservaba ancho innecesario | Solo el primer hijo textual crece; el menú conserva su ancho natural. `src/admin/admin.css` |
-| 4 | Ugly | Etiqueta «ESCENARIO» de la herramienta de revisión | El shrink-to-fit de una barra centrada partía la etiqueta en móvil | Ancho por contenido, selector compacto y etiqueta sin salto. `src/admin/admin.css` |
-| 5 | Fragile | Importe elevado / columna compacta | El CSS inicial permitía cortar la cifra entre dígitos; riesgo inferido del código, sin atribuir una captura inexistente | Código de moneda separable, cifra completa y tarjetas que amplían su espacio. `src/admin/components.tsx`, `src/admin/admin.css` |
-
-| 6 | Broken | Cifras en la tabla de evolución a 320 px | La cifra extrema invadía la columna de gastos, aunque la página no desbordaba | Tabla con ancho mínimo legible y scroll horizontal local, región etiquetada y enfocable; probado en ambos temas. `src/admin/Dashboard.tsx`, `src/admin/admin.css` |
-
-Sostenido en las comprobaciones: nombres con diacríticos y japonés/emoji, dominios largos, próxima tarea ausente, monedas separadas, un único registro con concordancia singular, vacío, error recuperable, carga y 1.000 filas paginadas. Los nombres largos permanecen legibles. El dashboard admite de 320 a 1920 px y altura de notebook de 640 px sin ancho de página adicional en la matriz probada.
-
-El selector está disponible en http://127.0.0.1:5206/admin-preview.html#/inicio?data=worst. Estados: Demo / Extremos / Vacío / Un registro / 1.000 filas / Carga / Error. RTL no es un idioma soportado por este producto y no se afirma cobertura RTL.
-
-## Revisión de movimiento — Emil / Review Animations
+## Revisión del cambio visual
 
 | Before | After | Why |
 | --- | --- | --- |
-| Menú lateral potencialmente animable en ancho | Cambio de distribución inmediato, sin animación de width/margin | Es una acción frecuente; evita recalcular layout durante una transición |
-| Tabs monetarios con indicador compartido animado | `AdminSegmented` sin animación de selección | Respuesta inmediata a flechas del teclado y cambios frecuentes |
-| Entrada de panel sin distinción de frecuencia | Transform/opacity, 220/180 ms, curva drawer existente | Mantiene orientación espacial en una acción ocasional sin retrasar trabajo |
-| Teclado identificado solo al pulsar Tab | Cualquier interacción de teclado activa la supresión de movimiento administrativo | Enter/Escape también requieren respuesta inmediata |
-| Mensajes que podrían reiniciar keyframes | Transición CSS con `@starting-style`, origen y desplazamiento breve | Entrada discreta sin animaciones decorativas continuas |
-| Preferencias de movimiento no centralizadas | `MotionConfig reducedMotion="user"`, media query local y override de teclado | Preserva la preferencia del sistema y evita movimiento posicional |
+| Flecha, breadcrumb, indicador y avatar superior | Tema y notificaciones a la derecha; disparador del menú únicamente en móvil | El contexto está en el título de cada pantalla |
+| Texto pequeño y encabezado comercial | «Resumen de actividad», títulos hasta 36 px, cuerpo de 14–15 px y metadatos de 12 px | Facilita el uso cotidiano sin sacrificar legibilidad |
+| Menú con Gastos, Portafolio y Mi sitio | Estructura exacta solicitada; engranaje al lado de Cerrar sesión | Elimina módulos que la usuaria decidió retirar |
+| Perfil con tres puntos | Avatar circular, nombre y rol, salida y configuración | Respeta el bloque aprobado y evita controles redundantes |
+| Pantallas de preparación | Nueve vistas principales y sus fichas/formularios relacionados | Permite recorrer la experiencia completa |
+| Acciones con mensajes sin cambiar registros | Estado local compartido, historial y persistencia real en navegador | Hace evaluables los flujos simulados |
+| Fixtures separadas por pantalla | Dataset único con IDs y selectores por moneda/período | Mantiene coherencia entre fichas, pagos y métricas |
+| Detalles extensos sin estructura | Pestañas para clientes/proyectos y páginas completas para formularios largos | Evita fichas interminables y modales gigantes |
+| Prioridad de escritorio copiada al móvil | Seguimientos primero, análisis después, listas apiladas | Hace accesibles las tareas de atención desde el inicio móvil |
 
-Veredicto del código administrativo agregado: **Approve** tras las correcciones. No hay `transition: all`, `scale(0)`, animación de ancho ni `ease-in` de interfaz en los estilos nuevos. Hover de movimiento no se usa; hover de color está limitado a dispositivos con puntero fino. Los providers y componentes heredados conservan su implementación; la selección frecuente usa una variante administrativa inmediata. La revisión no certifica animaciones de la landing, que no se modificaron.
+## Hallazgos corregidos durante la revisión
 
-## Límites de la revisión
+| Hallazgo | Evidencia / corrección |
+| --- | --- |
+| Un diálogo cerrado podía seguir visible durante su transición al abrir otra confirmación | Las confirmaciones y el editor de contacto se montan solo cuando están abiertos; desaparece la superposición al encadenar acciones |
+| Dos controles del contacto tenían el mismo nombre «Cerrar» | Se conserva el icono Cerrar y la acción secundaria pasa a Cancelar, junto a Guardar borrador |
+| Un borrador de contacto necesitaba un resultado consultable | Se conserva el texto por módulo/registro, se recupera al abrir de nuevo y se agrega historial; no altera estado comercial |
+| Los datos iniciales necesitaban cronología compartida | Prueba de fechas entre altas, solicitudes, propuestas, proyectos, hitos y pagos; anualidades y gastos históricos coherentes |
+| Guardar datos locales truncados podía dejar estructuras incompletas | Validación de campos, tipos, importes y referencias antes de cargar un snapshot |
+| Restablecer los datos debía actualizar también el perfil visible | El borrador del formulario sigue el perfil restaurado del estado; se conservan preferencias y se reinician las lecturas de avisos de práctica |
+| Períodos creados manualmente podían quedar fuera del selector fijo | Los selectores de período se derivan de los registros disponibles |
 
-Se revisó con Chrome real instalado y capturas, no con una maqueta. La cobertura de contraste mide los tokens principales de texto sobre superficie en ambos temas y las pruebas existentes de combinaciones AA. Se verificaron roles, nombres accesibles, foco y teclado. No se instaló axe ni se realizó una auditoría completa con lector de pantalla, Safari o Firefox. Las capturas se generaron con movimiento reducido para reproducibilidad; las transiciones también se ejercitaron en las pruebas de interacción normales.
+Las primeras ejecuciones también detectaron dos aserciones propias que se ajustaron al DOM correcto: perfil de escritorio frente a la copia del menú móvil cerrado y 992 solicitudes activas dentro del escenario de 1.000 registros totales. No se alteró ninguna prueba de Claude. La última ejecución completa aprueba todos los casos.
+
+## Datos extremos y layout
+
+La variante `?data=worst` usa el mismo límite de datos que el modo normal. Incluye nombre compuesto con diacríticos, japonés/emoji, nombre de proyecto largo y un importe de ARS 987.654.321.098,75. Los números se mantienen completos, las tablas tienen scroll local cuando corresponde y las fichas móviles envuelven los nombres.
+
+`?data=many` tiene 1.000 solicitudes en total, con sus relaciones originales conservadas; 992 están activas. Solo siete filas por página se renderizan en el listado de activas. Vacío, error y carga tienen estados propios.
+
+La matriz prueba 1920×1080, 1440×900, 1366×768, 768×1024, 390×844 y 360×800 en ambos temas. Las fichas y formularios se prueban adicionalmente en 1440, 390 y 360 px en ambos temas. No se detectó scroll horizontal de página, botones o indicadores recortados en esa matriz. El menú de escritorio no necesita scroll vertical en las alturas indicadas.
+
+## Movimiento
+
+| Before | After | Why |
+| --- | --- | --- |
+| Posible animación de cambios de ancho o sección frecuentes | Cambio inmediato de distribución y navegación | Evita retrasar tareas repetidas y animar layout |
+| Controles de selección animados | Radio tabs administrativos sin animación posicional | Flechas de teclado reciben respuesta directa |
+| Confirmaciones que persistían al cerrar | Cierre inmediato del componente; entrada del diálogo heredado | La respuesta a una confirmación no deja capas superpuestas |
+| Movimiento sin distinción de medio de entrada | Media query de reducción de movimiento y supresión al usar teclado | Mantiene orientación sin imponer desplazamientos |
+
+Veredicto del movimiento agregado: **Approve**. Se preservan curvas y tiempos breves existentes para paneles y pulsaciones; no se agregan animaciones decorativas continuas, `transition: all`, `scale(0)` o animaciones de ancho. El color y hover de componentes heredados mantienen su implementación; no se modificó el sistema público de movimiento.
+
+## Alcance de accesibilidad
+
+Verificados: roles, nombres de controles, foco visible, salto al contenido, navegación por pestañas con flechas, foco contenido/restaurado en panel móvil, estado de lectura, mensajes y movimiento reducido. Contraste AA comprobado para los tres tonos principales de texto sobre superficie y fondo en ambos temas. Gráficos cuentan con tabla de datos enfocada y los importes ocultos tienen nombres accesibles.
+
+No se instalaron axe ni navegadores adicionales; no se afirma cobertura de todos los lectores de pantalla, Safari/Firefox o hardware físico. Las capturas se generan con movimiento reducido para reproducibilidad y las interacciones también se prueban en el modo habitual.

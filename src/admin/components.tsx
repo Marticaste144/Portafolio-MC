@@ -28,7 +28,7 @@ export function Pagination({ page, pages, total, onPage }: { page: number; pages
 }
 export interface TableColumn<T> { key: string; label: string; render: (row: T) => ReactNode; sort?: { direction: 'asc' | 'desc'; toggle: () => void } }
 export function DataTable<T extends { id: string }>({ label, columns, rows, mobileRow, emptyAction }: { label: string; columns: TableColumn<T>[]; rows: T[]; mobileRow: (row: T) => ReactNode; emptyAction?: ReactNode }) {
-  if (!rows.length) return <EmptyState title="No hay solicitudes para mostrar" action={emptyAction}>Probá con otros filtros o revisá el escenario vacío.</EmptyState>;
+  if (!rows.length) return <EmptyState title="No hay registros para mostrar" action={emptyAction}>Probá con otros filtros o volvé a intentarlo.</EmptyState>;
   return <><div className="a-table-desktop"><table className="a-table"><caption className="sr-only">{label}</caption><thead><tr>{columns.map(c => <th key={c.key} scope="col" aria-sort={c.sort ? c.sort.direction === 'asc' ? 'ascending' : 'descending' : undefined}>{c.sort ? <button type="button" onClick={c.sort.toggle}>{c.label}<Icon name="chevronDown" size={13} className={c.sort.direction === 'asc' ? 'rotate-180' : ''} /></button> : c.label}</th>)}</tr></thead><tbody>{rows.map(row => <tr key={row.id}>{columns.map(c => <td key={c.key}>{c.render(row)}</td>)}</tr>)}</tbody></table></div><ul className="a-table-mobile">{rows.map(row => <li key={row.id}>{mobileRow(row)}</li>)}</ul></>;
 }
 /** Native modal top layer supplies focus containment, inert background and Escape. */

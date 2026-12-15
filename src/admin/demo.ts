@@ -1,69 +1,28 @@
-import type { DashboardData, DashboardSource, Scenario } from './types.ts';
-
-const demo: DashboardData = {
-  referenceDate: '2026-12-15', activeClients: 8,
-  requests: [
-    { id: 'r1', business: 'Casa Botánica', industry: 'Decoración', solution: 'Tienda online', receivedAt: '2026-12-15', status: 'new' },
-    { id: 'r2', business: 'Estudio Norte', industry: 'Arquitectura', solution: 'Página web', receivedAt: '2026-12-14', status: 'new' },
-    { id: 'r3', business: 'Movimiento Pilates', industry: 'Bienestar', solution: 'Sistema de turnos', receivedAt: '2026-12-12', status: 'contacted' },
-    { id: 'r4', business: 'Lima Almacén', industry: 'Gastronomía', solution: 'Sistema de gestión', receivedAt: '2026-12-10', status: 'sent' },
-  ],
-  movements: [
-    ...[620000, 810000, 740000, 1060000, 940000, 1280000].flatMap((income, i) => [
-      { id: `i${i}`, date: `2026-${String(i + 7).padStart(2, '0')}-05`, currency: 'ARS' as const, kind: 'income' as const, amount: income },
-      { id: `e${i}`, date: `2026-${String(i + 7).padStart(2, '0')}-06`, currency: 'ARS' as const, kind: 'expense' as const, amount: [180000, 210000, 190000, 260000, 235000, 245000][i] },
-      { id: `u${i}`, date: `2026-${String(i + 7).padStart(2, '0')}-08`, currency: 'USD' as const, kind: 'income' as const, amount: [220, 400, 0, 650, 350, 480][i] },
-      { id: `v${i}`, date: `2026-${String(i + 7).padStart(2, '0')}-09`, currency: 'USD' as const, kind: 'expense' as const, amount: [30, 45, 38, 50, 42, 44][i] },
-    ]),
-  ],
-  receivables: [ { id: 'c1', amount: 85000, currency: 'ARS', dueAt: '2026-12-12' }, { id: 'c2', amount: 450000, currency: 'ARS', dueAt: '2026-12-20' }, { id: 'c3', amount: 200, currency: 'USD', dueAt: '2026-12-22' } ],
-  projects: [
-    { id: 'p1', name: 'Una nueva tienda para Casa Oliva', client: 'Casa Oliva', state: 'En desarrollo', next: 'Entrega del catálogo · 18 dic' },
-    { id: 'p2', name: 'Portal de pacientes', client: 'Consultorio Vértice', state: 'En revisión', next: 'Revisar devoluciones del cliente' },
-    { id: 'p3', name: 'Sitio de Estudio Sur', client: 'Estudio Sur', state: 'En desarrollo', next: 'Presentar la página de servicios · 21 dic' },
-  ],
-  deadlines: [
-    { id: 'd1', title: 'Movimiento Pilates', detail: 'Abono de diciembre', kind: 'Abono', dueAt: '2026-12-12', amount: 85000, currency: 'ARS' },
-    { id: 'd2', title: 'casaoliva.example.com', detail: 'Renovación anual del dominio', kind: 'Dominio', dueAt: '2026-12-18', amount: 18, currency: 'USD' },
-    { id: 'd3', title: 'Hosting de proyectos', detail: 'Servicio mensual', kind: 'Infraestructura', dueAt: '2026-12-20', amount: 20, currency: 'USD' },
-    { id: 'd4', title: 'Herramienta de diseño', detail: 'Suscripción mensual', kind: 'Herramienta', dueAt: '2026-12-22', amount: 12, currency: 'USD' },
-  ],
-  proposals: [{ id: 'P-0024', business: 'Lima Almacén', sentAt: '2026-12-10' }, { id: 'P-0025', business: 'Taller Madera', sentAt: '2026-12-13' }],
-  notifications: [
-    { id: 'n1', category: 'Nueva solicitud', title: 'Casa Botánica quiere una tienda', description: 'Recibiste una consulta para una tienda online.', date: '2026-12-15', module: 'solicitudes' },
-    { id: 'n2', category: 'Cobro vencido', title: 'Abono de Movimiento Pilates', description: 'El vencimiento registrado fue el 12 de diciembre.', date: '2026-12-13', module: 'cobros' },
-    { id: 'n3', category: 'Renovación', title: 'Un dominio vence esta semana', description: 'casaoliva.example.com · 18 de diciembre.', date: '2026-12-15', module: 'infraestructura' },
-    { id: 'n4', category: 'Presupuesto pendiente', title: 'Propuesta enviada a Taller Madera', description: 'Todavía no tiene una respuesta registrada.', date: '2026-12-13', module: 'presupuestos' },
-    { id: 'n5', category: 'Cobro próximo', title: 'Próxima cuota de Casa Oliva', description: 'El vencimiento registrado es el 20 de diciembre.', date: '2026-12-14', module: 'cobros' },
-    { id: 'n6', category: 'Tareas y proyectos', title: 'Catálogo listo para revisar', description: 'Próxima entrega del proyecto de Casa Oliva.', date: '2026-12-15', module: 'proyectos' },
-  ],
-};
-export function fixture(scenario: Scenario): DashboardData {
-  const data = structuredClone(demo);
-  if (scenario === 'empty') return { ...data, activeClients: 0, requests: [], movements: [], receivables: [], projects: [], deadlines: [], proposals: [], notifications: [] };
-  if (scenario === 'one') return { ...data, activeClients: 1, requests: data.requests.slice(0, 1), projects: data.projects.slice(0, 1), proposals: data.proposals.slice(0, 1), notifications: data.notifications.slice(0, 1), deadlines: data.deadlines.slice(0, 1) };
-  if (scenario === 'worst') {
-    data.activeClients = 1284;
-    data.requests[0].business = 'Cooperativa de Arquitectura y Diseño del Litoral — Wiśniewska-Kowalczyk';
-    data.requests[1].business = 'Jo';
-    data.requests[2].business = '工房さくら · Diseño y bienestar 🌿';
-    data.requests[3].solution = 'Automatización de facturación, inventario y seguimiento de entregas';
-    data.projects[0].name = 'Plataforma de coordinación de servicios profesionales para organizaciones del Litoral';
-    data.projects[1].next = undefined;
-    data.deadlines[1].title = 'cooperativa-arquitectura-litoral.example.com';
-    data.movements.find(m => m.id === 'i5')!.amount = 987654321098.75;
-    data.receivables[0].amount = 123456789012.25;
-    data.notifications[0].title = data.requests[0].business;
-  }
-  if (scenario === 'many') data.requests = Array.from({ length: 1000 }, (_, i) => ({ ...data.requests[i % 4], id: `many-${i}`, business: `Negocio de demostración ${i + 1}` }));
+import type { Activity, PrototypeData, Scenario } from './types.ts';
+import { PROJECT_STATES } from './model.ts';
+const businesses = ['Brisa Pilates', 'Peluquería Nébula', 'Consultorio Dental Lumbre', 'Espacio Psicológico Umbral', 'Estética Savia', 'Estudio Contable Nido', 'Kinesio Horizonte', 'Nutrición Alondra', 'Taller de Cerámica Marea', 'Óptica Prisma', 'Academia de Idiomas Trama', 'Café Jacarandá', 'Consultorio Veterinario Río', 'Arquitectura Tilo', 'Centro Integral Calma', 'Pilates Aurora', 'Peluquería Seda', 'Odontología Alba', 'Psicología Raíz', 'Estética Ámbar'];
+const industries = ['Bienestar', 'Peluquería', 'Salud dental', 'Psicología', 'Estética', 'Profesional independiente', 'Salud', 'Nutrición', 'Arte', 'Comercio', 'Educación', 'Gastronomía', 'Veterinaria', 'Arquitectura', 'Bienestar'];
+const people = ['Lucía Ferrer', 'Tomás Vera', 'Emilia Roldán', 'Santiago Peralta', 'Valentina Sosa', 'Renata Paz', 'Nicolás Aguirre', 'Clara Lucero', 'Mora Leiva', 'Julián Valle', 'Camila Acosta', 'Felipe Lagos', 'Paula Robles', 'Inés Molina', 'Mateo Luna'];
+const services = ['Sistema de turnos', 'Página web', 'Portal de pacientes', 'Página web', 'Sistema de gestión'];
+export const event = (id: string, text: string, module: Activity['module'], recordId?: string, date = '2026-12-15'): Activity => ({ id, text, module, recordId, date });
+export function fixture(scenario: Scenario = 'demo'): PrototypeData {
+  const data: PrototypeData = { version: 2, referenceDate: '2026-12-15', clients: [], requests: [], quotes: [], projects: [], payments: [], resources: [], activity: [], notices: [], profile: { name: 'Martina Castellani', role: 'Administración', email: 'martina@example.test', profession: 'Desarrolladora de software', city: 'Argentina', description: 'Webs y sistemas a medida para profesionales y pequeños negocios.' } };
+  data.clients = businesses.slice(0,15).map((business, i) => ({ id: `c${i+1}`, business, person: people[i], industry: industries[i], service: services[i%5], email: `contacto${i+1}@example.test`, phone: 'Contacto de prueba · no operativo', status: i===13 ? 'Pausado' : 'Activo', monthly: i%5===4 ? 65+i*5 : 45000+i*8000, currency: i%5===4 ? 'USD' : 'ARS', joinedAt: `2026-${i<5?'12':String(7+i%6).padStart(2,'0')}-${String(i<5?3+i:3+i%12).padStart(2,'0')}`, notes: 'Prefiere revisar las entregas al inicio de la semana. Mantener el seguimiento por los canales acordados.', history: [event(`ch${i}`, 'Se creó la ficha del cliente.', 'clientes', `c${i+1}`, `2026-${i<5?'12':String(7+i%6).padStart(2,'0')}-${String(i<5?3+i:3+i%12).padStart(2,'0')}`)] }));
+  data.requests = businesses.map((business,i) => ({ id:`r${i+1}`, business, person: people[i%15], industry: industries[i%15], service: services[i%5], email:`solicitud${i+1}@example.test`, phone:'Contacto de prueba · no operativo', receivedAt:`2026-${i>16 ? '11' : '12'}-${String(i<10?1+i:15-i%14).padStart(2,'0')}`, status:i<5?'hired':i<10?'sent':i<17?'new':'archived', read:i<10||i>16, clientId:i<5?`c${i+1}`:undefined, previousStatus:i>16?'new':undefined, features:['Diseño adaptable a celulares','Formulario de contacto','Panel de gestión','Recordatorios de turnos'], needs:'Necesitamos organizar las consultas y reducir el tiempo dedicado a tareas manuales. La experiencia móvil es una prioridad.', notes:'Interés en una propuesta por etapas. Consultar disponibilidad para una reunión inicial.', history:[event(`rh${i}`, 'Solicitud recibida desde el cotizador.', 'solicitudes', `r${i+1}`, `2026-12-${String(15-i%14).padStart(2,'0')}`)] }));
+  data.quotes = Array.from({length:18},(_,i) => ({ id:`P-${String(i+1).padStart(4,'0')}`, requestId:i<10?`r${i+1}`:undefined, clientId:i<5?`c${i+1}`:i>=10?`c${(i%15)+1}`:undefined, business:businesses[i%15], person:people[i%15], industry:industries[i%15], createdAt:`2026-${i<12?'12':'11'}-${String(1+i%14).padStart(2,'0')}`, updatedAt:`2026-12-${String(10+i%6).padStart(2,'0')}`, sentAt:i<10?`2026-12-${String(2+i).padStart(2,'0')}`:undefined, status:i<5?'Aceptado':i<10?'Enviado':'Borrador', currency:i%5===4?'USD':'ARS', amount:i%5===4?900+i*25:320000+i*45000, monthly:i%5===4?75:65000+i*3000, description:'Una solución digital clara y fácil de usar, pensada para acompañar la actividad del negocio y simplificar su atención.', services:['Diseño y desarrollo','Configuración inicial','Acompañamiento de puesta en marcha'], features:['Diseño responsive','Gestión de consultas','Acceso administrativo'], modality:'Implementación + abono mensual', conditions:'Alcance y calendario a coordinar. Valores y condiciones ilustrativos para revisar el flujo.', notes:'Contemplar una primera etapa con las funciones esenciales.', plans:[{name:'Esencial',amount:i%5===4?900:320000,monthly:i%5===4?60:55000},{name:'Integral',amount:i%5===4?1250:470000,monthly:i%5===4?85:85000}], versions:[{number:1,date:`2026-${i<12?'12':'11'}-${String(1+i%14).padStart(2,'0')}`,description:'Propuesta inicial'},{number:2,date:`2026-12-${String(10+i%6).padStart(2,'0')}`,description:'Ajuste del alcance y alternativas'}], history:[event(`qh${i}`,'Se preparó la propuesta inicial.','presupuestos',`P-${String(i+1).padStart(4,'0')}`)] }));
+  data.projects = data.clients.map((client,i)=>({ id:`p${i+1}`,clientId:client.id,quoteId:data.quotes.find(q=>q.clientId===client.id)?.id,name:`${client.service} · ${client.business}`,type:client.service,status:PROJECT_STATES[i%6],startAt:`2026-${String(8+i%5).padStart(2,'0')}-05`,updatedAt:`2026-12-${String(10+i%6).padStart(2,'0')}`,description:`Diseño y desarrollo de una solución para ${client.business}, con una experiencia simple para el negocio y sus clientes.`,scope:'Relevamiento, diseño de interfaz, desarrollo, revisión y puesta en marcha.',features:['Diseño responsive','Panel de administración','Consultas y seguimiento'],milestones:[{id:`m${i}a`,title:'Relevamiento y alcance',dueAt:'2026-12-02',done:true},{id:`m${i}b`,title:'Diseño de pantallas',dueAt:'2026-12-10',done:i%3!==0},{id:`m${i}c`,title:'Entrega para revisión',dueAt:'2026-12-18',done:false},{id:`m${i}d`,title:'Puesta en marcha',dueAt:'2026-12-28',done:false}],site:`https://proyecto-${i+1}.example.test`,repository:`https://repositorio-${i+1}.example.test`,notes:'Revisar textos e imágenes antes de publicar. Los enlaces de esta ficha son referencias no operativas.',history:[event(`ph${i}`,'Se definieron el alcance y los primeros hitos.','proyectos',`p${i+1}`)]}));
+  // Keep temporal references consistent across the relational seed.
+  data.quotes.forEach(q=>{q.history[0].date=q.createdAt;});
+  data.projects.forEach(p=>{const client=data.clients.find(c=>c.id===p.clientId)!;const quote=data.quotes.find(q=>q.id===p.quoteId);p.startAt=[p.startAt,client.joinedAt,quote?.createdAt??''].sort().at(-1)!;p.updatedAt=[p.updatedAt,p.startAt].sort().at(-1)!;p.milestones=p.milestones.map(m=>({...m,dueAt:m.dueAt<p.startAt?p.startAt:m.dueAt}));p.history[0].date=p.startAt;});
+  data.payments = Array.from({length:54},(_,i)=>{const month=7+Math.floor(i/9);const eligible=data.clients.filter(c=>c.joinedAt.slice(0,7)<=`2026-${String(month).padStart(2,'0')}`);const client=eligible[i%eligible.length]; const isCurrent=month===12;const scheduled=`2026-${String(month).padStart(2,'0')}-12`;const paidDate=scheduled<client.joinedAt?client.joinedAt:scheduled; return {id:`pay${i+1}`,clientId:client.id,projectId:`p${client.id.slice(1)}`,concept:i%4===0?'Implementación · cuota 2':'Abono de mantenimiento',period:`2026-${String(month).padStart(2,'0')}`,amount:i%4===0?client.monthly*3:client.monthly,currency:client.currency,dueAt:`2026-${String(month).padStart(2,'0')}-${String(isCurrent?8+(i%4)*5:10).padStart(2,'0')}`,paidAt:!isCurrent||i%3===0?paidDate:undefined,method:!isCurrent||i%3===0?'Transferencia':undefined,notes:'Registro mensual de servicio.',history:[event(`payh${i}`,'Se creó el registro del período.','cobros',`pay${i+1}`)]};});
+  const providers=['NIC de práctica','Vercel','Supabase','Correo de práctica','Herramienta de diseño'];
+  const resourceTypes=['Dominio','Hosting','Base de datos','Correo','Software'] as const;
+  data.resources=Array.from({length:15},(_,i)=>({id:`res${i+1}`,name:i%5===0?`negocio-${i+1}.example.test`:['','Hosting de aplicaciones','Base de datos de gestión','Correo profesional','Diseño y colaboración'][i%5],provider:providers[i%5],type:resourceTypes[i%5],clientId:i<10?`c${i+1}`:undefined,projectId:i<10?`p${i+1}`:undefined,cost:i%5===0?18000:i===11?18000:i===12?24000:[0,20,25,8,15][i%5],currency:i%5===0||i===11||i===12?'ARS':'USD',frequency:i%5===0?'Anual':'Mensual',renewalAt:`2026-12-${String(12+i%15).padStart(2,'0')}`,status:i===13?'Pausado':'Activo',payer:i<10&&i%3===0?'Cliente':'Propio',notes:'Servicio de referencia. No hay conexión con el proveedor ni credenciales guardadas.',renewals:Array.from({length:i%5===0?1:6},(_,j)=>({id:`renew${i}-${j}`,date:i%5===0?`2025-12-${String(12+i%15).padStart(2,'0')}`:`2026-${String(7+j).padStart(2,'0')}-05`,cost:i%5===0?18000:i===11?18000:i===12?24000:[0,20,25,8,15][i%5],currency:i%5===0||i===11||i===12?'ARS':'USD'}))}));
+  data.activity=[event('a1','Se recibió la solicitud de Pilates Aurora.','solicitudes','r16'),event('a2','Se registró un pago de mantenimiento.','cobros','pay46','2026-12-14'),event('a3','Se actualizó el alcance de una propuesta.','presupuestos','P-0012','2026-12-14'),event('a4','Se completó el diseño de pantallas.','proyectos','p3','2026-12-13')];
+  data.notices=[{id:'n1',category:'Solicitud',title:'Una nueva consulta para revisar',description:'Pilates Aurora necesita organizar sus turnos.',date:'2026-12-15',module:'solicitudes',recordId:'r16'},{id:'n2',category:'Cobro',title:'Hay cobros pendientes de este mes',description:'Revisá los vencimientos y el historial de cada cliente.',date:'2026-12-15',module:'cobros'},{id:'n3',category:'Infraestructura',title:'Un dominio está próximo a renovarse',description:'Consultá el recurso y su responsable de pago.',date:'2026-12-14',module:'infraestructura',recordId:'res1'}];
+  if(scenario==='empty') return {...data,clients:[],requests:[],quotes:[],projects:[],payments:[],resources:[],activity:[],notices:[]};
+  if(scenario==='worst'){data.clients[0].business='Cooperativa de Arquitectura y Diseño del Litoral — Wiśniewska-Kowalczyk';data.requests[0].business=data.clients[0].business;data.quotes[0].business=data.clients[0].business;data.payments[45].amount=987654321098.75;data.requests[11].business='工房さくら · Bienestar 🌿';data.projects[1].name='Plataforma de coordinación de servicios profesionales para organizaciones del Litoral';}
+  if(scenario==='one') return {...data,clients:data.clients.slice(0,1),requests:data.requests.slice(0,1),quotes:data.quotes.filter(q=>q.clientId==='c1'),projects:data.projects.slice(0,1),payments:data.payments.filter(p=>p.clientId==='c1'),resources:data.resources.filter(r=>r.clientId==='c1')};
+  if(scenario==='many') data.requests=[...data.requests,...Array.from({length:980},(_,i)=>({...data.requests[10+i%7],id:`bulk${i}`,business:`Negocio de práctica ${i+1}`}))];
   return data;
 }
-// No fetch, auth, remote clients or automatic jobs. A real source can replace
-// this interface after service contracts and access control are integrated.
-export const demoSource: DashboardSource = {
-  async load(scenario, signal) {
-    signal?.throwIfAborted();
-    if (scenario === 'error') throw new Error('Error de demostración');
-    return fixture(scenario);
-  },
-};

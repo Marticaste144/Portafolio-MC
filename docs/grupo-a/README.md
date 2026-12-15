@@ -1,116 +1,86 @@
-# MC. — Grupo A · Administración privada
+# Grupo A — Prototipo integral de administración MC.
 
-Implementación navegable del Bloque 6 para revisión. Toda la información comercial es ficticia. No hay servicios remotos, cambios de autenticación ni guardado de clientes, presupuestos, pagos o gastos.
+Continuación de `7f13b8145a18a75b7b69df71bc791b99e53a6cfe` en la rama `feature/admin-grupo-a` y el worktree `C:\Users\caste\OneDrive\Desktop\Portafolio-MC-admin-grupo-a`.
 
-## Entrega e aislamiento
+**Vista local:** http://127.0.0.1:5206/admin-preview.html#/inicio?data=demo
 
-| Dato | Valor |
-| --- | --- |
-| Rama | `feature/admin-grupo-a` |
-| Worktree | `C:\Users\caste\OneDrive\Desktop\Portafolio-MC-admin-grupo-a` |
-| Base verificada | `d4efbbf89b9749f194ae77e204c57298e9beeb18` — Bloque 5 |
-| Commit final | El commit que contiene esta entrega; obtener con `git rev-parse HEAD` en este worktree. Su hash se informa en la respuesta de entrega. |
-| Vista de desarrollo | http://127.0.0.1:5206/admin-preview.html#/inicio?data=demo |
-| Componentes | http://127.0.0.1:5206/admin-preview.html#/componentes |
-| Estado de integración | Pendiente de revisión y aprobación. No se integró con Claude. |
+## Iniciar
 
-Antes de escribir se verificaron repositorio, ramas, worktrees y contenido de la base. Existía un único worktree, en `Portafolio-MC`, con cambios de Claude sin confirmar. La nueva rama parte exclusivamente del commit estable; no se copiaron archivos modificados, variables de entorno ni datos locales del otro directorio. Los puertos se inspeccionaron con `netstat`: se reservaron 5206 para esta vista y 5207 para las regresiones. No se ejecutaron stash, reset, checkout, clean, push, merge ni despliegues.
-
-Todos los archivos de esta entrega son nuevos. Ningún archivo preexistente del proyecto fue modificado. El directorio de Claude solo se inspeccionó en lectura y Git registró el nuevo worktree y la nueva rama.
-
-## Iniciar y revisar
+Las dependencias del proyecto ya están instaladas. No se agregaron paquetes.
 
 ```powershell
 Set-Location 'C:\Users\caste\OneDrive\Desktop\Portafolio-MC-admin-grupo-a'
-npm ci --offline --no-audit --no-fund
 npm run dev -- --host 127.0.0.1 --port 5206 --strictPort
 ```
 
-Las dependencias ya están instaladas desde la caché local. Para volver a iniciar solo hace falta el último comando. No se agregaron dependencias ni recursos remotos.
+La entrada sigue siendo exclusiva de desarrollo. El build público no importa este prototipo. No se modificaron landing, cotizador, autenticación, Supabase, migraciones, políticas ni infraestructura. No se ejecutaron merges, push o despliegues.
 
-Abrir http://127.0.0.1:5206/admin-preview.html#/inicio?data=demo. Usar la flecha del encabezado para contraer el menú en escritorio y el botón de menú en móvil. La barra inferior es una herramienta de revisión exclusiva de desarrollo: cambia entre Demo, Extremos, Vacío, Un registro, 1.000 filas, Carga y Error; su selección se conserva en la URL.
+## Correcciones aplicadas
 
-La entrada `admin-preview.html` no forma parte del build de producción. `preview.tsx` verifica además `import.meta.env.DEV` antes de importar la aplicación. Incluso si alguien compila esa entrada explícitamente, el contenido demo se elimina y aparece un mensaje de indisponibilidad. Esto no agrega una ruta de acceso a datos ni sustituye la ruta protegida existente. El laboratorio anterior `/#/lab/admin` permanece intacto; para revisar este trabajo se usa la dirección de esta entrega.
+- Encabezado de 47–48 px con tema y campana a la derecha. En móvil se agrega únicamente el disparador necesario para abrir la navegación.
+- Se retiraron la flecha superior, breadcrumb, avatar superior, indicador de desarrollo, banners de datos ficticios y barra flotante de escenarios.
+- Título de Inicio: **Resumen de actividad**. Tipografía mayor: titulares hasta 36 px, títulos de sección 15–16 px, interfaz de 14–15 px e inputs móviles de 16 px.
+- Menú: Inicio; Gestión con Solicitudes, Presupuestos, Clientes y Proyectos; Finanzas con Cobros, Infraestructura y Estadísticas.
+- Se eliminaron Gastos, Portafolio y Mi sitio del modelo de navegación y de las rutas admitidas; no hay CMS ni pantallas de preparación.
+- Logo original y control de expansión en la parte superior del lateral. Sin «Espacio de trabajo».
+- Bloque inferior: avatar MC circular, nombre y rol; segunda fila con Cerrar sesión y engranaje de Configuración. Sin botón de tres puntos ni Configuración dentro del listado del menú.
+- Se mantiene vidrio sutil en el lateral; tablas, formularios y fichas priorizan lectura. Tablas se convierten en registros apilados en móvil.
 
-## Funcionalidades implementadas
+## Pantallas y rutas
 
-- Navegación agrupada en Principal, Gestión, Finanzas y Mi sitio, con sección activa, historial y enlaces reales dentro de la vista. Once destinos más una biblioteca de componentes.
-- Menú lateral fijo y contraíble, preferencias persistentes, tooltips con mouse y teclado y navegación móvil modal con fondo inerte, ciclo de foco, Escape y devolución del foco.
-- Encabezado compacto con contexto de sección, cambio de tema, notificaciones y perfil.
-- Dashboard: cobrado, pendiente de cobro, clientes activos y solicitudes nuevas. Ingresos, gastos y resultado se calculan desde movimientos por moneda y fecha de corte. Nunca se suman ARS y USD.
-- Privacidad global de importes persistente. Oculta indicadores monetarios, vencimientos, gráfico y tabla de valores, sin convertirlos en ceros. Los valores ocultos tienen nombre accesible.
-- Evolución de seis meses, con leyenda y tabla de datos accesible. No hay porcentajes ni avances inventados.
-- Solicitudes con nombre, rubro, solución, fecha y estado. Búsqueda sin distinción de tildes, filtro de estado, ordenamiento, menú por registro, detalle lateral y paginación de cuatro registros.
-- Resúmenes de proyectos, próxima tarea, presupuestos sin respuesta y vencimientos de abonos, dominios, infraestructura y herramientas. Vencidos diferenciados por texto y color; sin reglas automáticas de mora.
-- Centro de notificaciones con seis categorías, fechas, leídas/no leídas, lectura individual y global, filtro de no leídas, destinos y estados vacíos. La lectura de registros demo se guarda en este navegador.
-- Menú de cinco accesos rápidos. Cada acción abre un panel que identifica el grupo pendiente; nunca simula guardar datos.
-- Configuración local de tema claro/oscuro/sistema, privacidad, densidad, menú contraído, moneda inicial e indicador de notificaciones. Perfil, contacto y seguridad identificados como integración pendiente.
-- Formularios de ejemplo, confirmaciones, paneles laterales, mensajes de éxito, estados vacíos, de carga y de error recuperable.
-- Microinteracciones breves; navegación y cambios de distribución inmediatos. Movimiento reducido y teclado desactivan movimiento administrativo. Datos y preferencias se separan de los componentes.
+| Módulo | Listado / resumen | Vistas secundarias y acciones |
+| --- | --- | --- |
+| Inicio | `#/inicio` | Indicadores, evolución, pendientes, solicitudes, proyectos, renovaciones y actividad; creación rápida |
+| Solicitudes | `#/solicitudes` | `#/solicitudes/r16`, `#/solicitudes/nuevo`, `#/solicitudes/r16/editar`; Resumen, Presupuestos e Historial |
+| Presupuestos | `#/presupuestos` | `#/presupuestos/P-0001`, `/editar`, `/vista-previa`, `#/presupuestos/nuevo`; Propuesta, Versiones e Historial |
+| Clientes | `#/clientes` | `#/clientes/c1`, `/editar`, `#/clientes/nuevo`; General, Proyectos, Presupuestos, Cobros y abonos, Infraestructura y Actividad |
+| Proyectos | `#/proyectos` | `#/proyectos/p3`, `/editar`, `#/proyectos/nuevo`; Resumen, Hitos y tareas, Infraestructura e Historial |
+| Cobros | `#/cobros` | `#/cobros/pay47`, `/editar`, `#/cobros/nuevo`; panel de registro de pago, borrador de recordatorio e historial |
+| Infraestructura | `#/infraestructura` | `#/infraestructura/res1`, `/editar`, `#/infraestructura/nuevo`; Información, Renovaciones y panel de registro de renovación |
+| Estadísticas | `#/estadisticas` | Período, ARS/USD, evolución, distribución por servicio y conversión de solicitudes |
+| Configuración | `#/configuracion` | Perfil, Visualización, Notificaciones, Seguridad y Datos locales |
 
-No se agregó un buscador global sin funcionalidad ni una actividad reciente que duplique el dashboard. Los accesos rápidos están concentrados en un único menú.
+El prefijo de todas las rutas es `http://127.0.0.1:5206/admin-preview.html`. Los enlaces entre registros conservan sus asociaciones. Las rutas inválidas vuelven a Inicio; una ficha inexistente presenta un estado de registro no encontrado.
 
-## Componentes administrativos
+## Interacciones disponibles
 
-| Componente | Uso |
-| --- | --- |
-| `PageHeader`, `Panel` | Jerarquía de páginas y secciones operativas |
-| `Navigation`, `IconButton`, `AdminSegmented` | Navegación, acciones compactas y selección con teclado |
-| `Stat`, `Money` | Indicadores y dinero explícito por moneda, sin truncar cifras |
-| `DataTable<T>`, `TableColumn<T>`, `Pagination` | Base tipada de tabla, presentación móvil, ordenamiento y paginación |
-| `RequestsTable` | Composición reutilizable de búsqueda, filtros, acciones y tabla |
-| `EconomicChart` | Evolución compacta y alternativa tabular |
-| `Drawer` | Panel lateral modal, foco contenido y restaurado, fondo inerte |
-| `MoneyField`, `Confirmation` | Importe/moneda y confirmación de ejemplo |
-| `usePreference` | Preferencias tipadas con persistencia opcional y aviso de indisponibilidad |
-| Reutilizados de `src/lab/ui` | Logo original, Button, SearchField, AmountVisibilityProvider, AmountToggle, Badge, EmptyState, ErrorState, Skeleton, TextField —también fecha nativa—, TextArea, SelectField, Checkbox, Menu y Dialog |
-| Reutilizados de `src/lab` | Tokens B, fuentes locales Sora/Geist, materiales Liquid Glass y ThemeProvider |
+- Buscar, filtrar, paginar y recorrer todos los módulos; pestañas navegables con flechas de teclado.
+- Crear y editar solicitudes, clientes, presupuestos, proyectos, cobros y recursos.
+- Leer una solicitud sin modificar su estado; archivar con confirmación y recuperar conservando historial.
+- Preparar, editar y guardar borradores de contacto o recordatorio. Se recuperan al volver a abrir el contacto; no se abre WhatsApp ni se envía nada.
+- Crear propuestas desde solicitudes, reutilizar contenido por rubro, cargar un logo local, comparar alternativas, editar versiones y duplicar en borrador.
+- Previsualizar el contenido provisional y descargar un archivo de texto. Ninguna de esas acciones registra el envío.
+- Confirmar el envío explícitamente: actualiza el presupuesto y la solicitud asociada.
+- Convertir una solicitud en cliente, manteniendo sus presupuestos vinculados y evitando duplicar la ficha al repetir la acción.
+- Completar o reabrir hitos; el avance muestra hitos reales completados, no porcentajes inventados.
+- Registrar un pago completo: cambia estado, historial, saldo pendiente y métricas de Inicio/Estadísticas. La ficha del cliente refleja el mismo registro.
+- Registrar renovaciones: agrega historial, cambia la próxima fecha y actualiza los costos registrados.
+- Cambiar período y moneda; ocultar importes también oculta gráfico y distribución económica.
+- Cambiar tema, densidad, menú, perfil y preferencias; leer avisos; cerrar únicamente la vista de revisión.
+- Restablecer los registros desde Configuración → Datos locales, con confirmación y sin perder preferencias visuales.
 
-## Capturas reales
+## Datos iniciales
 
-Generadas con el Chrome instalado, datos ficticios y Playwright; no son imágenes generadas ni maquetas. Las capturas largas incluyen scroll natural; la herramienta inferior de revisión es flotante y puede aparecer sobre el contenido capturado.
+| Entidad | Cantidad |
+| --- | ---: |
+| Clientes | 15 — 14 activos y 1 pausado |
+| Solicitudes | 20 — 7 nuevas, 5 con presupuesto enviado, 5 contratadas y 3 archivadas |
+| Presupuestos | 18 — 8 borradores, 5 enviados y 5 aceptados |
+| Proyectos | 15 — seis etapas representativas |
+| Cobros | 54 — julio a diciembre de 2026 |
+| Infraestructura | 15 — dominios, hosting, bases, correo y software |
 
-- [Dashboard claro, menú expandido](capturas/dashboard-claro-expandido.png)
-- [Dashboard oscuro, menú expandido](capturas/dashboard-oscuro-expandido.png)
-- [Dashboard claro, menú contraído](capturas/dashboard-claro-contraido.png)
-- [Notebook 1280 × 640](capturas/notebook-1280x640.png)
-- [Móvil claro](capturas/movil-claro.png)
-- [Móvil oscuro](capturas/movil-oscuro.png)
-- [Menú móvil](capturas/movil-menu.png)
-- [Notificaciones](capturas/notificaciones.png)
-- [Datos extremos a 320 px](capturas/extremos-320px.png)
-- [Configuración](capturas/configuracion.png)
-- [Biblioteca de componentes](capturas/componentes.png)
-- [Tabla de evolución en 320 px](capturas/datos-grafico-320px.png)
-- [Contenido ampliado al 200 %](capturas/zoom-200.png)
+Total: **137 registros principales**, además de hitos, versiones, historial, notificaciones y renovaciones. Fecha de referencia: **15/12/2026**. Los correos terminan en `example.test`; los contactos y enlaces externos son no operativos. No hay datos de clientes reales ni credenciales.
 
-## Pendiente por alcance
+El estado se conserva en `localStorage` bajo `mc-admin-prototype-v2`. Solo admite snapshots de la estructura esperada y relaciones válidas; no utiliza los tokens ni el cliente de Auth. Si el almacenamiento está bloqueado o lleno se informa que los cambios durarán solo esta visita.
 
-| Grupo | Funcionalidades futuras |
-| --- | --- |
-| B | Gestión real de solicitudes, clientes y proyectos |
-| C | Generador con plantilla maestra aprobada, versiones y PDF; sin decisiones de precios o contratos |
-| D | Registro de cobros/gastos, infraestructura, estadísticas y vencimientos reales |
-| E | Gestión del contenido público |
-| Integración final | Montaje bajo autenticación y autorización existentes; adaptador real, perfil y cierre de sesión |
+## Capturas y documentación
 
-No hay edición real de perfil, correo, contraseña ni permisos. No se implementaron notificaciones externas, automatizaciones, migraciones, políticas, tareas programadas ni servicios compartidos.
+- [Índice de las 64 capturas reales](revision-integral/CAPTURAS.md): nueve módulos en escritorio claro/oscuro; fichas, formularios y versión móvil; menú contraído, menú móvil y notebook de 1366×768.
+- [Arquitectura y separación de datos](ARQUITECTURA.md).
+- [Reglas provisionales y decisiones para revisión](revision-integral/DECISIONES.md).
+- [Skills y revisión visual](REVISION-UI.md).
+- [Pruebas, resultados y límites](VALIDACION.md).
+- [Archivos de esta revisión](ARCHIVOS.md).
 
-## Decisiones para tu revisión
-
-1. Aprobar el lenguaje Titanio/Grafito compacto, con vidrio contenido en la navegación y superficies más planas en tareas operativas.
-2. Aprobar la agrupación propuesta y «Infraestructura» como destino de dominios, servicios y suscripciones. Los vencimientos aparecen como resumen de Inicio.
-3. Aprobar un único selector ARS/USD que controla indicadores monetarios y gráfico, conservando cada vencimiento en su moneda de origen.
-4. Aprobar la densidad predeterminada, el tamaño tipográfico y el orden móvil: pendientes, evolución, solicitudes, vencimientos y proyectos.
-5. Aprobar accesos rápidos concentrados y pantallas pendientes explícitas. El formato de PDF y las reglas comerciales siguen abiertos.
-6. Aprobar preferencias y lectura de notificaciones almacenadas solo en el dispositivo durante esta etapa.
-
-La implementación queda detenida en Grupo A, lista para tu revisión. No se inició Grupo B ni se integró automáticamente ninguna rama.
-
-## Documentación complementaria
-
-- [Arquitectura, archivos y procedimiento de integración](ARQUITECTURA.md)
-- [Validación, resultados y límites](VALIDACION.md)
-- [Revisión visual, datos extremos y skills](REVISION-UI.md)
-
-- [Lista exacta de archivos creados](ARCHIVOS.md)
+La primera entrega del Grupo A y sus capturas siguen disponibles en el historial del commit `7f13b81` y en `docs/grupo-a/capturas/`. El material de `revision-integral/` corresponde a esta revisión.

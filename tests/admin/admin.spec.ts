@@ -1,286 +1,69 @@
 import { test, expect, type Page } from '@playwright/test';
-const root = '/admin-preview.html';
-async function home(page: Page, scenario = 'demo') {
-  await page.goto(`${root}#/inicio?data=${scenario}`);
-  await expect(page.getByRole('heading', { name: 'Tu trabajo, en un lugar.' })).toBeVisible();
-  if (!['loading', 'error'].includes(scenario)) await expect(page.getByRole('region', { name: 'Indicadores de diciembre' })).toBeVisible();
-}
-async function noOverflow(page: Page) {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const problems = await page.locator('.a-stat-value, .a-panel-head, .a-topbar').evaluateAll(els => els.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className));
-  expect(problems).toEqual([]);
-}
+const base='/admin-preview.html';
+async function go(page:Page,path='inicio'){await page.goto(`${base}#/${path}`);await expect(page.getByRole('heading',{level:1})).toBeVisible();}
+async function snapshot(page:Page){return page.evaluate(()=>JSON.parse(localStorage.getItem('mc-admin-prototype-v2')!));}
+async function confirm(page:Page,name:string){const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();await dialog.getByRole('button',{name,exact:true}).click();}
 
-test('navegación completa, sección activa, historial y persistencia del menú', async ({ page }) => {
-  await home(page);
-  const nav = page.getByRole('navigation', { name: 'Administración', exact: true });
-  await expect(nav.getByRole('link', { name: 'Inicio', exact: true })).toHaveAttribute('aria-current', 'page');
-  for (const label of ['Solicitudes', 'Clientes', 'Proyectos', 'Presupuestos', 'Cobros', 'Gastos', 'Infraestructura', 'Estadísticas', 'Portafolio']) {
-    await nav.getByRole('link', { name: label, exact: true }).click();
-    await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible();
-    await expect(page.getByText(/Pendiente · Grupo/)).toBeVisible();
-    await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page');
-  }
-  await page.goBack();
-  await expect(nav.getByRole('link', { name: 'Estadísticas', exact: true })).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('button', { name: 'Contraer menú lateral' }).click();
-  await expect(page.locator('.a-app')).toHaveAttribute('data-collapsed', 'true');
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Expandir menú lateral' })).toBeVisible();
-  await nav.getByRole('link', { name: 'Clientes', exact: true }).focus();
-  await expect(nav.getByRole('link', { name: 'Clientes', exact: true })).toHaveAttribute('data-tooltip', 'Clientes');
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
+test('encabezado mínimo, menú aprobado, perfil inferior, configuración y contraído',async({page})=>{
+ await go(page);await expect(page.locator('.a-topbar button:visible')).toHaveCount(2);await expect(page.locator('.a-topbar')).not.toContainText(/Administración|Vista de desarrollo|MC/);
+ const nav=page.getByRole('navigation',{name:'Administración',exact:true});expect(await nav.getByRole('link').allTextContents()).toEqual(['Inicio','Solicitudes7','Presupuestos','Clientes','Proyectos','Cobros','Infraestructura','Estadísticas']);
+ await expect(page.locator('.a-sidebar .a-sidebar-bottom')).toContainText('Martina Castellani');await expect(page.getByRole('button',{name:'Cerrar sesión',exact:true})).toBeVisible();await expect(nav.getByRole('link',{name:'Configuración'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Contraer menú lateral'}).click();await expect(page.locator('.a-app')).toHaveAttribute('data-collapsed','true');await page.reload();await expect(page.getByRole('button',{name:'Expandir menú lateral'})).toBeVisible();await page.getByRole('link',{name:'Configuración',exact:true}).click();await expect(page.getByRole('heading',{name:'Configuración',exact:true})).toBeVisible();
 });
-
-test('cambio de tema y preferencia conservada', async ({ page }) => {
-  await home(page);
-  const old = await page.locator('html').getAttribute('data-theme');
-  await page.getByRole('button', { name: /Usar tema/ }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', old === 'dark' ? 'light' : 'dark');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', old === 'dark' ? 'light' : 'dark');
+test('tema, moneda y privacidad se conservan y ocultan gráfico y distribuciones',async({page})=>{
+ await go(page);await page.getByRole('button',{name:'Usar tema oscuro'}).click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await page.getByRole('radio',{name:'ARS',exact:true}).focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('radio',{name:'USD',exact:true})).toHaveAttribute('aria-checked','true');
+ await page.getByRole('button',{name:'Ocultar importes',exact:true}).click();await expect(page.getByText('La evolución está oculta')).toBeVisible();for(const m of await page.locator('[data-money]').all())await expect(m).toHaveAccessibleName(/Importe oculto/);
+ await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.getByRole('button',{name:'Mostrar importes',exact:true})).toBeVisible();await go(page,'estadisticas');await expect(page.getByText('Mostrá los importes para ver esta distribución.')).toBeVisible();
 });
-
-test('privacidad oculta dinero, gráfico, títulos y tabla de datos sin usar cero', async ({ page }) => {
-  await home(page);
-  await expect(page.locator('.a-stat-value').first()).toContainText('ARS 1.280.000');
-  await page.getByRole('button', { name: 'Ver datos', exact: true }).click();
-  await page.getByRole('button', { name: 'Ocultar importes', exact: true }).click();
-  await expect(page.getByText('La evolución está oculta')).toBeVisible();
-  await expect(page.getByRole('img', { name: /Ingresos cobrados y gastos/ })).toHaveCount(0);
-  await expect(page.locator('main')).not.toContainText('1.280.000');
-  for (const money of await page.locator('[data-money]').all()) await expect(money).toHaveAccessibleName(/Importe oculto/);
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'Mostrar importes', exact: true })).toBeVisible();
-  await expect(page.locator('main')).not.toContainText('1.280.000');
-  await page.getByRole('button', { name: 'Mostrar importes', exact: true }).click();
-  await expect(page.locator('.a-stat-value').first()).toContainText('ARS 1.280.000');
+test('solicitud: lectura independiente del estado y contacto sin enviar',async({page})=>{
+ await go(page,'solicitudes/r16');await expect(page.locator('.p-record-summary')).toContainText('Nueva');expect((await snapshot(page)).requests.find((r:any)=>r.id==='r16').read).toBe(true);
+ await page.getByRole('button',{name:'Contactar',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('no abre WhatsApp ni envía mensajes');await page.getByRole('button',{name:'Guardar borrador de mensaje'}).click();expect((await snapshot(page)).requests.find((r:any)=>r.id==='r16').status).toBe('new');expect((await snapshot(page)).messages[0].recordId).toBe('r16');await page.getByRole('button',{name:'Contactar',exact:true}).click();await expect(page.getByLabel('Mensaje',{exact:true})).not.toBeEmpty();await page.getByRole('dialog').getByRole('button',{name:'Cerrar',exact:true}).click();
 });
-
-test('monedas separadas en indicadores y evolución, selección con teclado', async ({ page }) => {
-  await home(page);
-  await page.getByRole('radio', { name: 'ARS', exact: true }).focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('radio', { name: 'USD', exact: true })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('.a-stat-value').first()).toContainText('USD 480');
-  await expect(page.locator('.a-stat-value').nth(1)).toContainText('USD 200');
-  await expect(page.getByRole('img')).toHaveAccessibleName(/en USD/);
-  await page.reload();
-  await expect(page.getByRole('radio', { name: 'USD', exact: true })).toHaveAttribute('aria-checked', 'true');
+test('alta y edición de solicitud, filtros y sin resultados',async({page})=>{
+ await go(page,'solicitudes/nuevo');await page.getByLabel('Nombre del interesado',{exact:true}).fill('Lola Ensayo');await page.getByLabel('Nombre del negocio',{exact:true}).fill('Pilates del Parque');await page.getByLabel('Correo electrónico',{exact:true}).fill('pilates@example.test');await page.getByLabel('Necesidades particulares').fill('Organizar las reservas de clases.');await page.getByRole('button',{name:'Crear solicitud',exact:true}).click();await expect(page.getByRole('heading',{name:'Pilates del Parque'})).toBeVisible();await page.getByRole('link',{name:'Editar información'}).click();await page.getByLabel('Nombre del negocio',{exact:true}).fill('Pilates del Parque Norte');await page.getByRole('button',{name:'Guardar cambios',exact:true}).click();await expect(page.getByRole('heading',{name:'Pilates del Parque Norte'})).toBeVisible();await go(page,'solicitudes');await page.getByRole('searchbox',{name:'Buscar en solicitudes'}).fill('Parque Norte');await expect(page.locator('.a-table tbody tr')).toHaveCount(1);await page.getByRole('searchbox').fill('noexiste');await expect(page.getByText('No encontramos coincidencias')).toBeVisible();await page.getByRole('button',{name:'Limpiar búsqueda'}).click();await page.getByLabel('Filtrar solicitudes').selectOption('unread');await expect(page.locator('.a-table tbody tr')).toHaveCount(7);
 });
-
-test('búsqueda, filtros, orden y detalles son funcionales sobre datos demo', async ({ page }) => {
-  await home(page);
-  const search = page.getByRole('searchbox', { name: 'Buscar solicitudes de demostración' });
-  await search.fill('botanica');
-  await expect(page.getByRole('table', { name: 'Solicitudes de demostración' }).getByRole('row')).toHaveCount(2);
-  await search.fill('inexistente');
-  await expect(page.getByText('No hay solicitudes para mostrar')).toBeVisible();
-  await page.getByRole('button', { name: 'Limpiar filtros', exact: true }).click();
-  await page.getByRole('button', { name: 'Filtros', exact: true }).click();
-  await page.getByLabel('Estado de solicitud').selectOption('contacted');
-  await expect(page.locator('.a-table tbody tr')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Movimiento Pilates', exact: true }).first().click();
-  await expect(page.getByRole('dialog', { name: 'Detalle de solicitud' })).toBeVisible();
-  await expect(page.getByRole('dialog')).toContainText('Registro ficticio');
-  await page.keyboard.press('Escape');
-  await page.getByLabel('Estado de solicitud').selectOption('all');
-  await page.getByRole('button', { name: 'Recibida', exact: true }).click();
-  await expect(page.locator('.a-table tbody tr').first()).toContainText('Lima Almacén');
+test('archivar con confirmación y recuperar conserva el estado anterior',async({page})=>{
+ await go(page,'solicitudes/r6');await page.getByRole('button',{name:'Archivar solicitud',exact:true}).click();await confirm(page,'Archivar');await expect(page.locator('.p-record-summary')).toContainText('Archivada');await go(page,'solicitudes');await page.getByRole('tab',{name:'Archivadas',exact:true}).click();await expect(page.locator('.a-table')).toContainText('Estudio Contable Nido');await page.locator('.a-table').getByRole('link',{name:'Estudio Contable Nido',exact:true}).click();await page.getByRole('button',{name:'Recuperar solicitud',exact:true}).click();await expect(page.locator('.p-record-summary')).toContainText('Presupuesto enviado');
 });
-
-test('paginación limita el DOM con 1.000 registros', async ({ page }) => {
-  await home(page, 'many');
-  await expect(page.locator('.a-table tbody tr')).toHaveCount(4);
-  await expect(page.getByRole('navigation', { name: 'Paginación de solicitudes' })).toContainText('1 / 250');
-  await page.getByRole('button', { name: 'Página siguiente' }).click();
-  await expect(page.getByRole('navigation', { name: 'Paginación de solicitudes' })).toContainText('2 / 250');
-  await expect(page.locator('.a-table tbody tr')).toHaveCount(4);
+test('solicitud → crear presupuesto → vista y descarga → envío → cliente vinculado',async({page})=>{
+ await go(page,'solicitudes/r16');await page.getByRole('link',{name:'Crear presupuesto',exact:true}).click();await expect(page.getByLabel('Nombre del negocio',{exact:true})).toHaveValue('Pilates Aurora');await page.getByLabel('Importe de implementación',{exact:true}).fill('280000');await page.getByLabel('Abono mensual',{exact:true}).fill('50000');await page.getByRole('button',{name:'Usar contenido base'}).click();await page.getByRole('button',{name:'Crear presupuesto',exact:true}).click();await expect(page.locator('.p-record-summary')).toContainText('Borrador');let d=await snapshot(page);expect(d.requests.find((r:any)=>r.id==='r16').status).toBe('new');const q=d.quotes.find((q:any)=>q.requestId==='r16');
+ await page.getByRole('link',{name:'Previsualizar contenido'}).click();await expect(page.locator('.p-document')).toContainText('diseño maestro');const download=page.waitForEvent('download');await page.getByRole('button',{name:'Descargar contenido (.txt)',exact:true}).click();expect((await download).suggestedFilename()).toBe(`${q.id}-contenido.txt`);d=await snapshot(page);expect(d.requests.find((r:any)=>r.id==='r16').status).toBe('new');await page.getByRole('button',{name:'Registrar envío',exact:true}).click();await confirm(page,'Confirmar envío');d=await snapshot(page);expect(d.requests.find((r:any)=>r.id==='r16').status).toBe('sent');
+ await go(page,'solicitudes/r16');await page.getByRole('button',{name:'Convertir en cliente',exact:true}).click();await confirm(page,'Crear cliente');d=await snapshot(page);const r=d.requests.find((r:any)=>r.id==='r16');expect(r.status).toBe('hired');expect(d.clients).toHaveLength(16);expect(d.quotes.find((x:any)=>x.id===q.id).clientId).toBe(r.clientId);await page.getByRole('link',{name:'Ver cliente asociado'}).click();await expect(page.getByRole('heading',{name:'Pilates Aurora',exact:true})).toBeVisible();await page.getByRole('tab',{name:'Presupuestos',exact:true}).click();await expect(page.getByRole('tabpanel')).toContainText(q.id);
 });
-
-test('notificaciones: no leídas, lectura individual y global, persistencia, vacío y destino', async ({ page }) => {
-  await home(page);
-  await page.getByRole('button', { name: /Notificaciones, 6 sin leer/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Notificaciones', exact: true });
-  await expect(dialog.locator('li[data-unread="true"]')).toHaveCount(6);
-  await dialog.getByRole('button', { name: 'Marcar como leída', exact: true }).first().click();
-  await expect(dialog.locator('li[data-unread="true"]')).toHaveCount(5);
-  await dialog.getByRole('button', { name: 'Marcar todas como leídas' }).click();
-  await expect(dialog.locator('li[data-unread="true"]')).toHaveCount(0);
-  await dialog.getByRole('button', { name: 'Solo sin leer' }).click();
-  await expect(dialog.getByText('Estás al día')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await page.reload();
-  await page.getByRole('button', { name: /Notificaciones, 0 sin leer/ }).click();
-  await dialog.getByRole('link', { name: 'Ver módulo pendiente' }).first().click();
-  await expect(page.getByRole('heading', { name: 'Solicitudes', exact: true })).toBeVisible();
+test('presupuestos: filtros, edición genera versión, duplicación queda en borrador',async({page})=>{
+ await go(page,'presupuestos');await page.getByLabel('Estado del presupuesto').selectOption('Borrador');await page.getByLabel('Moneda de presupuestos').selectOption('USD');await expect(page.locator('.a-table tbody tr')).toHaveCount(1);await go(page,'presupuestos/P-0001/editar');await page.getByLabel('Descripción de la propuesta').fill('Una propuesta revisada para el negocio.');await page.getByRole('button',{name:'Guardar versión'}).click();await page.getByRole('tab',{name:'Versiones',exact:true}).click();await expect(page.getByRole('tabpanel')).toContainText('Versión 3');await page.getByRole('button',{name:'Duplicar',exact:true}).click();await expect(page.locator('.p-record-summary')).toContainText('Borrador');expect((await snapshot(page)).quotes[0].sentAt).toBeUndefined();
 });
-
-test('escenarios vacío, un registro, carga y error recuperable', async ({ page }) => {
-  await home(page, 'empty');
-  await expect(page.getByText('Todo al día', { exact: true })).toBeVisible();
-  await expect(page.getByText('Todavía no hay proyectos')).toBeVisible();
-  await page.getByRole('button', { name: /Notificaciones, 0 sin leer/ }).click();
-  await expect(page.getByText('Sin notificaciones', { exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await page.getByLabel('Escenario de datos de demostración').selectOption('one');
-  await expect(page.getByRole('navigation', { name: 'Paginación de solicitudes' })).toContainText('1 solicitud');
-  await page.getByLabel('Escenario de datos de demostración').selectOption('loading');
-  await expect(page.getByRole('status', { name: 'Cargando dashboard' })).toHaveAttribute('aria-busy', 'true');
-  await page.getByLabel('Escenario de datos de demostración').selectOption('error');
-  await expect(page.getByRole('alert')).toContainText('No pudimos cargar el resumen');
-  await page.getByRole('button', { name: 'Reintentar' }).click();
-  await expect(page.getByRole('region', { name: 'Indicadores de diciembre' })).toBeVisible();
+test('clientes: alta, edición y fichas relacionadas por pestañas',async({page})=>{
+ await go(page,'clientes/nuevo');await page.getByLabel('Nombre del negocio',{exact:true}).fill('Estudio Violeta');await page.getByLabel('Persona de contacto',{exact:true}).fill('Malena Test');await page.getByLabel('Correo electrónico',{exact:true}).fill('malena@example.test');await page.getByLabel('Abono mensual',{exact:true}).fill('65000');await page.getByRole('button',{name:'Crear cliente',exact:true}).click();await expect(page.getByRole('heading',{name:'Estudio Violeta'})).toBeVisible();await page.getByRole('link',{name:'Editar cliente'}).click();await page.getByLabel('Observaciones internas').fill('Reuniones los martes.');await page.getByRole('button',{name:'Guardar cambios',exact:true}).click();await expect(page.locator('main')).toContainText('Reuniones los martes.');await go(page,'clientes/c1');for(const tab of ['Proyectos','Presupuestos','Cobros y abonos','Infraestructura','Actividad']){await page.getByRole('tab',{name:tab,exact:true}).click();await expect(page.getByRole('tabpanel')).not.toBeEmpty();}await page.getByRole('tab',{name:'Proyectos',exact:true}).click();await page.getByRole('tabpanel').getByRole('link').first().click();await expect(page.locator('.p-record-summary')).toContainText('Ver cliente');
 });
-
-test('accesos rápidos no simulan guardado ni crean registros', async ({ page }) => {
-  await home(page);
-  await page.getByRole('button', { name: 'Crear', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Crear presupuesto · pendiente' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Funcionalidad pendiente');
-  await expect(page.getByRole('dialog')).toContainText('Todavía no se pueden crear ni guardar registros');
-  await page.getByRole('button', { name: 'Ver preparación del módulo' }).click();
-  await expect(page.getByRole('heading', { name: 'Presupuestos', exact: true })).toBeVisible();
+test('proyectos: creación, edición de etapa e hitos actualizan el avance',async({page})=>{
+ await go(page,'proyectos/nuevo');await page.getByLabel('Nombre del proyecto',{exact:true}).fill('Portal de Brisa');await page.getByLabel('Descripción general').fill('Un espacio de consultas y reservas.');await page.getByRole('button',{name:'Crear proyecto',exact:true}).click();await expect(page.getByRole('heading',{name:'Portal de Brisa'})).toBeVisible();await page.getByRole('link',{name:'Editar proyecto'}).click();await page.getByLabel('Estado del proyecto').selectOption('En desarrollo');await page.getByRole('button',{name:'Guardar cambios',exact:true}).click();await expect(page.locator('.p-record-summary')).toContainText('En desarrollo');await page.getByRole('tab',{name:'Hitos y tareas'}).click();await page.getByRole('checkbox').first().check();await page.getByRole('tab',{name:'Resumen',exact:true}).click();await expect(page.getByRole('progressbar',{name:'Hitos completados'})).toHaveAttribute('value','1');
 });
-
-test('configuración funcional, perfil y seguridad se identifican pendientes', async ({ page }) => {
-  await home(page);
-  await page.getByRole('navigation', { name: 'Administración', exact: true }).getByRole('link', { name: 'Configuración' }).click();
-  await page.getByRole('checkbox', { name: /^Vista compacta/ }).check();
-  await expect(page.locator('.a-app')).toHaveAttribute('data-dense', 'true');
-  await page.getByRole('checkbox', { name: /^Ocultar importes/ }).check();
-  await expect(page.getByRole('checkbox', { name: /^Ocultar importes/ })).toBeChecked();
-  await expect(page.getByRole('textbox', { name: 'Nombre profesional' })).toHaveAttribute('readonly');
-  await expect(page.getByText('Gestionada por el acceso existente')).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('checkbox', { name: /^Vista compacta/ })).toBeChecked();
+test('registrar pago reduce pendiente, aumenta cobrado y aparece en el cliente',async({page})=>{
+ await go(page,'cobros');const d=await snapshot(page);const p=d.payments.find((p:any)=>p.period==='2026-12'&&p.currency==='ARS'&&!p.paidAt);await go(page,`cobros/${p.id}`);await page.getByRole('button',{name:'Registrar pago',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Registrar pago',exact:true});await dialog.getByLabel('Medio de pago').selectOption('Efectivo');await dialog.getByLabel('Observaciones del pago').fill('Registro de prueba del recorrido.');await dialog.getByRole('button',{name:'Confirmar pago'}).click();await expect(page.locator('.p-record-summary')).toContainText('Cobrado');await page.getByRole('link',{name:'Ver cliente',exact:true}).click();await page.getByRole('tab',{name:'Cobros y abonos'}).click();await expect(page.getByRole('tabpanel')).toContainText('Pagado el');await go(page,'inicio');const after=await snapshot(page);expect(after.payments.find((x:any)=>x.id===p.id).paidAt).toBe('2026-12-15');const expected=d.payments.filter((x:any)=>x.currency==='ARS'&&x.paidAt?.startsWith('2026-12')).reduce((s:number,x:any)=>s+x.amount,0)+p.amount;await expect(page.locator('.a-stat-value').first()).toContainText(new Intl.NumberFormat('es-AR').format(expected));await page.reload();await expect(page.locator('.a-stat-value').first()).toContainText(new Intl.NumberFormat('es-AR').format(expected));
 });
-
-test('componentes: formulario, confirmación, mensaje y panel con teclado', async ({ page }) => {
-  await page.goto(`${root}#/componentes`);
-  await page.getByLabel('Nombre del negocio').fill('Negocio ficticio');
-  await page.getByLabel('Importe', { exact: true }).fill('1234.50');
-  await page.getByRole('button', { name: 'Validar ejemplo · sin guardar' }).click();
-  await expect(page.getByRole('status')).toContainText('No se guardó información');
-  await page.getByRole('button', { name: 'Abrir confirmación' }).click();
-  await expect(page.getByRole('dialog', { name: 'Confirmar acción de demostración' })).toBeVisible();
-  await page.getByRole('button', { name: 'Confirmar ejemplo', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Confirmación de ejemplo completada');
-  await page.getByRole('button', { name: 'Abrir panel' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Panel de ejemplo' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Abrir panel' })).toBeFocused();
+test('nuevo cobro, períodos anteriores, moneda y filtro de vencidos',async({page})=>{
+ await go(page,'cobros/nuevo');await page.getByLabel('Concepto',{exact:true}).fill('Implementación de portal');await page.getByLabel('Importe',{exact:true}).fill('180000');await page.getByRole('button',{name:'Crear cobro',exact:true}).click();await expect(page.getByRole('heading',{name:'Implementación de portal'})).toBeVisible();await go(page,'cobros');await page.getByLabel('Período',{exact:true}).selectOption('2026-11');await expect(page.locator('.a-table')).toContainText('noviembre');await page.getByRole('radio',{name:'USD',exact:true}).click();await expect(page.locator('.a-table')).toContainText('USD');await page.getByLabel('Período',{exact:true}).selectOption('2026-12');await page.getByLabel('Estado del cobro').selectOption('Vencido');
 });
-
-test('móvil: menú modal, foco contenido, Escape devuelve foco, navegación activa', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await home(page);
-  const button = page.getByRole('button', { name: 'Abrir menú de administración' });
-  await button.focus(); await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Menú de administración' });
-  await expect(dialog).toBeVisible();
-  for (let i = 0; i < 20; i++) {
-    await page.keyboard.press('Tab');
-    expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
-  }
-  await page.keyboard.press('Escape');
-  await expect(button).toBeFocused();
-  await button.click();
-  await dialog.getByRole('link', { name: 'Clientes', exact: true }).click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Clientes', exact: true })).toBeVisible();
-  await noOverflow(page);
+test('infraestructura: alta, edición, renovación y vínculos',async({page})=>{
+ await go(page,'infraestructura/nuevo');await page.getByLabel('Nombre del recurso',{exact:true}).fill('Hosting del estudio');await page.getByLabel('Proveedor',{exact:true}).fill('Proveedor de práctica');await page.getByLabel('Costo',{exact:true}).fill('25');await page.getByRole('button',{name:'Crear recurso',exact:true}).click();await expect(page.getByRole('heading',{name:'Hosting del estudio'})).toBeVisible();await page.getByRole('link',{name:'Editar recurso'}).click();await page.getByLabel('Costo',{exact:true}).fill('30');await page.getByRole('button',{name:'Guardar cambios',exact:true}).click();await page.getByRole('button',{name:'Registrar renovación',exact:true}).click();await page.getByLabel('Próximo vencimiento',{exact:true}).fill('2027-01-20');await page.getByRole('button',{name:'Confirmar renovación'}).click();await page.getByRole('tab',{name:'Renovaciones',exact:true}).click();await expect(page.getByRole('tabpanel')).toContainText('USD 30');
 });
-
-test('accesibilidad semántica, campos etiquetados, salto y contraste de textos', async ({ page }) => {
-  await home(page);
-  await expect(page.getByRole('main')).toHaveCount(1);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole('navigation', { name: 'Administración', exact: true })).toBeVisible();
-  const missing = await page.locator('button:visible').evaluateAll(els => els.filter(el => !el.textContent?.trim() && !el.getAttribute('aria-label')).length);
-  expect(missing).toBe(0);
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('main')).toBeFocused();
-  // Palette audit for body and secondary text on operational surfaces, in both themes.
-  for (const theme of ['light', 'dark']) {
-    await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
-    const contrast = await page.evaluate(() => {
-      const tokens = getComputedStyle(document.documentElement);
-      const rgb = (v: string) => { const el = document.createElement('span'); el.style.color = v; document.body.append(el); const c = getComputedStyle(el).color.match(/[\d.]+/g)!.slice(0,3).map(Number); el.remove(); return c; };
-      const luminance = (c: number[]) => c.map(x => { const v = x / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((s,v,i) => s + v * [.2126,.7152,.0722][i],0);
-      const bg = luminance(rgb(tokens.getPropertyValue('--mc-surface')));
-      return ['--mc-fg', '--mc-fg-2', '--mc-fg-3'].map(t => { const fg = luminance(rgb(tokens.getPropertyValue(t))); return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05); });
-    });
-    for (const ratio of contrast) expect(ratio).toBeGreaterThanOrEqual(4.5);
-  }
+test('estadísticas cambian de período y reflejan el mismo conjunto de datos',async({page})=>{
+ await go(page,'estadisticas');const december=await page.locator('.a-stat-value').first().innerText();await page.getByLabel('Período',{exact:true}).selectOption('2026-11');await expect(page.locator('.a-stat-value').first()).not.toHaveText(december);await page.getByRole('radio',{name:'USD',exact:true}).click();await expect(page.locator('.a-stat-value').first()).toContainText('USD');await page.getByRole('button',{name:'Ver datos',exact:true}).click();await expect(page.getByRole('table',{name:/Evolución por mes/})).toBeVisible();
 });
-
-test('movimiento reducido y teclado no disparan transiciones administrativas', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await home(page);
-  await page.getByRole('button', { name: /Notificaciones,/ }).click();
-  const dialog = page.getByRole('dialog', { name: 'Notificaciones', exact: true });
-  expect(await dialog.evaluate(el => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThan(.001);
-  await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Contraer menú lateral' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('html')).toHaveAttribute('data-admin-keyboard', 'true');
+test('notificaciones: lectura individual, global, vacío y destino real',async({page})=>{
+ await go(page);await page.getByRole('button',{name:/Notificaciones, 3 sin leer/}).click();const dialog=page.getByRole('dialog',{name:'Notificaciones',exact:true});await dialog.getByRole('button',{name:'Marcar como leída',exact:true}).first().click();await expect(dialog.locator('[data-unread="true"]')).toHaveCount(2);await dialog.getByRole('button',{name:'Marcar todas como leídas'}).click();await dialog.getByRole('button',{name:'Solo sin leer'}).click();await expect(dialog).toContainText('Estás al día');await page.keyboard.press('Escape');await page.reload();await page.getByRole('button',{name:/Notificaciones, 0 sin leer/}).click();await dialog.getByRole('link',{name:'Ver detalle →'}).first().click();await expect(page.getByRole('heading',{name:'Pilates Aurora',exact:true})).toBeVisible();
 });
-
-test('no se realizan llamadas a servicios reales ni se muestran errores de ejecución', async ({ page }) => {
-  const errors: string[] = []; const external: string[] = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('request', req => { if (!new URL(req.url()).hostname.match(/^(127\.0\.0\.1|localhost)$/)) external.push(req.url()); });
-  await home(page);
-  await page.getByRole('button', { name: /Notificaciones,/ }).click();
-  await page.keyboard.press('Escape');
-  await page.getByLabel('Escenario de datos de demostración').selectOption('worst');
-  await expect(page.locator('.a-table')).toContainText('Wiśniewska-Kowalczyk');
-  expect(external).toEqual([]); expect(errors).toEqual([]);
+test('configuración y reset seguro: persisten preferencias y nunca se solicitan credenciales',async({page})=>{
+ await go(page,'configuracion');await page.getByLabel('Profesión',{exact:true}).fill('Desarrolladora y diseñadora');await page.getByRole('button',{name:'Guardar perfil'}).click();await page.getByRole('tab',{name:'Visualización',exact:true}).click();await page.getByRole('checkbox',{name:/^Vista compacta/}).check();await expect(page.locator('.a-app')).toHaveAttribute('data-dense','true');await page.getByRole('tab',{name:'Seguridad',exact:true}).click();await expect(page.locator('input[type=password]')).toHaveCount(0);await page.getByRole('button',{name:'Ver cambio de contraseña'}).click();await expect(page.getByRole('dialog')).toContainText('exclusivamente representativa');await confirm(page,'Entendido');await page.getByRole('tab',{name:'Datos locales',exact:true}).click();await page.getByRole('button',{name:'Restablecer datos originales'}).click();await confirm(page,'Restablecer datos');await expect(page.locator('.a-app')).toHaveAttribute('data-dense','true');expect((await snapshot(page)).profile.profession).toBe('Desarrolladora de software');await page.getByRole('tab',{name:'Perfil',exact:true}).click();await expect(page.getByLabel('Profesión',{exact:true})).toHaveValue('Desarrolladora de software');
 });
-
-for (const [width, height] of [[320, 740], [390, 844], [768, 1024], [1280, 640], [1440, 900], [1920, 1080]]) {
-  for (const theme of ['light', 'dark']) {
-    test(`responsive ${width}×${height} ${theme}: demo y extremos sin desbordamiento`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.addInitScript(t => localStorage.setItem('mc-theme', t), theme);
-      await home(page); await noOverflow(page);
-      await page.getByLabel('Escenario de datos de demostración').selectOption('worst');
-      await expect(page.locator('.a-stat-value').first()).toContainText('987.654.321.098,75');
-      await noOverflow(page);
-      await page.getByRole('button', { name: /Notificaciones,/ }).click();
-      await noOverflow(page);
-      await page.keyboard.press('Escape');
-    });
-  }
-}
-
-test('texto al 200 % conserva contenido y no desborda', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await home(page, 'worst');
-  await page.evaluate(() => { document.documentElement.style.zoom = '2'; });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+test('navegación móvil y paneles con teclado: foco contenido y restaurado',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await go(page);const trigger=page.getByRole('button',{name:'Abrir menú de administración'});await trigger.focus();await page.keyboard.press('Enter');const dialog=page.getByRole('dialog',{name:'Menú de administración'});for(let i=0;i<20;i++){await page.keyboard.press('Tab');expect(await dialog.evaluate(el=>el.contains(document.activeElement))).toBe(true);}await page.keyboard.press('Escape');await expect(trigger).toBeFocused();await trigger.click();await dialog.getByRole('link',{name:'Clientes',exact:true}).click();await expect(page.getByRole('heading',{name:'Clientes',exact:true})).toBeVisible();
 });
-
-for (const theme of ['light', 'dark']) {
-  test(`tabla de evolución extrema a 320 px: cifras completas y scroll local, ${theme}`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 740 });
-    await page.addInitScript(t => localStorage.setItem('mc-theme', t), theme);
-    await home(page, 'worst');
-    await page.getByRole('button', { name: 'Ver datos', exact: true }).click();
-    const region = page.getByRole('region', { name: 'Datos del gráfico, desplazamiento horizontal disponible' });
-    await expect(region).toBeVisible();
-    await expect(region).toContainText('987.654.321.098,75');
-    expect(await region.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
-    expect(await region.locator('td').evaluateAll(els => els.every(el => el.scrollWidth <= el.clientWidth + 1))).toBe(true);
-    await region.focus(); await page.keyboard.press('ArrowRight');
-    await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-    await noOverflow(page);
-    await expect(page.getByRole('button', { name: 'Página anterior' })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Página siguiente' })).toBeDisabled();
-  });
-}
+test('estados vacíos, carga, error y recuperación sin controles de desarrollo visibles',async({page})=>{
+ await go(page,'solicitudes?data=empty');await expect(page.getByText('Todavía no hay registros')).toBeVisible();await go(page,'inicio?data=loading');await expect(page.getByRole('status',{name:'Cargando administración'})).toHaveAttribute('aria-busy','true');await go(page,'inicio?data=error');await page.getByRole('button',{name:'Reintentar'}).click();await expect(page.getByRole('heading',{name:'Resumen de actividad'})).toBeVisible();await expect(page.locator('main')).not.toContainText(/Datos de demostración|Escenario ficticio|Sin conexión a servicios reales/);await expect(page.locator('.a-review-tools')).toHaveCount(0);
+});
+test('accesos rápidos abren formularios operativos y el registro de pago',async({page})=>{
+ await go(page);await page.getByRole('button',{name:'Crear',exact:true}).click();await page.getByRole('menuitem',{name:'Nuevo cliente',exact:true}).click();await expect(page.getByRole('heading',{name:'Nuevo cliente'})).toBeVisible();await go(page);await page.getByRole('button',{name:'Crear',exact:true}).click();await page.getByRole('menuitem',{name:'Registrar pago',exact:true}).click();await expect(page.getByRole('dialog',{name:'Registrar pago',exact:true})).toBeVisible();
+});
+test('cerrar la vista no toca ninguna sesión real y permite volver',async({page})=>{await go(page);await page.getByRole('button',{name:'Cerrar sesión',exact:true}).click();await confirm(page,'Cerrar vista');await expect(page.getByRole('heading',{name:'Vista cerrada'})).toBeVisible();await page.getByRole('button',{name:'Volver a la administración'}).click();await expect(page.getByRole('heading',{name:'Resumen de actividad'})).toBeVisible();});

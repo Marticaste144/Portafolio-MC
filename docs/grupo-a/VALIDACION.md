@@ -1,91 +1,68 @@
-# Validación del Grupo A
+# Validación — revisión integral del Grupo A
 
-Entorno: Windows, Node y dependencias ya presentes, Chrome instalado usado mediante `channel: chrome`. Sin descargas de navegadores, dependencias adicionales, servicios remotos o recursos pagos.
-
-## Resultados ejecutados
+## Resultado final
 
 | Comprobación | Resultado |
 | --- | --- |
-| `npm ci --offline --no-audit --no-fund` | OK, 51 paquetes del lock/caché local; sin nuevas dependencias |
-| `npm run build` | OK, TypeScript comprueba también `src/admin`; build productivo conserva su entrada habitual |
-| `npm run lint` | OK, sin advertencias en la ejecución final |
-| `node --test tests/unit/admin-a.test.ts` | **7/7 aprobadas** |
-| `npx playwright test -c playwright.admin.config.ts` | **30/30 aprobadas**, última ejecución completa sobre la versión final |
-| `node tests/admin/production-check.mjs` | OK: entrada demo ausente del build habitual y contenido administrativo excluido incluso al compilar explícitamente la preview |
-| `node tests/admin/capture.mjs` | OK, capturas reales reproducibles en ambos temas, escritorio, notebook, móvil y paneles |
-| `node tests/admin/zoom-inspect.mjs` | OK: ampliación CSS al 200 %, viewport 1280, documento 1265, ningún elemento inspeccionado fuera del ancho |
-| `npm test` | **53/54 aprobadas**. La restante falla por hash CSP/CRLF del archivo heredado, detallado abajo |
-| Suite e2e original con configuración independiente | Primera ejecución: **60/65 aprobadas**. Se repitieron únicamente los cinco fallos: **2 aprobaron y 3 persistieron**; detalles abajo |
-| Comparación de archivos compartidos contra `d4efbbf` | Sin diferencias en landing, cotizador, Auth, router, dependencias, Vite, políticas, migraciones, tests e2e originales y seguridad |
+| `npm run build` | Aprobado; TypeScript incluye todo `src/admin` y el build público conserva su entrada original |
+| `npm run lint` | Aprobado sin advertencias |
+| `node --test tests/unit/admin-a.test.ts` | **19/19 aprobadas** |
+| `npx playwright test -c playwright.admin.config.ts` | **40/40 aprobadas** en la última ejecución conjunta |
+| `node tests/admin/production-check.mjs` | Aprobado: entrada no incluida en el build público; una compilación explícita también excluye app, fixtures y acceso a sesión |
+| `npm test` | **65/66 aprobadas**; persiste el fallo heredado de CSP/CRLF explicado abajo |
+| `node tests/admin/capture.mjs` | **64 capturas reales** e índice generado; las dos de Inicio móvil actualizadas al orden final |
+| Comparación de archivos protegidos contra `7f13b81` | Sin diferencias |
 
-El probe de build explícito de la preview pasa sus aserciones. Su compilación aislada imprime una advertencia de Lightning CSS sobre `@theme` al procesar la hoja heredada como entrada separada; el build habitual termina sin esa advertencia. Este probe no escribe archivos ni cambia la configuración de producción.
+El probe explícito de producción muestra una advertencia de Lightning CSS sobre `@theme` al procesar la hoja heredada fuera de su entrada habitual. Sus aserciones pasan; el build habitual termina limpio. No se cambia la política de seguridad para silenciarla.
 
-## Cobertura administrativa
+## Cobertura de las pruebas nuevas
 
-- Navegación, sección activa, historial de atrás, destinos futuros explícitos.
-- Sidebar expandida/contraída, preferencias tras recarga y acceso por teclado.
-- Tema y persistencia; claro y oscuro.
-- Privacidad en indicadores, vencimientos, gráfico, tabla de valores y nombres accesibles; se oculta el gráfico completo, no se confunde con cero.
-- ARS/USD separados, selección con flechas y persistencia.
-- Búsqueda sin tildes, filtros, orden, detalle y limpieza de filtros.
-- Paginación de 1.000 registros con cuatro filas por página y controles deshabilitados en los extremos.
-- Notificaciones leídas/no leídas, lectura individual/global, persistencia, vacío y destino.
-- Escenarios vacío, un registro, carga, error y recuperación.
-- Accesos rápidos pendientes, sin guardado comercial.
-- Configuración, campos de solo lectura y seguridad pendiente de integrar.
-- Componentes: formulario de demostración, confirmación, panel lateral, mensajes y regreso del foco.
-- Navegación móvil modal, ciclo completo de foco, Escape y destino activo.
-- Roles y nombres accesibles, un único h1/main, salto al contenido y contraste de los textos de tokens sobre la superficie.
-- Movimiento reducido y supresión de movimiento al usar teclado.
-- Ausencia de errores de JavaScript y solicitudes externas en el recorrido probado.
-- Datos normales/extremos en **320×740, 390×844, 768×1024, 1280×640, 1440×900 y 1920×1080**, con ambos temas.
-- Contenido ampliado al 200 %, importes grandes completos y sin ancho extra de página.
-- Tabla de cifras extremas a 320 px: columnas legibles, región enfocada con scroll local mediante teclado y sin desbordar la página.
+**Dominio local, 19 casos:** cantidades, referencias entre registros, cuatro estados de solicitudes, lectura independiente, guardado/duplicación sin envío, envío confirmado, contratación idempotente, reutilización de cliente existente, archivo/recuperación, pagos que cambian métricas sin mezclar monedas, alta/edición de cobros, renovaciones y responsable del pago, hitos, conversión, rutas secundarias y retiradas, snapshots incompatibles/truncados, restablecimiento, cronología y borradores que no envían mensajes.
 
-La suite original también ejecutó su auditoría de 16 anchos para ambos temas, alturas bajas, menú móvil y contraste: esas pruebas aprobaron. Sus pantallas son las del commit base, incluida la administración histórica del laboratorio; no se confunden con la nueva matriz de Grupo A.
+**Navegador, 40 casos:** encabezado y menú aprobados; tema/moneda/privacidad persistentes; alta/edición y filtros de solicitudes; archivo/recuperación; solicitud → propuesta → preview/descarga → envío → cliente; versiones/duplicación; fichas relacionadas; proyectos/hitos; cobros/recibos con reflejo en Inicio y después de recargar; períodos anteriores; alta/edición/renovación de recursos; estadísticas; notificaciones; perfil/seguridad/reset; menú móvil/foco; estados vacíos/error/carga; accesos rápidos; cierre visual; datos extremos; paginación; contraste AA y movimiento reducido.
 
-## Fallos heredados y compatibilidad del entorno
+La matriz de las vistas principales realiza **108 recorridos**: nueve módulos × seis resoluciones × dos temas. Las fichas y formularios agregan **78 recorridos**: trece rutas × tres anchos × dos temas. Se controlan ancho de página, controles/indicadores recortados, una única región principal/título, ausencia de placeholders, errores de ejecución y solicitudes a otros orígenes.
 
-### CSP y finales de línea
+Resoluciones de vistas principales:
 
-La prueba `tests/unit/security-config.test.ts:12` calcula el hash del script en línea de `index.html`. Git en Windows materializó CRLF; `vercel.json` conserva el hash del contenido original LF.
+- 1920×1080.
+- 1440×900.
+- 1366×768.
+- 768×1024.
+- 390×844.
+- 360×800.
 
-Verificación realizada:
+Fichas/formularios: anchos 1440, 390 y 360, con ambos temas. Se comprueba también que el menú no necesita scroll vertical en las alturas habituales de escritorio.
 
-- El contenido de `index.html`, normalizado a LF, es idéntico al de `git show d4efbbf:index.html`.
-- Hash del script en el commit base: `OvLeuBfDAfLd2VkFSKWv5eyGJbVmzL+FAdCc3OkmsQY=`; está en la política.
-- Hash del script con CRLF en el checkout: `M311ili00cJZGurOwBiLNe63SzqRe1JfAp3pPJ4hpbA=`; no está en la política.
+Chrome instalado se utiliza mediante `channel: chrome`. No se descargaron navegadores, agregaron dependencias o crearon servicios.
 
-No se modificó ni la landing ni la política para hacer pasar esta prueba. Resolver en la integración la política de finales de línea con Claude, conservando un hash CSP exacto. No relajar CSP con `unsafe-inline`.
+## Fallo heredado reproducido
 
-### Regresiones e2e originales
+`tests/unit/security-config.test.ts:12` calcula el hash exacto del script inline de `index.html`. El checkout de Windows tiene CRLF; la CSP del commit conserva el hash del original LF.
 
-Se ejecutaron con `playwright.grupo-a-regression.config.ts`: mismo código y Auth simulado de las pruebas originales, servidor separado en 5207. El primer lanzamiento compartió por error el directorio de artefactos con la suite administrativa, lo que produjo dos errores ENOENT al cerrar contextos. Se corrigió la configuración propia para usar carpetas diferentes y se repitieron esos casos: validación del acceso y proyecto en 1280×650 aprobaron. No se cambiaron sus tests ni su implementación.
+- Hash original LF: `OvLeuBfDAfLd2VkFSKWv5eyGJbVmzL+FAdCc3OkmsQY=`.
+- Hash con CRLF: `M311ili00cJZGurOwBiLNe63SzqRe1JfAp3pPJ4hpbA=`.
+- `index.html`, `vercel.json` y esa prueba están intactos respecto de `7f13b81`.
 
-Tres casos siguen fallando en esa repetición aislada:
+Es el mismo fallo de la entrega inicial. No se modifica la landing ni la CSP porque están fuera de esta tarea. No se presenta la suite general como completamente aprobada.
 
-| Caso original | Observación | Tratamiento |
-| --- | --- | --- |
-| `acceso.spec.ts:148`, destino externo ignorado | La aplicación llega correctamente a `http://127.0.0.1:5207/#/lab/privado`; la aserción exige literalmente `http://localhost:5198/#/lab/privado` | Incompatibilidad de puerto/origen del test con el aislamiento solicitado. Se conserva intacto para que Claude lo adapte después |
-| `carrusel.spec.ts:93`, wheel horizontal | La prueba espera scroll >100 y obtiene 0 | Fallo reproducido en la landing heredada; no se interviene por restricción de alcance |
-| `carrusel.spec.ts:106`, restauración al cerrar detalle | Diferencia de scroll vertical observada: 531 frente al máximo esperado <2 | Fallo reproducido en el carrusel heredado; se documenta para Claude |
+La entrega inicial también había documentado una aserción e2e fijada al puerto 5198 y dos fallos del carrusel público. No se repitió esa suite de once minutos en esta revisión: sus archivos y rutas no cambiaron. La validación de esta ejecución corresponde al prototipo administrativo y a la suite unitaria existente; no se atribuyen resultados antiguos a una ejecución nueva.
 
-No se afirma que la suite original completa esté verde. La nueva administración no se importa desde la landing ni se monta en esas rutas heredadas.
+## Incidencias de pruebas corregidas
 
-Comando de repetición usado:
+Las primeras pasadas detectaron selectores demasiado amplios en las pruebas propias, una expectativa incorrecta del total de páginas activas y una colisión de artefactos al lanzar dos instancias de Playwright con el mismo output. La ejecución final usa una sola instancia, con dos workers y las dos suites, y termina **40/40**. No se cambió ninguna prueba ajena para hacerla pasar.
 
-```powershell
-npx playwright test -c playwright.grupo-a-regression.config.ts --workers=1 -g 'validación del formulario antes de enviar|redirección segura: un destino externo se ignora|scroll horizontal del panel|al cerrar el detalle vuelven|pantalla completa sin scroll ni recortes en 1280'
-```
+Se corrigieron además dos problemas reales de interacción: superposición transitoria al encadenar confirmaciones y nombres duplicados en controles de cierre del contacto. Los borradores y la restauración de perfil también tienen resultado local verificable.
 
-## No ejecutado / no afirmado
+## Qué no se ejecutó ni se afirma
 
-- Pruebas pgTAP, reset de base, integración GoTrue/PostgREST y comandos de Docker: podrían alterar los servicios del trabajo paralelo y no son necesarios para una fuente demo sin base de datos.
-- Suite completa `test:security` y tests de encabezados productivos: el acceso, las políticas y la publicación no se modifican ni integran en esta etapa. El aislamiento de la nueva entrada sí se verificó mediante el probe de build.
-- Auditoría axe, lector de pantalla real, Safari, Firefox, dispositivos físicos y RTL. No se agregaron herramientas para ello ni se afirma certificación de accesibilidad.
-- Servicios productivos, correos, push, automatizaciones, base remota, merge, push y deploy.
+- Acceso a Supabase, pgTAP, Docker, reset de bases o integración de autenticación: no intervienen en esta preview y podrían afectar al trabajo paralelo.
+- Seguridad real, cambio de contraseña, 2FA, correos, WhatsApp, push, transferencias, proveedores o renovaciones externas.
+- Suite completa de publicación/encabezados productivos; la exclusión de la preview sí se comprobó mediante build.
+- Teléfono físico, Safari, Firefox, axe y lectores de pantalla reales. El tacto, teclado del sistema y safe areas necesitan revisión en dispositivo.
+- Generador PDF, restauración de versiones antiguas de documentos o reglas contables definitivas.
 
-## Repetir las verificaciones
+## Repetir
 
 ```powershell
 npm run build
@@ -95,11 +72,10 @@ npx playwright test -c playwright.admin.config.ts
 node tests/admin/production-check.mjs
 ```
 
-Para regenerar capturas, iniciar primero la preview en 5206 y ejecutar:
+Con el servidor disponible en 5206:
 
 ```powershell
 node tests/admin/capture.mjs
-node tests/admin/zoom-inspect.mjs
 ```
 
-Los resultados efímeros y traces permanecen bajo `test-results/` ignorado por Git. Las capturas de entrega se versionan en `docs/grupo-a/capturas/`.
+Los traces y resultados efímeros quedan en `test-results/admin-a`, ignorado por Git. Las capturas de la entrega se versionan en `docs/grupo-a/revision-integral/capturas`, con índice y manifest de ruta, tema y dimensiones.

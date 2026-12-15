@@ -1,50 +1,57 @@
-import type { Currency, DashboardData, ModuleId, Scenario } from './types.ts';
-
-export const MODULES: { id: ModuleId; label: string; group: string; icon: 'home' | 'inbox' | 'users' | 'folder' | 'file' | 'wallet' | 'layers' | 'gauge' | 'globe' | 'settings' | 'layers'; stage?: string; description: string }[] = [
-  { id: 'inicio', label: 'Inicio', group: 'Principal', icon: 'home', description: 'Tu actividad, en perspectiva.' },
-  { id: 'solicitudes', label: 'Solicitudes', group: 'Gestión', icon: 'inbox', stage: 'Grupo B', description: 'Recepción de consultas y seguimiento comercial.' },
-  { id: 'clientes', label: 'Clientes', group: 'Gestión', icon: 'users', stage: 'Grupo B', description: 'Personas, negocios y sus servicios contratados.' },
-  { id: 'proyectos', label: 'Proyectos', group: 'Gestión', icon: 'folder', stage: 'Grupo B', description: 'Desarrollos, próximas tareas y entregas.' },
-  { id: 'presupuestos', label: 'Presupuestos', group: 'Gestión', icon: 'file', stage: 'Grupo C', description: 'Propuestas a partir de tu futura plantilla maestra.' },
-  { id: 'cobros', label: 'Cobros', group: 'Finanzas', icon: 'wallet', stage: 'Grupo D', description: 'Pagos registrados y saldos pendientes, por moneda.' },
-  { id: 'gastos', label: 'Gastos', group: 'Finanzas', icon: 'wallet', stage: 'Grupo D', description: 'Egresos y costos de tu actividad profesional.' },
-  { id: 'infraestructura', label: 'Infraestructura', group: 'Finanzas', icon: 'layers', stage: 'Grupo D', description: 'Dominios, servicios, suscripciones y renovaciones.' },
-  { id: 'estadisticas', label: 'Estadísticas', group: 'Finanzas', icon: 'gauge', stage: 'Grupo D', description: 'Evolución económica e indicadores de actividad.' },
-  { id: 'portafolio', label: 'Portafolio', group: 'Mi sitio', icon: 'globe', stage: 'Grupo E', description: 'Contenido y proyectos del portafolio público.' },
-  { id: 'configuracion', label: 'Configuración', group: 'Mi sitio', icon: 'settings', description: 'Apariencia y preferencias de este dispositivo.' },
+import type { Currency, ModuleId, PrototypeData, Route, Scenario } from './types.ts';
+import type { IconName } from '../lab/ui/Icon';
+export const MODULES: { id: ModuleId; label: string; group: string; icon: IconName }[] = [
+  { id: 'inicio', label: 'Inicio', group: '', icon: 'home' },
+  { id: 'solicitudes', label: 'Solicitudes', group: 'Gestión', icon: 'inbox' },
+  { id: 'presupuestos', label: 'Presupuestos', group: 'Gestión', icon: 'file' },
+  { id: 'clientes', label: 'Clientes', group: 'Gestión', icon: 'users' },
+  { id: 'proyectos', label: 'Proyectos', group: 'Gestión', icon: 'folder' },
+  { id: 'cobros', label: 'Cobros', group: 'Finanzas', icon: 'wallet' },
+  { id: 'infraestructura', label: 'Infraestructura', group: 'Finanzas', icon: 'layers' },
+  { id: 'estadisticas', label: 'Estadísticas', group: 'Finanzas', icon: 'gauge' },
 ];
-export const SCENARIOS: { value: Scenario; label: string }[] = [
-  { value: 'demo', label: 'Demo' }, { value: 'worst', label: 'Extremos' }, { value: 'empty', label: 'Vacío' }, { value: 'one', label: 'Un registro' }, { value: 'many', label: '1.000 filas' }, { value: 'loading', label: 'Carga' }, { value: 'error', label: 'Error' },
-];
-export function parseRoute(hash: string) {
-  const [path, query = ''] = hash.replace(/^#\/?/, '').split('?');
+export const SCENARIOS: { value: Scenario; label: string }[] = ['demo', 'worst', 'empty', 'one', 'many', 'loading', 'error'].map(value => ({ value: value as Scenario, label: value }));
+export function parseRoute(hash: string): Route {
+  const [raw, query = ''] = hash.replace(/^#\/?/, '').split('?');
+  const [path, id, action] = raw.split('/');
   const params = new URLSearchParams(query);
-  const module: ModuleId = MODULES.some(m => m.id === path) || path === 'componentes' ? path as ModuleId : 'inicio';
+  const known = [...MODULES.map(m => m.id), 'configuracion'].includes(path);
   const data = params.get('data');
-  return { module, scenario: SCENARIOS.some(s => s.value === data) ? data as Scenario : 'demo' as Scenario };
+  return { module: known ? path as ModuleId : 'inicio', id: id && id !== 'nuevo' ? id : undefined,
+    mode: id === 'nuevo' ? 'new' : action === 'editar' ? 'edit' : action === 'vista-previa' ? 'preview' : undefined,
+    tab: params.get('tab') ?? undefined, scenario: SCENARIOS.some(s => s.value === data) ? data as Scenario : 'demo' };
 }
-export const routeHref = (module: ModuleId, scenario: Scenario) => `#/${module}?data=${scenario}`;
-export const dateLabel = (date: string) => new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z'));
-export const moneyLabel = (value: number, currency: Currency) => `${currency} ${new Intl.NumberFormat('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)}`;
-export const countLabel = (value: number, one: string, many: string) => `${new Intl.NumberFormat('es-AR').format(value)} ${value === 1 ? one : many}`;
+export const routeHref = (module: ModuleId, scenario: Scenario = 'demo', id?: string, mode?: Route['mode']) => `#/${module}${mode === 'new' ? '/nuevo' : id ? `/${id}${mode === 'edit' ? '/editar' : mode === 'preview' ? '/vista-previa' : ''}` : ''}${scenario !== 'demo' ? `?data=${scenario}` : ''}`;
+export const recordHref = (module: ModuleId, id?: string, mode?: Route['mode']) => routeHref(module, 'demo', id, mode);
+export const dateLabel = (date?: string) => { const value = date ? new Date(date + 'T12:00:00Z') : null; return value && Number.isFinite(value.getTime()) ? new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: 'short', timeZone: 'UTC' }).format(value) : 'Sin fecha'; };
+export const periodLabel = (period: string) => new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(period + '-01T12:00:00Z'));
+export const moneyLabel = (value: number, currency: Currency) => `${currency} ${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(value)}`;
+export const countLabel = (n: number, one: string, many: string) => `${new Intl.NumberFormat('es-AR').format(n)} ${n === 1 ? one : many}`;
+export const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
+export const matches = (query: string, ...values: (string | undefined)[]) => normalize(values.join(' ')).includes(normalize(query));
 export const isOverdue = (due: string, reference: string) => due < reference;
-export function monthlySummary(data: DashboardData, currency: Currency) {
-  const month = data.referenceDate.slice(0, 7);
-  const rows = data.movements.filter(m => m.currency === currency && m.date.startsWith(month) && m.date <= data.referenceDate);
-  const income = rows.filter(m => m.kind === 'income').reduce((s, m) => s + m.amount, 0);
-  const expense = rows.filter(m => m.kind === 'expense').reduce((s, m) => s + m.amount, 0);
-  return { income, expense, result: income - expense, pending: data.receivables.filter(r => r.currency === currency).reduce((s, r) => s + r.amount, 0) };
+export const paymentStatus = (p: PrototypeData['payments'][number], reference: string) => p.paidAt ? 'Cobrado' : isOverdue(p.dueAt, reference) ? 'Vencido' : 'Pendiente';
+export function monthlySummary(data: PrototypeData, currency: Currency, period = data.referenceDate.slice(0, 7)) {
+  const rows = data.payments.filter(p => p.currency === currency && p.period === period);
+  const income = data.payments.filter(p => p.currency === currency && p.paidAt?.startsWith(period)).reduce((s, p) => s + p.amount, 0);
+  const expense = data.resources.filter(r => r.payer === 'Propio').flatMap(r => r.renewals).filter(r => r.currency === currency && r.date.startsWith(period)).reduce((s, r) => s + r.cost, 0);
+  return { income, expense, result: income - expense, expected: rows.reduce((s, p) => s + p.amount, 0), pending: rows.filter(p => !p.paidAt).reduce((s, p) => s + p.amount, 0) };
 }
-export function chartSeries(data: DashboardData, currency: Currency) {
-  const reference = new Date(data.referenceDate + 'T12:00:00Z');
-  return Array.from({ length: 6 }, (_, i) => {
-    const date = new Date(Date.UTC(reference.getUTCFullYear(), reference.getUTCMonth() - 5 + i, 1));
-    const month = date.toISOString().slice(0, 7);
-    const movements = data.movements.filter(m => m.currency === currency && m.date.startsWith(month) && m.date <= data.referenceDate);
-    return { month, label: new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' }).format(date).replace('.', ''), income: movements.filter(m => m.kind === 'income').reduce((s, m) => s + m.amount, 0), expense: movements.filter(m => m.kind === 'expense').reduce((s, m) => s + m.amount, 0) };
+export function chartSeries(data: PrototypeData, currency: Currency, length = 6, until = data.referenceDate.slice(0,7)) {
+  const [year, month] = until.split('-').map(Number);
+  return Array.from({ length }, (_, i) => {
+    const date = new Date(Date.UTC(year, month - length + i, 1));
+    const period = date.toISOString().slice(0, 7);
+    return { month: period, label: new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' }).format(date).replace('.', ''), ...monthlySummary(data, currency, period) };
   });
 }
-export function filterRequests(data: DashboardData['requests'], query: string, status: string, order: 'asc' | 'desc') {
-  const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');
-  return data.filter(r => (status === 'all' || status === r.status) && normalize(`${r.business} ${r.industry} ${r.solution}`).includes(normalize(query))).toSorted((a, b) => order === 'asc' ? a.receivedAt.localeCompare(b.receivedAt) : b.receivedAt.localeCompare(a.receivedAt));
+export const clientName = (data: PrototypeData, id?: string) => data.clients.find(c => c.id === id)?.business ?? 'Uso propio';
+export const REQUEST_LABELS = { new: 'Nueva', sent: 'Presupuesto enviado', hired: 'Contratada', archived: 'Archivada' } as const;
+export const PROJECT_STATES = ['Pendiente de inicio', 'En desarrollo', 'En revisión', 'Publicado', 'Finalizado', 'En mantenimiento'] as const;
+export function commercialStats(data: PrototypeData, period: string) {
+  const requests = data.requests.filter(r => r.receivedAt.startsWith(period));
+  const hired = requests.filter(r => r.status === 'hired').length;
+  return { requests: requests.length, sent: data.quotes.filter(q => q.sentAt?.startsWith(period)).length, hired, conversion: requests.length ? Math.round(hired / requests.length * 100) : 0, newClients: data.clients.filter(c => c.joinedAt.startsWith(period)).length };
 }
+
+export const options=(values:readonly string[])=>values.map(value=>({value,label:value}));

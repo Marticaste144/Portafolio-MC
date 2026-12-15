@@ -1,50 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixture, demoSource } from '../../src/admin/demo.ts';
-import { chartSeries, filterRequests, isOverdue, monthlySummary, parseRoute, routeHref } from '../../src/admin/model.ts';
+import { fixture } from '../../src/admin/demo.ts';
+import { commercialStats, monthlySummary, parseRoute, chartSeries, REQUEST_LABELS } from '../../src/admin/model.ts';
+import { nextId, reduceDemo, relationProblems, validSnapshot } from '../../src/admin/store.ts';
 
-test('Grupo A: cobrado, pendiente y gastos se calculan por moneda, mes y fecha de corte', () => {
-  const data = fixture('demo');
-  assert.deepEqual(monthlySummary(data, 'ARS'), { income: 1280000, expense: 245000, result: 1035000, pending: 535000 });
-  assert.deepEqual(monthlySummary(data, 'USD'), { income: 480, expense: 44, result: 436, pending: 200 });
-  data.movements.push({ id: 'future', date: '2026-12-30', currency: 'ARS', kind: 'income', amount: 10000 });
-  assert.equal(monthlySummary(data, 'ARS').income, 1280000);
-  assert.equal(chartSeries(data, 'ARS').at(-1)?.income, 1280000);
+test('integral: cantidades y relaciones coherentes en todos los escenarios',()=>{
+ const d=fixture();assert.deepEqual([d.clients.length,d.requests.length,d.quotes.length,d.projects.length,d.payments.length,d.resources.length],[15,20,18,15,54,15]);
+ for(const scenario of ['demo','worst','empty','one','many'] as const){const data=fixture(scenario);assert.deepEqual(relationProblems(data),[],scenario);assert.equal(validSnapshot(data),true);}
+ assert.equal(fixture('many').requests.length,1000);
 });
-test('Grupo A: gráfico conserva seis meses y no mezcla ARS y USD', () => {
-  const data = fixture('demo');
-  assert.equal(chartSeries(data, 'ARS').length, 6);
-  assert.equal(chartSeries(data, 'USD')[0].income, 220);
-  assert.equal(chartSeries(data, 'USD').at(-1)?.month, '2026-12');
+test('integral: los únicos estados de solicitudes son los cuatro aprobados',()=>{assert.deepEqual(Object.keys(REQUEST_LABELS),['new','sent','hired','archived']);});
+test('integral: abrir una solicitud la marca leída sin cambiar el estado',()=>{const d=fixture();const r=d.requests.find(r=>!r.read)!;const next=reduceDemo(d,{type:'request.read',id:r.id});assert.equal(next.requests.find(x=>x.id===r.id)?.read,true);assert.equal(next.requests.find(x=>x.id===r.id)?.status,r.status);assert.equal(d.requests.find(x=>x.id===r.id)?.read,false);});
+test('integral: guardar, editar y duplicar una propuesta no registra envío',()=>{
+ const d=fixture();const r=d.requests.find(r=>r.status==='new')!;const q={...d.quotes[12],id:nextId('P-',d.quotes),requestId:r.id,clientId:undefined,status:'Borrador' as const,sentAt:undefined};const saved=reduceDemo(d,{type:'quote.save',item:q});assert.equal(saved.requests.find(x=>x.id===r.id)?.status,'new');const duplicate=reduceDemo(saved,{type:'quote.duplicate',id:q.id});assert.equal(duplicate.quotes[0].status,'Borrador');assert.equal(duplicate.quotes[0].sentAt,undefined);assert.equal(duplicate.requests.find(x=>x.id===r.id)?.status,'new');
 });
-test('Grupo A: escenarios aislados, vacío y único coherentes', () => {
-  const data = fixture('worst'); data.requests[0].business = 'cambio';
-  assert.equal(fixture('demo').requests[0].business, 'Casa Botánica');
-  const empty = fixture('empty');
-  assert.equal(empty.activeClients, 0);
-  for (const key of ['requests', 'projects', 'movements', 'deadlines', 'proposals', 'notifications'] as const) assert.equal(empty[key].length, 0);
-  assert.equal(fixture('one').requests.length, 1);
-  assert.equal(fixture('many').requests.length, 1000);
+test('integral: confirmar el envío actualiza solo la solicitud vinculada',()=>{
+ const d=fixture();const r=d.requests.find(r=>r.status==='new')!;const q={...d.quotes[12],id:nextId('P-',d.quotes),requestId:r.id,clientId:undefined,status:'Borrador' as const,sentAt:undefined};const saved=reduceDemo(d,{type:'quote.save',item:q});const next=reduceDemo(saved,{type:'quote.send',id:q.id});assert.equal(next.requests.find(x=>x.id===r.id)?.status,'sent');assert.equal(next.quotes.find(x=>x.id===q.id)?.sentAt,d.referenceDate);assert.equal(next.requests.filter(x=>x.status!==d.requests.find(y=>y.id===x.id)?.status).length,1);assert.deepEqual(reduceDemo(next,{type:'quote.send',id:q.id}),next);
 });
-test('Grupo A: búsqueda sin tildes, filtro y orden sin mutar la fuente', () => {
-  const data = fixture('demo');
-  assert.equal(filterRequests(data.requests, 'botanica', 'new', 'desc')[0]?.id, 'r1');
-  assert.equal(filterRequests(data.requests, '', 'contacted', 'desc').length, 1);
-  assert.equal(filterRequests(data.requests, '', 'all', 'asc')[0].id, 'r4');
-  assert.equal(data.requests[0].id, 'r1');
+test('integral: contratar crea un único cliente y lo vincula con presupuestos',()=>{
+ const d=fixture();const r=d.requests.find(r=>r.id==='r16')!;const next=reduceDemo(d,{type:'request.hire',id:r.id});const hired=next.requests.find(x=>x.id===r.id)!;assert.equal(next.clients.length,16);assert.ok(next.clients.some(c=>c.id===hired.clientId));assert.equal(hired.status,'hired');assert.equal(reduceDemo(next,{type:'request.hire',id:r.id}).clients.length,16);assert.deepEqual(relationProblems(next),[]);
 });
-test('Grupo A: ruta validada y escenario persistido en la URL', () => {
-  assert.deepEqual(parseRoute('#/clientes?data=worst'), { module: 'clientes', scenario: 'worst' });
-  assert.deepEqual(parseRoute('#/desconocido?data=no-valido'), { module: 'inicio', scenario: 'demo' });
-  assert.equal(routeHref('inicio', 'empty'), '#/inicio?data=empty');
+test('integral: contratar un negocio existente reutiliza su ficha',()=>{const d=fixture();const r=d.requests.find(r=>r.id==='r11')!;const next=reduceDemo(d,{type:'request.hire',id:r.id});assert.equal(next.clients.length,15);assert.equal(next.requests.find(x=>x.id===r.id)?.clientId,'c11');});
+test('integral: archivar y recuperar conserva estado e historial; contratadas no se archivan',()=>{
+ const d=fixture();const r=d.requests.find(r=>r.status==='sent')!;const archived=reduceDemo(d,{type:'request.archive',id:r.id});assert.equal(archived.requests.find(x=>x.id===r.id)?.status,'archived');assert.equal(archived.requests.find(x=>x.id===r.id)?.history.length,r.history.length+1);assert.equal(reduceDemo(archived,{type:'request.restore',id:r.id}).requests.find(x=>x.id===r.id)?.status,'sent');assert.equal(reduceDemo(d,{type:'request.archive',id:'r1'}).requests[0].status,'hired');
 });
-test('Grupo A: el vencimiento es estricto y no define reglas de mora', () => {
-  assert.equal(isOverdue('2026-12-15', '2026-12-15'), false);
-  assert.equal(isOverdue('2026-12-14', '2026-12-15'), true);
+test('integral: registrar un pago cambia métricas sin mezclar monedas y sin duplicar pagos',()=>{
+ const d=fixture();const p=d.payments.find(p=>p.period==='2026-12'&&p.currency==='ARS'&&!p.paidAt)!;const old=monthlySummary(d,'ARS');const usd=monthlySummary(d,'USD');const next=reduceDemo(d,{type:'payment.receive',id:p.id,date:d.referenceDate,method:'Transferencia',notes:'Referencia de práctica'});assert.equal(monthlySummary(next,'ARS').income,old.income+p.amount);assert.equal(monthlySummary(next,'ARS').pending,old.pending-p.amount);assert.deepEqual(monthlySummary(next,'USD'),usd);assert.deepEqual(reduceDemo(next,{type:'payment.receive',id:p.id,date:d.referenceDate,method:'Transferencia',notes:''}),next);assert.deepEqual(relationProblems(next),[]);
 });
-test('Grupo A: adaptador admite cancelación y error sin servicios externos', async () => {
-  await assert.rejects(demoSource.load('error'));
-  const controller = new AbortController(); controller.abort();
-  await assert.rejects(demoSource.load('demo', controller.signal));
-  assert.equal((await demoSource.load('demo')).referenceDate, '2026-12-15');
-});
+test('integral: alta y edición de cobros se reflejan en la ficha por su relación',()=>{const d=fixture();const p={...d.payments[0],id:nextId('pay',d.payments),paidAt:undefined,period:'2026-12',amount:1234};const next=reduceDemo(d,{type:'payment.save',item:p});assert.equal(next.payments.filter(x=>x.clientId===p.clientId).length,d.payments.filter(x=>x.clientId===p.clientId).length+1);assert.deepEqual(relationProblems(next),[]);});
+test('integral: renovación actualiza costos propios e historial sin asumir costos del cliente',()=>{const d=fixture();const r=d.resources.find(r=>r.payer==='Propio'&&r.currency==='USD')!;const old=monthlySummary(d,'USD');const next=reduceDemo(d,{type:'resource.renew',id:r.id,date:d.referenceDate,nextDate:'2027-01-20'});assert.equal(next.resources.find(x=>x.id===r.id)?.renewalAt,'2027-01-20');assert.equal(monthlySummary(next,'USD').expense,old.expense+r.cost);const clientResource=d.resources.find(r=>r.payer==='Cliente')!;const clientNext=reduceDemo(d,{type:'resource.renew',id:clientResource.id,date:d.referenceDate,nextDate:'2027-12-20'});assert.equal(monthlySummary(clientNext,clientResource.currency).expense,monthlySummary(d,clientResource.currency).expense);});
+test('integral: avance de proyectos deriva de los hitos, sin porcentaje inventado',()=>{const d=fixture();const p=d.projects[0];const m=p.milestones[0];const next=reduceDemo(d,{type:'project.milestone',id:p.id,milestoneId:m.id});assert.equal(next.projects[0].milestones[0].done,!m.done);assert.equal(next.projects[0].history.length,p.history.length+1);});
+test('integral: conversión y gráfico se calculan a partir de los registros compartidos',()=>{const d=fixture();const stats=commercialStats(d,'2026-12');assert.equal(stats.requests,d.requests.filter(r=>r.receivedAt.startsWith('2026-12')).length);assert.equal(stats.hired,5);assert.equal(stats.conversion,Math.round(5/stats.requests*100));const series=chartSeries(d,'ARS');assert.equal(series.length,6);assert.equal(series.at(-1)?.income,monthlySummary(d,'ARS').income);});
+test('integral: rutas secundarias, consultas y módulos retirados',()=>{assert.equal(parseRoute('#/solicitudes/r16').id,'r16');assert.equal(parseRoute('#/presupuestos/P-0001/editar').mode,'edit');assert.equal(parseRoute('#/clientes/nuevo').mode,'new');assert.equal(parseRoute('#/portafolio').module,'inicio');assert.equal(parseRoute('#/gastos').module,'inicio');assert.equal(parseRoute('#/inicio?data=worst').scenario,'worst');});
+test('integral: snapshots inválidos o incompatibles no se aceptan',()=>{assert.equal(validSnapshot(null),false);assert.equal(validSnapshot({version:1}),false);const d=fixture();d.clients=[];assert.equal(validSnapshot(d),false);});
+test('integral: reset restaura datos originales sin mutar el estado anterior',()=>{const d=fixture();const changed=reduceDemo(d,{type:'request.hire',id:'r16'});const reset=reduceDemo(changed,{type:'reset'});assert.equal(reset.clients.length,15);assert.equal(changed.clients.length,16);assert.deepEqual(relationProblems(reset),[]);});
+
+test('integral: cronología de altas, propuestas, proyectos y pagos coherente',()=>{const d=fixture();for(const q of d.quotes){const r=d.requests.find(r=>r.id===q.requestId);if(r)assert.ok(q.createdAt>=r.receivedAt,q.id);if(q.sentAt)assert.ok(q.sentAt>=q.createdAt,q.id);for(const v of q.versions)assert.ok(v.date>=q.createdAt,q.id);}for(const p of d.projects){assert.ok(p.startAt>=d.clients.find(c=>c.id===p.clientId)!.joinedAt,p.id);const q=d.quotes.find(q=>q.id===p.quoteId);if(q)assert.ok(p.startAt>=q.createdAt,p.id);for(const m of p.milestones)assert.ok(m.dueAt>=p.startAt,p.id);}for(const p of d.payments){if(p.paidAt)assert.ok(p.paidAt>=d.clients.find(c=>c.id===p.clientId)!.joinedAt,p.id);}});
+
+test('integral: rechaza snapshots truncados y números no finitos',()=>{const d=fixture();d.quotes[0].features=undefined as never;assert.equal(validSnapshot(d),false);const broken=fixture();broken.clients[0].monthly=Infinity;assert.equal(validSnapshot(broken),false);});
+
+test('integral: preparar contacto guarda un borrador sin cambiar el estado comercial',()=>{const d=fixture();const before=d.requests.find(r=>r.id==='r16')!.status;const next=reduceDemo(d,{type:'contact.prepare',module:'solicitudes',recordId:'r16',text:'Hola, coordinamos una reunión.'});assert.equal(next.messages?.[0].text,'Hola, coordinamos una reunión.');assert.equal(next.requests.find(r=>r.id==='r16')!.status,before);assert.ok(next.requests.find(r=>r.id==='r16')!.history[0].text.includes('No se envió'));assert.equal(validSnapshot(next),true);});

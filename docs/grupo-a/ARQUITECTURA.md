@@ -1,73 +1,61 @@
-# Arquitectura del Grupo A
+# Arquitectura del prototipo integral
 
-## Carpetas y responsabilidades
+## Límite de esta etapa
+
+Se implementan presentación e interacciones locales sobre registros ficticios. No se implementan servicios productivos del Grupo B, controles de acceso nuevos, clientes de Supabase, contratos de API, automatizaciones o reglas contables definitivas. La ruta privada real y el trabajo de Claude permanecen intactos.
+
+`admin-preview.html` carga `preview.tsx`, que exige `import.meta.env.DEV` antes de importar `PreviewApp`. Esta última compone los providers existentes de tema, movimiento e importes. El punto de entrada productivo no importa la preview; el probe también verifica que compilarla explícitamente excluya la aplicación y sus fixtures.
+
+## Estructura
 
 ```text
-admin-preview.html                    Entrada exclusiva de revisión local
 src/admin/
-  preview.tsx                         Guardia DEV y carga diferida
-  PreviewApp.tsx                      Providers existentes + adaptador demo
-  AdminWorkspace.tsx                   Shell, rutas, carga, preferencias y paneles
-  Navigation.tsx                      Menú estable, escritorio y móvil
-  Dashboard.tsx                       Resumen, evolución y composición de solicitudes
-  Pages.tsx                           Preparación de módulos, configuración y biblioteca
-  components.tsx                      Primitivas administrativas nuevas
-  usePreference.ts                    Lectura/escritura local tipada y tolerante a errores
-  types.ts                            Interfaces de presentación y fuente reemplazable
-  model.ts                            Navegación, fechas, búsqueda y agregaciones puras
-  demo.ts                             Fixtures independientes y adaptador sin red
-  admin.css                           Estilos operativos .a-* y responsive
-playwright.admin.config.ts            Chrome en 5206, resultados en test-results/admin-a
-playwright.grupo-a-regression.config.ts  Suite original en 5207, sin editar sus pruebas
-tests/admin/
-  admin.spec.ts                       Cobertura funcional, teclado y layout
-  capture.mjs                         Capturas reproducibles
-  production-check.mjs                Exclusión de demo de producción
-  zoom-inspect.mjs                     Diagnóstico y captura al 200 %
-tests/unit/admin-a.test.ts             Monedas, fechas, rutas, filtros y adaptador
-docs/grupo-a/                         Entrega, revisión, resultados y capturas
+  types.ts                  Tipos de presentación y registros relacionados
+  demo.ts                   Único conjunto inicial; escenarios aislados
+  store.ts                  Acciones locales puras, IDs y validación de snapshots
+  storeContext.ts           Acceso tipado al estado y dispatch
+  StoreProvider.tsx         Inicialización y persistencia opcional en navegador
+  model.ts                  Rutas, formatos, selectores y agregaciones por moneda
+  AdminWorkspace.tsx        Shell, navegación, avisos, preferencias y enrutamiento
+  Navigation.tsx            Menú superior/inferior; desktop, contraído y móvil
+  Dashboard.tsx             Inicio derivado del mismo estado que los demás módulos
+  Charts.tsx                Gráfico compartido y alternativa tabular accesible
+  components.tsx            Primitivas administrativas y panel modal accesible
+  workspace-ui.tsx          Colecciones, fichas, pestañas, formularios y confirmaciones
+  modules/
+    Requests.tsx            Solicitudes y acciones sobre sus cuatro estados
+    Quotes.tsx              Propuestas, edición, versiones y contenido provisional
+    Clients.tsx             Clientes y ficha relacionada en pestañas
+    Projects.tsx            Proyectos y hitos editables
+    Payments.tsx            Cobros, períodos y registro de pagos
+    Infrastructure.tsx      Recursos y renovaciones
+    Statistics.tsx          Análisis económico/comercial del conjunto compartido
+    Settings.tsx            Perfil, preferencias, seguridad representativa y reset
+  admin.css                 Primitivas visuales administrativas existentes
+  prototype.css             Distribución y tamaños del prototipo integral
 ```
 
-Los tipos describen lo que necesita la UI, no tablas nuevas ni modificaciones de contratos de servicios. `DashboardSource.load(scenario, signal)` separa la fuente de datos. El adaptador demo no utiliza `fetch`, clientes de Supabase, credenciales ni sesiones. Cada carga clona las fixtures; cambiar un escenario no altera otro. La fecha de corte se fija en 15/12/2026 para que la revisión sea reproducible; los encabezados y la evolución se derivan de esa fecha.
+No hay un bloque de fixtures por pantalla. Clientes se vinculan por ID con proyectos, presupuestos, pagos y recursos. Las solicitudes contratadas conservan su `clientId`; los presupuestos vinculan `requestId`/`clientId`. El historial general y el de cada ficha se actualizan desde las acciones, y los borradores de contacto conservan su texto por módulo/registro.
 
-Las agregaciones distinguen movimientos cobrados de cuentas pendientes. Filtran ingresos/gastos por moneda, mes y fecha de corte. No convierten divisas, no inventan tendencias ni definen moras. La tabla pagina antes de renderizar. Los estilos usan los tokens y fuentes existentes; no se agregan librerías de componentes o gráficos.
+Los selectores calculan cobrado por fecha de pago, cuentas pendientes por período, costos por renovaciones registradas y resultado por moneda. No convierten divisas. Las métricas comerciales usan solicitudes y presupuestos del mismo conjunto; la conversión de solicitudes corresponde a la cohorte del período.
 
-Las preferencias de Grupo A usan claves `mc-admin-a-*`; tema e importes reutilizan las claves existentes `mc-theme` y `mc-amounts-hidden` dentro de este origen local independiente. No se guarda información comercial. El aviso de almacenamiento bloqueado se aplica a las preferencias propias; los providers heredados de tema/importes mantienen su tolerancia existente sin aviso adicional.
+## Persistencia y estado
 
-## Integración posterior propuesta — no ejecutada
+- Clave exclusiva de registros: `mc-admin-prototype-v2`. Las claves de apariencia y lectura de avisos mantienen el prefijo administrativo existente.
+- La lectura valida versión, campos, colecciones, importes y referencias. Un snapshot truncado o incompatible no se presenta como información válida.
+- Las actualizaciones clonan el estado y conservan relaciones; pagos y envíos repetidos no vuelven a registrarse.
+- El reset usa la misma fábrica central de datos iniciales. No borra indiscriminadamente `localStorage` ni toca claves de sesión.
+- Los logos se cargan desde archivos locales PNG/JPEG/WebP de hasta 300 KB, sin subida. Si se agota la cuota local, el aviso de persistencia explica la limitación.
+- No se usa `fetch`, bases remotas ni enlaces operativos de contacto. Los datos de práctica no se mezclan con la aplicación publicada.
 
-No hay archivos compartidos modificados ni conflictos de contenido esperados con la lista de cambios de Claude observada al comenzar. El único ajuste compartido futuro será montar esta presentación dentro de la ruta privada autorizada, después de la verificación de sesión y administradora que ya existe en `src/lab/views/Privado.tsx`. No reemplazar ese archivo completo ni omitir sus estados de acceso.
+## Escenarios de revisión
 
-Punto mínimo de composición sugerido, para adaptar sobre la versión FINAL de Claude:
+La barra de desarrollo se retiró de la interfaz. Para pruebas se conservan parámetros DEV en la URL: `?data=empty`, `?data=worst`, `?data=one`, `?data=many`, `?data=loading` y `?data=error`. Estos escenarios usan instancias separadas, no sobreescriben la copia normal y entran por la misma interfaz que los datos iniciales. El modo de error permite volver al conjunto normal mediante Reintentar.
 
-```tsx
-// Solo después de que la ruta existente haya verificado sesión y permiso admin.
-// No copiar este ejemplo en la entrada pública ni usar PreviewApp en producción.
-return <AdminWorkspace source={authenticatedDashboardSource} />;
-```
+## Integración futura
 
-`authenticatedDashboardSource` es un nombre ilustrativo, no un servicio implementado ni un contrato impuesto al otro agente. El próximo grupo debe acordar su mapping con los servicios existentes y mantener RLS/autorización. El tipo `AdminSessionBridge` reserva los datos de presentación y el callback de cierre de sesión para esa composición; actualmente no se conecta a Auth y el cierre se identifica como pendiente.
+Después de la aprobación visual, se deberá definir una fuente real con los contratos que acuerde Claude y montar la presentación dentro de su ruta autorizada, conservando todos los controles de sesión y permisos. No copiar el router de hashes de revisión al sitio público. Los dispatches del prototipo son simulaciones, no contratos de servidor ni mecanismos de seguridad.
 
-Adaptaciones que deben revisarse juntas:
+La integración deberá adaptar rutas, fuente de datos y persistencia a sus servicios reales. Mantener el punto de entrada de desarrollo y las fixtures fuera del bundle público. No se preparó una modificación de `Privado.tsx` porque continúa perteneciendo al trabajo paralelo. No se realizó ninguna integración, merge o push.
 
-1. Confirmar las ramas y el estado limpio de ambos trabajos después de la aprobación de la usuaria. Preservar el trabajo sin confirmar de Claude.
-2. Crear una rama/worktree de integración desde la versión final de Claude. Revisar el diff de esta rama contra `d4efbbf` antes de incorporar sus archivos nuevos. No ejecutar la integración en el worktree activo del otro agente.
-3. Incorporar los archivos de Grupo A aprobados. Mantener `admin-preview.html`, `preview.tsx`, `PreviewApp.tsx` y `demo.ts` fuera del punto de entrada de producción.
-4. En la ruta privada autorizada, conservar la verificación existente y montar únicamente `AdminWorkspace` con el adaptador autenticado acordado. Retirar la marca demo de la presentación real cuando los datos sean reales; no cambiarla antes.
-5. Conectar perfil y cierre de sesión mediante el callback del acceso existente. No duplicar almacenamiento de tokens, políticas, cliente Auth ni formularios de contraseña.
-6. Acordar el enrutamiento: esta revisión usa hashes locales simples (`#/clientes?data=demo`) porque tiene una entrada separada. La integración debe ampliar el router existente bajo su ruta privada, evitando colisiones con anclas de landing. Extraer el pequeño controlador de hash de `AdminWorkspace` y pasar módulo/onNavigate desde ese router. No copiar estos hashes al router público sin adaptar.
-7. Montar providers existentes una sola vez y dejar la biblioteca y herramientas de escenarios limitadas a DEV. Evaluar carga diferida para que el bundle público no incorpore administración.
-8. Ejecutar pruebas de acceso sin sesión, permiso insuficiente, sesión vencida y cierre, además de las de administración y regresión. Resolver con Claude el problema heredado CRLF/hash CSP y las aserciones de pruebas que fijan otro puerto.
-9. La integración y cualquier publicación requieren una decisión posterior de la usuaria. No hay merge, push o deploy en esta entrega.
-
-No se preparó un parche sobre `Privado.tsx`: la versión activa está siendo desarrollada en paralelo. Este punto de composición y los archivos aislados son la propuesta revisable, sin modificar el control de acceso.
-
-## Riesgos y límites
-
-- Esta entrega es funcional para revisión con datos ficticios; los módulos comerciales siguen pendientes por alcance.
-- El router de la preview no es el router productivo. Su adaptación debe realizarse dentro de la ruta autorizada, junto a Claude.
-- La ausencia de cambios de archivos compartidos reduce conflictos de Git; no elimina las decisiones de integración de rutas, providers y fuentes de datos.
-- Los límites de longitud y validación de los futuros formularios deberán acordarse con los servicios reales. El formulario de la biblioteca es solo un ejemplo local.
-- El centro de notificaciones no es una bandeja sincronizada. Los identificadores demo y su lectura son locales.
-- Los importes son números de presentación en esta etapa. La implementación financiera real deberá respetar la precisión y las reglas que se acuerden con la base, sin convertir esta agregación de UI en un libro contable.
-- La ruta histórica del laboratorio se conserva como estaba en el commit base. El aislamiento probado se refiere a la nueva entrada de Grupo A.
+Las únicas diferencias de esta revisión están en `src/admin`, su HTML de preview, pruebas propias y documentación de Grupo A. El archivo de preparación `Pages.tsx` se retiró; cada módulo ahora tiene una implementación visual completa.
