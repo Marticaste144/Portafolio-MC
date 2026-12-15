@@ -1,0 +1,35 @@
+import { chromium } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+const dir = 'docs/grupo-a/capturas';
+await mkdir(dir, { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const errors = [];
+async function capture({ theme, width = 1440, height = 1000, file, route = '#/inicio?data=demo', action, selector, fullPage = true }) {
+  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce', deviceScaleFactor: 1 });
+  await context.addInitScript(t => localStorage.setItem('mc-theme', t), theme);
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(`http://127.0.0.1:5206/admin-preview.html${route}`);
+  await page.getByRole('heading', { level: 1 }).waitFor();
+  if (route.includes('inicio')) await page.getByRole('region', { name: 'Indicadores de diciembre' }).waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  if (action) await action(page);
+  if (selector) await page.locator(selector).screenshot({ path: `${dir}/${file}` });
+  else await page.screenshot({ path: `${dir}/${file}`, fullPage });
+  console.log(file, await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth })));
+  await context.close();
+}
+await capture({ theme: 'light', file: 'dashboard-claro-expandido.png' });
+await capture({ theme: 'dark', file: 'dashboard-oscuro-expandido.png' });
+await capture({ theme: 'light', file: 'dashboard-claro-contraido.png', action: p => p.getByRole('button', { name: 'Contraer menú lateral' }).click() });
+await capture({ theme: 'dark', width: 1280, height: 640, file: 'notebook-1280x640.png', fullPage: false });
+await capture({ theme: 'light', width: 390, height: 844, file: 'movil-claro.png' });
+await capture({ theme: 'dark', width: 390, height: 844, file: 'movil-oscuro.png' });
+await capture({ theme: 'dark', width: 390, height: 844, file: 'movil-menu.png', fullPage: false, action: p => p.getByRole('button', { name: 'Abrir menú de administración' }).click() });
+await capture({ theme: 'dark', file: 'notificaciones.png', fullPage: false, action: p => p.getByRole('button', { name: /Notificaciones,/ }).click() });
+await capture({ theme: 'light', width: 320, height: 740, file: 'extremos-320px.png', route: '#/inicio?data=worst' });
+await capture({ theme: 'light', file: 'configuracion.png', route: '#/configuracion?data=demo' });
+await capture({ theme: 'dark', file: 'componentes.png', route: '#/componentes?data=demo' });
+await capture({ theme: 'light', width: 320, height: 740, file: 'datos-grafico-320px.png', route: '#/inicio?data=worst', selector: '.a-chart-data', action: p => p.getByRole('button', { name: 'Ver datos', exact: true }).click() });
+await browser.close();
+if (errors.length) throw new Error(errors.join('\n'));
