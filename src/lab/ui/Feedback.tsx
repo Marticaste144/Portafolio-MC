@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ToastCtx, type Toast } from "./toastContext";
 import { dur, ease } from "../motion";
 import { Icon, type IconName } from "./Icon";
 
@@ -14,6 +15,8 @@ export function Badge({ tone = "neutral", plain, children }: { tone?: Tone; plai
 interface StepperProps {
   steps: string[];
   current: number;
+  /** Último paso recorrido; los anteriores a él se muestran completos aunque se vuelva atrás. */
+  reached?: number;
   onStepClick?: (index: number) => void;
 }
 
@@ -21,7 +24,7 @@ interface StepperProps {
  * Indicador de pasos. El paso actual se marca con el punto cuadrado MC;
  * los completos muestran un tilde y se pueden revisitar.
  */
-export function Stepper({ steps, current, onStepClick }: StepperProps) {
+export function Stepper({ steps, current, reached = current, onStepClick }: StepperProps) {
   const progress = steps.length > 1 ? current / (steps.length - 1) : 1;
   return (
     <nav aria-label="Progreso">
@@ -37,7 +40,8 @@ export function Stepper({ steps, current, onStepClick }: StepperProps) {
         </div>
         <ol className="relative flex justify-between">
           {steps.map((s, i) => {
-            const done = i < current;
+            // Completo: anterior al actual, o ya recorrido (por ejemplo, al editar desde el resumen)
+            const done = i !== current && i <= Math.max(current, reached);
             const active = i === current;
             const clickable = done && onStepClick;
             const Marker = (
@@ -56,7 +60,7 @@ export function Stepper({ steps, current, onStepClick }: StepperProps) {
             return (
               <li key={s} className="flex flex-col items-center gap-2" aria-current={active ? "step" : undefined}>
                 {clickable ? (
-                  <button type="button" onClick={() => onStepClick(i)} className="press rounded-[7px]" aria-label={`Volver a ${s}`}>
+                  <button type="button" onClick={() => onStepClick(i)} className="press rounded-[7px]" aria-label={`Ir a ${s}`}>
                     {Marker}
                   </button>
                 ) : (
@@ -74,15 +78,6 @@ export function Stepper({ steps, current, onStepClick }: StepperProps) {
 }
 
 /* ---------------- Notificaciones (toasts) ---------------- */
-interface Toast {
-  id: number;
-  title: string;
-  description?: string;
-  tone?: "ok" | "danger" | "info";
-  action?: { label: string; onClick: () => void };
-}
-
-const ToastCtx = createContext<{ push: (t: Omit<Toast, "id">) => void } | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -167,11 +162,6 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   );
 }
 
-export function useToast() {
-  const ctx = useContext(ToastCtx);
-  if (!ctx) throw new Error("useToast debe usarse dentro de <ToastProvider>");
-  return ctx.push;
-}
 
 /* ---------------- Estados ---------------- */
 export function EmptyState({ icon = "inbox", title, children, action }: { icon?: IconName; title: string; children?: ReactNode; action?: ReactNode }) {

@@ -4,7 +4,8 @@ import { ease } from "../motion";
 import { href } from "../router";
 import { Button, ButtonLink, SearchField, Segmented, ThemePreference, ThemeToggle } from "../ui/Controls";
 import { Amount, AmountToggle, Metric } from "../ui/Data";
-import { Badge, EmptyState, ErrorState, Skeleton, Stepper, SuccessMark, useToast } from "../ui/Feedback";
+import { Badge, EmptyState, ErrorState, Skeleton, Stepper, SuccessMark } from "../ui/Feedback";
+import { useToast } from "../ui/toastContext";
 import { ChoiceCard, Checkbox, SelectField, TextArea, TextField } from "../ui/Forms";
 import { Icon } from "../ui/Icon";
 import { Logo } from "../ui/Logo";
@@ -81,7 +82,7 @@ function Swatch({ name, v, on }: { name: string; v: string; on?: string }) {
     const read = () => setInfo({ value: getComputedStyle(document.documentElement).getPropertyValue(v).trim(), ratio: on ? contrast(v, on) : undefined });
     read();
     const mo = new MutationObserver(() => requestAnimationFrame(read));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-variant"] });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => mo.disconnect();
   }, [v, on]);
   const pass = info.ratio !== undefined && info.ratio >= 4.5;
@@ -184,7 +185,7 @@ export function Sistema() {
       <main className="mx-auto max-w-[76rem] px-5 pt-12 pb-32 sm:px-8">
         <h1 className="t-display max-w-[14ch] text-fg">Sistema visual MC.</h1>
         <p className="t-lead mt-5 max-w-[60ch]">
-          Tokens, materiales y componentes compartidos por el portafolio y la administración. Todo responde al tema y a la propuesta elegida en la barra inferior.
+          Tokens, materiales y componentes compartidos por el portafolio y la administración. Todo responde al tema claro u oscuro.
         </p>
 
         <Block id="identidad" title="Identidad" intro="El logo original no se modifica. Aparece una vez por pantalla, donde cumple una función de orientación.">
@@ -233,7 +234,7 @@ export function Sistema() {
           </div>
         </Block>
 
-        <Block id="tipografia" title="Tipografía" intro="Geist para interfaz y titulares: neutra, precisa y con cifras tabulares. En la propuesta B los titulares pasan a Sora. El logo siempre en Sora.">
+        <Block id="tipografia" title="Tipografía" intro="Sora para titulares: geométrica, con el mismo ADN que el logo. Geist para interfaz y lectura: neutra, precisa y con cifras tabulares. El logo siempre en Sora 700.">
           <Specimen label="display">
             <p className="t-display text-fg">Del diseño a producción</p>
           </Specimen>
@@ -330,7 +331,7 @@ export function Sistema() {
                 </Tooltip>
               </div>
               <p className="mt-4 text-fg-2">
-                Enlace de texto: <a className="link" href={href("portada")}>ver la portada</a> · <a className="link link--brand" href={href("proyectos")}>ver proyectos</a>
+                Enlace de texto: <a className="link" href={href("inicio")}>ver la landing</a> · <a className="link link--brand" href="#/lab#proyectos">ver proyectos</a>
               </p>
             </Group>
 

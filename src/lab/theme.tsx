@@ -1,24 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-
-export type ThemePref = "system" | "light" | "dark";
-export type Theme = "light" | "dark";
-export type Variant = "a" | "b";
-
-interface ThemeContextValue {
-  pref: ThemePref;
-  theme: Theme;
-  variant: Variant;
-  /** Cambia la preferencia. `origin` es el punto desde donde se expande la transición. */
-  setPref: (pref: ThemePref, origin?: { x: number; y: number }) => void;
-  toggle: (origin?: { x: number; y: number }) => void;
-  setVariant: (variant: Variant) => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null);
+import { ThemeContext, type Theme, type ThemePref } from "./themeContext";
 
 const THEME_KEY = "mc-theme";
-const VARIANT_KEY = "mc-variant";
 const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 
 function readPref(): ThemePref {
@@ -69,9 +53,6 @@ function applyTheme(next: Theme, commit: () => void, origin?: { x: number; y: nu
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [pref, setPrefState] = useState<ThemePref>(readPref);
   const [theme, setTheme] = useState<Theme>(() => resolve(readPref()));
-  const [variant, setVariantState] = useState<Variant>(() =>
-    document.documentElement.dataset.variant === "b" ? "b" : "a",
-  );
 
   // Seguir al sistema operativo mientras la preferencia sea "system"
   useEffect(() => {
@@ -106,26 +87,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [setPref, theme],
   );
 
-  const setVariant = useCallback((next: Variant) => {
-    try {
-      localStorage.setItem(VARIANT_KEY, next);
-    } catch {
-      /* sin persistencia */
-    }
-    document.documentElement.dataset.variant = next;
-    setVariantState(next);
-  }, []);
-
   const value = useMemo(
-    () => ({ pref, theme, variant, setPref, toggle, setVariant }),
-    [pref, theme, variant, setPref, toggle, setVariant],
+    () => ({ pref, theme, setPref, toggle }),
+    [pref, theme, setPref, toggle],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme() {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme debe usarse dentro de <ThemeProvider>");
-  return ctx;
-}

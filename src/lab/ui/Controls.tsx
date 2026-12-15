@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { spring } from "../motion";
-import { useTheme } from "../theme";
+import { useTheme } from "../themeContext";
 import { Icon, type IconName } from "./Icon";
 
 type Variant = "primary" | "secondary" | "ghost" | "quiet" | "danger" | "glass";
@@ -91,6 +91,11 @@ export function ButtonLink({
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, toggle } = useTheme();
   const dark = theme === "dark";
+  /*
+   * Geometría exacta: 4 + 28 + 4 + 28 + 4 = 68 × 36 px. Los íconos de fondo y
+   * el indicador comparten las mismas dos celdas de 28 px, así quedan
+   * centrados al píxel. Radios concéntricos: 11 px afuera, 7 px adentro.
+   */
   return (
     <button
       type="button"
@@ -102,20 +107,22 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         const r = e.currentTarget.getBoundingClientRect();
         toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
       }}
-      className={`glass glass--quiet press relative inline-flex h-9 w-[64px] shrink-0 items-center rounded-full px-1 ${className}`}
+      className={`theme-toggle glass glass--quiet press relative inline-grid h-9 w-[68px] shrink-0 grid-cols-[28px_28px] items-center gap-1 rounded-[11px] p-1 ${className}`}
     >
-      <span className="pointer-events-none absolute inset-0 flex items-center justify-between px-[9px] text-fg-3">
-        <Icon name="sun" size={15} />
+      <span className="relative z-[2] grid size-7 place-items-center text-fg-3" aria-hidden>
+        <Icon name="sun" size={16} />
+      </span>
+      <span className="relative z-[2] grid size-7 place-items-center text-fg-3" aria-hidden>
         <Icon name="moon" size={15} />
       </span>
       <motion.span
         aria-hidden
-        className="relative z-[2] grid size-7 place-items-center rounded-[7px] bg-brand text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_2px_6px_-1px_rgb(76_29_149/0.5)]"
+        className="absolute top-1 left-1 z-[3] grid size-7 place-items-center rounded-[7px] bg-brand text-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_2px_6px_-1px_rgb(76_29_149/0.5)]"
         initial={false}
-        animate={{ x: dark ? 28 : 0 }}
+        animate={{ x: dark ? 32 : 0 }}
         transition={spring.snap}
       >
-        <Icon name={dark ? "moon" : "sun"} size={14} />
+        {dark ? <Icon name="moon" size={15} /> : <Icon name="sun" size={16} />}
       </motion.span>
     </button>
   );

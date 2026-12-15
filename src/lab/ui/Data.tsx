@@ -1,10 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { AmountCtx, useAmountVisibility } from "./amountContext";
 import { Icon } from "./Icon";
 import { Tooltip } from "./Overlays";
 
 /* ---------------- Visibilidad de importes ---------------- */
 const KEY = "mc-amounts-hidden";
-const AmountCtx = createContext<{ hidden: boolean; toggle: () => void }>({ hidden: false, toggle: () => {} });
 
 export function AmountVisibilityProvider({ children }: { children: ReactNode }) {
   const [hidden, setHidden] = useState(() => {
@@ -25,7 +25,6 @@ export function AmountVisibilityProvider({ children }: { children: ReactNode }) 
   return <AmountCtx.Provider value={{ hidden, toggle }}>{children}</AmountCtx.Provider>;
 }
 
-export const useAmountVisibility = () => useContext(AmountCtx);
 
 /** Interruptor para ocultar importes (útil al compartir pantalla o en lugares públicos). */
 export function AmountToggle({ compact }: { compact?: boolean }) {

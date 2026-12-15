@@ -15,10 +15,12 @@ interface MenuProps {
   items: MenuItem[];
   trigger: (props: { "aria-haspopup": "menu"; "aria-expanded": boolean; "aria-controls": string; onClick: () => void; onKeyDown: (e: React.KeyboardEvent) => void; ref: React.Ref<HTMLButtonElement> }) => ReactNode;
   align?: "start" | "end";
+  /** Hacia dónde se abre: abajo (por defecto) o arriba, para disparadores al pie de la pantalla. */
+  side?: "bottom" | "top";
 }
 
 /** Menú accesible: flechas, Home/End, Escape devuelve el foco al disparador. */
-export function Menu({ label, items, trigger, align = "end" }: MenuProps) {
+export function Menu({ label, items, trigger, align = "end", side = "bottom" }: MenuProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -66,8 +68,8 @@ export function Menu({ label, items, trigger, align = "end" }: MenuProps) {
           id={id}
           role="menu"
           aria-label={label}
-          style={{ "--origin": align === "end" ? "top right" : "top left" } as React.CSSProperties}
-          className={`popover glass glass--strong glass--float absolute top-[calc(100%+6px)] z-50 min-w-[13rem] rounded-[var(--r-md)] p-1.5 ${align === "end" ? "right-0" : "left-0"}`}
+          style={{ "--origin": `${side === "top" ? "bottom" : "top"} ${align === "end" ? "right" : "left"}` } as React.CSSProperties}
+          className={`popover glass glass--strong glass--float absolute ${side === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]"} z-50 min-w-[13rem] rounded-[var(--r-md)] p-1.5 ${align === "end" ? "right-0" : "left-0"}`}
           onKeyDown={(e) => {
             const els = Array.from(listRef.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]:not([disabled])") ?? []);
             const i = els.indexOf(document.activeElement as HTMLButtonElement);

@@ -1,15 +1,30 @@
 import { useEffect, useState } from "react";
 
+/**
+ * Rutas de la nueva versión. La landing es una sola página continua: sus
+ * secciones se recorren con scroll interno, no con vistas separadas. El resto
+ * (cotizador, administración, PDF, sistema) son experiencias independientes.
+ */
 export const VIEWS = [
-  { id: "portada", label: "Portada", description: "Primera pantalla pública: propuesta de valor, navegación, escena 3D y Liquid Glass." },
-  { id: "proyectos", label: "Proyectos", description: "Exhibición con computadora y celular: perspectiva, selección y giro a vista frontal." },
-  { id: "cotizador", label: "Cotizador", description: "Configurador guiado por pasos: opciones, progreso, campos y transiciones." },
+  { id: "inicio", label: "Landing pública", description: "La página completa: presentación, servicios, proyectos, sobre mí, arte e ingeniería, formación y contacto." },
+  { id: "cotizador", label: "Cotizador", description: "Configurador guiado por pasos, con selección múltiple y edición desde el resumen. No envía ni guarda nada." },
   { id: "admin", label: "Administración", description: "Dashboard privado con datos demostrativos, tablas y control de importes." },
   { id: "pdf", label: "Presupuesto PDF", description: "Referencia de cómo se traslada la identidad MC a un documento comercial." },
-  { id: "sistema", label: "Sistema", description: "Tokens, tipografía, cristal, movimiento y todos los componentes con sus estados." },
+  { id: "sistema", label: "Sistema de diseño", description: "Tokens, tipografía, cristal, movimiento y todos los componentes con sus estados." },
+  { id: "indice", label: "Índice", description: "Listado de vistas de la nueva versión." },
 ] as const;
 
-export type ViewId = (typeof VIEWS)[number]["id"] | "inicio";
+export type ViewId = (typeof VIEWS)[number]["id"];
+
+/** Secciones de la landing, en orden de recorrido. */
+export const SECTIONS = [
+  { id: "servicios", label: "Servicios" },
+  { id: "proyectos", label: "Proyectos" },
+  { id: "sobre-mi", label: "Sobre mí" },
+  { id: "contacto", label: "Contacto" },
+] as const;
+
+export type SectionId = (typeof SECTIONS)[number]["id"];
 
 export interface Route {
   view: ViewId;
@@ -17,35 +32,61 @@ export interface Route {
   anchor?: string;
 }
 
-function parse(): Route {
-  const raw = window.location.hash.replace(/^#\/lab\/?/, "");
+/** Direcciones anteriores que ahora son secciones de la landing. */
+const ALIASES: Record<string, { view: ViewId; anchor?: string }> = {
+  "": { view: "inicio" },
+  portada: { view: "inicio" },
+  proyectos: { view: "inicio", anchor: "proyectos" },
+};
+
+export function parseHash(hash: string): Route {
+  const raw = hash.replace(/^#\/lab\/?/, "");
   const [beforeAnchor, anchor] = raw.split("#");
   const [path, query = ""] = beforeAnchor.split("?");
   const id = path.split("/")[0];
+  const params = new URLSearchParams(query);
+  const alias = ALIASES[id];
+  if (alias) return { view: alias.view, params, anchor: anchor || alias.anchor };
   const known = VIEWS.some((v) => v.id === id);
-  return { view: known ? (id as ViewId) : "inicio", params: new URLSearchParams(query), anchor };
+  return { view: known ? (id as ViewId) : "inicio", params, anchor };
 }
 
 export function useRoute() {
-  const [route, setRoute] = useState(parse);
+  const [route, setRoute] = useState(() => parseHash(window.location.hash));
   useEffect(() => {
-    const on = () => setRoute(parse());
+    const on = () => setRoute(parseHash(window.location.hash));
     window.addEventListener("hashchange", on);
     return () => window.removeEventListener("hashchange", on);
   }, []);
   return route;
 }
 
-/** Desplaza hasta un ancla interna de la vista (respeta movimiento reducido). */
-export function scrollToAnchor(anchor?: string) {
-  if (!anchor) return;
-  const el = document.getElementById(anchor);
-  if (!el) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-}
-
 export const href = (view: ViewId, params?: Record<string, string>) => {
   const q = params ? `?${new URLSearchParams(params)}` : "";
   return view === "inicio" ? `#/lab${q}` : `#/lab/${view}${q}`;
 };
+
+export const sectionHref = (id: string) => `#/lab#${id}`;
+
+const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Lleva a una sección de la landing sin cambiar de vista: scroll suave (o
+ * inmediato con movimiento reducido), dirección actualizada sin sumar entradas
+ * al historial y foco en la sección para quien navega con teclado.
+ */
+export function goToSection(id: string, opts: { smooth?: boolean; focus?: boolean } = {}) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const smooth = opts.smooth ?? !reduced();
+  el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  const next = id === "inicio" ? "#/lab" : sectionHref(id);
+  if (window.location.hash !== next) history.replaceState(null, "", next);
+  if (opts.focus) el.focus({ preventScroll: true });
+}
+
+/** Vuelve al comienzo de la landing. */
+export function goToTop() {
+  window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
+  if (window.location.hash !== "#/lab") history.replaceState(null, "", "#/lab");
+}

@@ -96,7 +96,7 @@ export function PresupuestoPDF() {
               </p>
               <div>
                 <p className="text-[1.85cqi] font-medium">Centro de pilates (demo)</p>
-                <h1 className="mt-[2.4cqi] text-[5cqi] leading-[1.05] font-semibold tracking-[-0.03em]" style={{ color: INK }}>
+                <h1 className="mt-[2.4cqi] font-heading text-[5cqi] leading-[1.05] font-semibold tracking-[-0.04em]" style={{ color: INK }}>
                   Sistema de turnos y cobros
                 </h1>
               </div>
@@ -184,7 +184,7 @@ export function PresupuestoPDF() {
           <dl className="mt-4 divide-y divide-hairline border-y border-hairline text-[0.9375rem]">
             {[
               ["Fondo", "Siempre blanco y tinta grafito: el documento no hereda el tema de la pantalla y se imprime bien en cualquier impresora."],
-              ["Tipografía", "Geist para todo el texto, con cifras tabulares en los importes. Sora solo en el logo. Ambas con licencia OFL, que permite incrustarlas en el PDF."],
+              ["Tipografía", "Sora en el título, como en la web; Geist para el resto, con cifras tabulares en los importes. Ambas con licencia OFL y alojadas en el propio sitio, así que se pueden incrustar en el PDF."],
               ["Violeta", "Solo en el punto del logo y en los marcadores de sección. Nunca en importes ni en bloques grandes, para que el documento se lea como comercial, no como publicidad."],
               ["Estructura", "Secciones numeradas porque en una conversación se citan («revisemos el punto 3»). Columna de títulos fija para escanear rápido."],
             ].map(([k, v]) => (

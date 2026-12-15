@@ -7,7 +7,7 @@
     <meta name="description" content="Portfolio de Martina Castellani, estudiante de Ingeniería en Sistemas. Proyectos, stack y contacto." />
     <title>Martina Castellani — Portfolio</title>
     <!--
-      Tema del laboratorio de diseño (Bloque 1): se resuelve antes del primer
+      Tema de la nueva versión (laboratorio): se resuelve antes del primer
       pintado para evitar el destello de tema incorrecto. Lee la elección
       guardada y, si no hay, la preferencia del sistema operativo.
     -->
@@ -20,15 +20,13 @@
           var dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           d.dataset.theme = dark ? "dark" : "light";
           d.dataset.themePref = pref;
-          var v = localStorage.getItem("mc-variant");
-          d.dataset.variant = v === "b" ? "b" : "a";
         } catch (e) {}
       })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>
