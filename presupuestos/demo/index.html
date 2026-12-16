@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Presupuestos · Prueba de concepto · MC.</title>
+    <link rel="preload" href="/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/presupuestos/demo/demo.css" />
+    <style id="css-documento"></style>
+  </head>
+  <body>
+    <header class="barra">
+      <div class="barra__marca">
+        <span class="logo" aria-label="MC.">MC<i>.</i></span>
+        <span class="barra__titulo">Presupuestos</span>
+        <span class="chip chip--aviso" title="Nada de esta demo se conecta a Canva, Claude ni Supabase: los pasos con Canva se hacen en Claude con el conector oficial.">Prueba de concepto local</span>
+      </div>
+      <nav class="pasos" aria-label="Pasos del presupuesto" id="pasos"></nav>
+    </header>
+    <div class="layout">
+      <aside class="lateral" aria-labelledby="t-solicitudes">
+        <h2 id="t-solicitudes" class="t-sec">Solicitudes</h2>
+        <ul id="solicitudes" class="solicitudes"></ul>
+        <p class="nota">Datos ficticios con la forma de la tabla <code>leads</code>. En la integración definitiva salen de Solicitudes y Clientes.</p>
+      </aside>
+      <main id="panel" class="panel" tabindex="-1"></main>
+      <section class="vista" aria-labelledby="t-vista">
+        <div class="vista__cab">
+          <h2 id="t-vista" class="t-sec">Vista previa del contenido</h2>
+          <div class="vista__acciones">
+            <span id="paginas-info" class="nota"></span>
+            <button type="button" class="btn btn--quiet btn--sm" data-accion="imprimir">Guardar PDF de la vista previa</button>
+          </div>
+        </div>
+        <div id="hojas" class="hojas"></div>
+      </section>
+    </div>
+    <div id="aviso" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="visor" class="visor" aria-labelledby="visor-titulo">
+      <div class="visor__cab">
+        <h2 id="visor-titulo" class="t-sec"></h2>
+        <button type="button" class="btn btn--quiet btn--sm" data-accion="cerrar-visor">Cerrar</button>
+      </div>
+      <iframe id="visor-pdf" title="PDF del presupuesto"></iframe>
+    </dialog>
+    <script type="module" src="/presupuestos/demo/app.mjs"></script>
+  </body>
+</html>
