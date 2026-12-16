@@ -1,114 +1,25 @@
-# Archivos de la revisión integral
+# Archivos principales — segunda revisión
 
-Base de comparación: `7f13b8145a18a75b7b69df71bc791b99e53a6cfe`.
+## Presentación
 
-M: 19 · A: 82 · D: 1
+- `src/admin/AdminWorkspace.tsx`, `Navigation.tsx`, `PreviewApp.tsx`: shell, menú definitivo y providers.
+- `src/admin/Modal.tsx`, `components.tsx`, `workspace-ui.tsx`, `payment-ui.tsx`: componentes compartidos.
+- `src/admin/Dashboard.tsx` y `modules/{Requests,Quotes,QuoteForm,Clients,Payments,Statistics,Settings}.tsx`: vistas y operaciones.
+- `src/admin/revision.css`: tratamiento visual y responsive.
 
-A = nuevo; M = modificado; D = retirado. Solo archivos administrativos, pruebas propias y documentación de Grupo A.
+## Datos y lógica
 
-| Estado | Archivo |
-| --- | --- |
-| M | `admin-preview.html` |
-| M | `docs/grupo-a/ARCHIVOS.md` |
-| M | `docs/grupo-a/ARQUITECTURA.md` |
-| M | `docs/grupo-a/README.md` |
-| A | `docs/grupo-a/revision-integral/CAPTURAS.md` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/clientes.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/cobros.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/configuracion.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/estadisticas.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/infraestructura.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/inicio.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/menu-contraido.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/presupuestos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/proyectos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/claro/solicitudes.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/clientes.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/cobros.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/configuracion.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/estadisticas.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/infraestructura.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/inicio.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/menu-contraido.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/notebook-1366x768.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/presupuestos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/proyectos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/escritorio/oscuro/solicitudes.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/clientes-c1.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/cobros-pay47.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/infraestructura-res1.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/presupuestos-nuevo.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/presupuestos-P-0001-vista-previa.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/presupuestos-P-0001.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/proyectos-p3.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/registrar-pago.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/seguridad.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/claro/solicitudes-r16.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/clientes-c1.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/cobros-pay47.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/infraestructura-res1.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/presupuestos-nuevo.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/presupuestos-P-0001-vista-previa.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/presupuestos-P-0001.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/proyectos-p3.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/registrar-pago.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/seguridad.png` |
-| A | `docs/grupo-a/revision-integral/capturas/fichas-y-formularios/oscuro/solicitudes-r16.png` |
-| A | `docs/grupo-a/revision-integral/capturas/manifest.json` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/clientes.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/cobros.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/configuracion.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/estadisticas.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/ficha-solicitud-360px.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/infraestructura.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/inicio.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/menu-lateral.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/nuevo-proyecto-360px.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/presupuestos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/proyectos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/claro/solicitudes.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/clientes.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/cobros.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/configuracion.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/estadisticas.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/infraestructura.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/inicio.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/menu-lateral.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/nombres-extremos-360px.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/presupuestos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/proyectos.png` |
-| A | `docs/grupo-a/revision-integral/capturas/movil/oscuro/solicitudes.png` |
-| A | `docs/grupo-a/revision-integral/DECISIONES.md` |
-| M | `docs/grupo-a/REVISION-UI.md` |
-| M | `docs/grupo-a/VALIDACION.md` |
-| M | `src/admin/AdminWorkspace.tsx` |
-| A | `src/admin/Charts.tsx` |
-| M | `src/admin/components.tsx` |
-| M | `src/admin/Dashboard.tsx` |
-| M | `src/admin/demo.ts` |
-| M | `src/admin/model.ts` |
-| A | `src/admin/modules/Clients.tsx` |
-| A | `src/admin/modules/Infrastructure.tsx` |
-| A | `src/admin/modules/Payments.tsx` |
-| A | `src/admin/modules/Projects.tsx` |
-| A | `src/admin/modules/Quotes.tsx` |
-| A | `src/admin/modules/Requests.tsx` |
-| A | `src/admin/modules/Settings.tsx` |
-| A | `src/admin/modules/Statistics.tsx` |
-| M | `src/admin/Navigation.tsx` |
-| D | `src/admin/Pages.tsx` |
-| M | `src/admin/PreviewApp.tsx` |
-| A | `src/admin/prototype.css` |
-| A | `src/admin/store.ts` |
-| A | `src/admin/storeContext.ts` |
-| A | `src/admin/StoreProvider.tsx` |
-| M | `src/admin/types.ts` |
-| A | `src/admin/workspace-ui.tsx` |
-| M | `tests/admin/admin.spec.ts` |
-| M | `tests/admin/capture.mjs` |
-| A | `tests/admin/layout.spec.ts` |
-| M | `tests/admin/production-check.mjs` |
-| M | `tests/admin/zoom-inspect.mjs` |
-| M | `tests/unit/admin-a.test.ts` |
+- `src/admin/{types,demo,store,billing,dates,model,document}.ts`.
+- `src/admin/exchangeContext.ts` y `exchange.tsx`.
 
-Sin cambios en landing, cotizador, autenticación, Supabase, contratos remotos, dependencias, configuración productiva o pruebas de Claude.
+Se retiraron `Charts.tsx`, `modules/Projects.tsx` y `modules/Infrastructure.tsx`. Los datos útiles permanecen como seguimientos de clientes y costos internos.
+
+## Validación y evidencia
+
+- `tests/unit/admin-a.test.ts`.
+- `tests/admin/{admin,layout,extended}.spec.ts`.
+- `tests/admin/capture.mjs`, `production-check.mjs`, `public-review.config.mjs`.
+- `docs/grupo-a/revision-2/{DECISIONES,CAPTURAS}.md` y `capturas/`.
+- Documentación principal actualizada en `docs/grupo-a/`.
+
+No se editaron componentes públicos, cotizador, autenticación, archivos de Supabase, dependencias ni configuración productiva.
