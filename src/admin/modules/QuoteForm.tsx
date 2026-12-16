@@ -1,7 +1,7 @@
 import { options } from '../model';
 import { useState } from 'react';
 import { Button } from '../../lab/ui/Controls';
-import { SelectField, TextArea, TextField } from '../../lab/ui/Forms';
+import { SelectField, TextArea, TextField } from '../Fields';
 import { useDemo } from '../storeContext';
 import { nextId } from '../store';
 import { FormActions, FormSection } from '../workspace-ui';

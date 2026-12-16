@@ -1,59 +1,66 @@
-# Validación — segunda revisión del Grupo A
+# Validación — tercera revisión del Grupo A
 
-## Resultados
+## Resultado comprobado
 
 | Comprobación | Resultado |
 | --- | --- |
-| `npm.cmd run build` | Aprobado: TypeScript y Vite |
-| `npm.cmd run lint` | Aprobado sin advertencias |
-| `node --test tests/unit/admin-a.test.ts` | **28/28 aprobadas** |
-| `npx.cmd playwright test -c playwright.admin.config.ts` | **38/38 aprobadas** en la última ejecución completa |
-| `node tests/admin/production-check.mjs` | Aprobado: build público sin entrada/app/datos de preview; compilación explícita también excluye el prototipo |
-| `npm.cmd test` | **74/75 aprobadas**: único fallo heredado CSP/CRLF |
-| Revisión focalizada de suites públicas heredadas | **9/10 aprobadas**: nueve casos del carrusel aprobados; aserción de acceso fija al puerto 5198 |
-| Capturas | **72 imágenes** nuevas, con índice y manifest en `revision-2/` |
-| Archivos protegidos respecto de `fa305b9` | Sin cambios en landing/laboratorio público, cotizador, autenticación, Supabase, dependencias y configuración productiva |
+| Build | Aprobado: TypeScript y Vite |
+| Lint | Aprobado sin advertencias |
+| Lógica administrativa | **34/34** |
+| Suite completa de navegador | **49/49**, última pasada completa |
+| Revisión focalizada final del calendario | **5/5**, incluyendo navegador en inglés y 360/390 px en ambos temas |
+| Suite unitaria general | **80/81**, único fallo heredado CSP/CRLF |
+| Suites públicas focalizadas | **9/10**: carrusel 9/9; acceso falla por puerto literal 5198 |
+| Aislamiento productivo | Aprobado: preview y datos excluidos del build, incluso al compilar explícitamente esa entrada |
+| Capturas | **96 imágenes** en `revision-3/capturas/`, con índice y manifest |
 
-Además de la pasada completa, se aprobaron las comprobaciones focalizadas finales de WhatsApp (intercepción de la ventana externa verificada) y Estadísticas. El último ajuste visual identifica la ganancia como estimada y sus seis capturas correspondientes se actualizaron.
+La matriz de vistas principales incluye 1920×1080, 1440×900, 1366×768, 768×1024, 390×844 y 360×800 en ambos temas. Son 84 recorridos de módulos principales y 42 recorridos adicionales de fichas/formularios en 1440/390/360 px, además de los flujos específicos. Se comprueban anchos, recortes, errores de ejecución, fuentes locales y ausencia de solicitudes externas al cargar las vistas.
 
-El probe de compilación explícita de la preview emite la advertencia heredada de Lightning CSS por `@theme` al procesar esa entrada extraordinaria; sus aserciones pasan. El build habitual termina correctamente. No se modifica CSS público ni seguridad para silenciarla.
+Se comprobó que Inicio entra completo sin scroll en las tres resoluciones de escritorio solicitadas, con los datos iniciales. No se impone ese alto a escenarios con textos o importes extremos. Las cuatro métricas se mantienen alineadas en escritorio y se reorganizan en móvil.
 
-## Cobertura
+## Flujos probados
 
-Pruebas de lógica: datos relacionados y escenarios, lectura independiente, contratación sin duplicados, archivo/reapertura, propuesta/duplicación/edición sin envío implícito, envío confirmado, generación mensual única, vigencias de abonos, pagos parciales y adicionales, completar saldos, anulaciones con motivo, rechazos de importes/fechas inválidos, cálculos económicos, costos en moneda original, conversión bidireccional y porcentajes sin base previa, cohortes/distribución sin doble conteo, snapshots incompletos, reset y PDF con estructura/offsets válidos.
+- Lectura independiente, búsqueda/filtros/paginación, archivo/reapertura y contratación sin duplicados.
+- Presupuestos, PDF válido, envío confirmado, versiones y vínculos con clientes.
+- Pagos parciales y adicionales, saldos, comprobantes y anulaciones con motivo; actualización de Inicio/Clientes/Cobros/Estadísticas.
+- Alta de cliente, edición general sin alterar términos, notas, seguimiento de servicio y libro mensual de pagos.
+- Aumentos futuros, varias programaciones, preservación de importes anteriores y rechazo de períodos con pagos/anulaciones; persistencia después de recargar.
+- Notificaciones: Todas/Sin leer, marcar todas, lectura al navegar, vacío y cierre exterior/Escape.
+- Español argentino con navegador en inglés, fecha completa, calendario propio, teclado, validaciones traducidas y siete columnas visibles.
+- ARS/USD sin filtrar registros, referencia ficticia, error de actualización, privacidad en valores y gráficos.
+- Recordatorios exactos por día argentino, apertura y confirmación separadas, sin destinatario real; la ventana externa se intercepta en las pruebas.
+- Foco, scroll, descarte, modales secundarios, contraste base, valores blancos en oscuro, movimiento reducido y apertura inmediata por teclado.
 
-Recordatorios: días **1, 5, 6, 10 y 11**, límites de medianoche UTC frente a Buenos Aires, primer nombre del contacto, enlace sin teléfono, apertura independiente de confirmación y ausencia de recordatorio para abonos saldados. La ventana externa se intercepta a nivel de contexto del navegador durante la prueba.
+## Hallazgos nuevos corregidos
 
-Navegador: navegación, menú y engranaje, lectura, búsqueda/filtros/paginación conservados, modales y descarte, foco/scroll, altas, contratación, PDF y envío explícito, edición de abonos con vigencia, seguimiento del servicio, pagos y anulaciones con reflejo en Inicio/Clientes/Cobros/Estadísticas, períodos, conversión sin filtrar, gráficos y privacidad, plantillas persistentes, notificaciones, perfil/reset, cierre exclusivamente visual y reapertura de enlaces directos.
+1. Los modales se estiraban por el anclaje superior/inferior con altura automática: ahora usan altura intrínseca; Registrar pago contextual mide 520 px de ancho y aproximadamente 514 px de alto en escritorio.
+2. El evento de apertura del desplegable necesitaba consultar el evento nativo para posicionarse correctamente.
+3. El calendario dentro del modal necesitaba la capa Popover para evitar recortes y scroll artificial.
+4. Una regla descendiente del botón del calendario fijaba también el ancho de todos los días y recortaba la última columna. Se limitó al disparador y se verificaron grilla, último domingo y límites del popup. Se regeneraron las cuatro capturas afectadas.
+5. El foco rectangular del SVG podía generar manchas violetas: se reemplazó por un cambio de trazo sobre el segmento enfocado.
 
-La matriz incluye **84 recorridos de vistas principales** (7 × 6 resoluciones × 2 temas), **42 recorridos de fichas/formularios** (7 × 3 anchos × 2 temas), más formularios de pago y flujos adicionales. Se controlan anchos, recortes, dimensiones de modales, errores de ejecución y ausencia de peticiones externas al cargar las vistas. El menú de escritorio no necesita scroll vertical en las alturas solicitadas.
+6. El estilo heredado de los textos de Solicitudes en Inicio podía sobrescribir el color y la disposición del indicador Nueva. Se acotó la regla para conservar violeta, punto circular y contraste, con una comprobación de navegador específica.
 
-Resoluciones: 1920×1080, 1440×900, 1366×768, 768×1024, 390×844 y 360×800, claro/oscuro. Fichas adicionales en 1440/390/360. Contraste base AA y movimiento reducido comprobados en ambos temas.
+Las primeras pruebas propias también se adaptaron a los controles reemplazados y a las nuevas solapas. Se corrigieron esperas y selectores que incluían la copia móvil oculta. No se cambió ninguna prueba pública para hacerla pasar.
 
-## Fallos heredados revisados
+## Fallos heredados investigados de nuevo
 
-La prueba `tests/unit/security-config.test.ts:12` calcula el hash exacto del script inline de `index.html`. El checkout de Windows tiene CRLF, mientras la CSP guarda el hash LF:
+La prueba `tests/unit/security-config.test.ts:12` calcula el hash del script inline leído directamente de `index.html`. El archivo del checkout tiene CRLF. La comprobación local dio:
 
-- LF: `OvLeuBfDAfLd2VkFSKWv5eyGJbVmzL+FAdCc3OkmsQY=`.
-- CRLF: `M311ili00cJZGurOwBiLNe63SzqRe1JfAp3pPJ4hpbA=`.
+- CRLF: `M311ili00cJZGurOwBiLNe63SzqRe1JfAp3pPJ4hpbA=`; no aparece en la CSP.
+- LF: `OvLeuBfDAfLd2VkFSKWv5eyGJbVmzL+FAdCc3OkmsQY=`; sí aparece en la CSP.
 
-`index.html`, `vercel.json` y esa prueba permanecen intactos. Se reproduce el mismo fallo de las entregas previas; no se presenta la suite general como totalmente aprobada.
+Se confirmó la diferencia normalizando exclusivamente una copia en memoria; no se escribió `index.html`. Resolver el caso requiere acordar normalización/contrato de la prueba en archivos ajenos al Grupo A. La landing, la CSP y la prueba permanecen intactas. No se presenta la suite general como totalmente aprobada ni se afirma una auditoría de seguridad productiva.
 
-Se volvió a ejecutar el carrusel público completo: **9/9 aprobadas**, incluidos navegación por flechas, teclado, scroll manual y restauración de posición/foco. Los dos fallos documentados antes no se reprodujeron en esta ejecución.
+Se ejecutó nuevamente el carrusel público: **9/9**. La prueba de acceso `tests/e2e/acceso.spec.ts:148` redirigió correctamente al privado del servidor temporal `http://localhost:5207/#/lab/privado`, pero su aserción exige literalmente 5198. Para hacerla portable habría que derivar la URL esperada del `baseURL` configurado, dentro de esa suite ajena. No se editó autenticación ni la prueba original. El servidor de prueba utiliza Auth simulado y se cierra al terminar.
 
-Se revisó también `tests/e2e/acceso.spec.ts:148`. La redirección segura llegó a `http://localhost:5207/#/lab/privado`, pero la aserción exige literalmente `http://localhost:5198/#/lab/privado`. Se usó un servidor temporal separado en 5207, con Auth completamente simulado, para no reutilizar ni alterar entornos de trabajo existentes. No se editó la prueba original ni la autenticación para ocultar esa dependencia del puerto.
+El probe extraordinario de build de la preview conserva una advertencia heredada de Lightning CSS por `@theme`; sus aserciones pasan. El build habitual es correcto.
 
-## Incidencias propias corregidas
+## Alcance y límites
 
-Las primeras pasadas detectaron precarga incompleta al elegir una solicitud para un presupuesto, recorrido del foco que podía salir momentáneamente del modal, recuperación visual del perfil después del reset y reapertura del mismo enlace directo tras cerrar una ficha. Se corrigieron en el prototipo y quedaron cubiertas por pruebas.
+Chrome instalado, tamaños emulados y movimiento reducido. No se descargaron navegadores ni agregaron dependencias. No se probó teléfono físico, Safari/Firefox, lector de pantalla ni teclado del sistema. Esos controles requieren hardware; no se sustituyen por la emulación.
 
-También se ajustaron selectores de prueba para excluir copias ocultas de navegación y esperar la inicialización del store. Una ejecución perdió un contexto por recarga durante escrituras concurrentes; la pasada completa final se realizó sin modificar archivos mientras corría el navegador. No se atribuye ese fallo de ejecución a un defecto visual.
-
-## Límites
-
-No se ejecutaron migraciones, bases locales/remotas, operaciones de Supabase, cambios de contraseñas, 2FA real, transferencias, APIs, mensajes a números reales ni despliegues. La suite pública se revisó de forma focalizada, no completa. Se verificó la exclusión productiva de la preview; no se afirma una auditoría completa de seguridad o contabilidad.
-
-Chrome instalado, sin descargar navegadores ni instalar dependencias. No se probó hardware móvil real, Safari/Firefox o lectores de pantalla. Las reglas provisionales y decisiones pendientes están en [revision-2/DECISIONES.md](revision-2/DECISIONES.md).
+Sin migraciones, operaciones de Supabase, autenticación real, transferencias, mensajes a números reales o integración del Grupo C. No hubo push, merge ni deploy. Los archivos protegidos no tienen diferencias frente a `185a73a`.
 
 ## Repetir
 
@@ -64,8 +71,8 @@ node --test tests/unit/admin-a.test.ts
 npx.cmd playwright test -c playwright.admin.config.ts
 node tests/admin/production-check.mjs
 npm.cmd test
-node tests/admin/capture.mjs
 npx.cmd playwright test -c tests/admin/public-review.config.mjs --grep 'Carrusel de proyectos|redirección segura'
+node tests/admin/capture.mjs
 ```
 
-No escribir archivos del proyecto durante la suite de navegador: Vite puede recargar las páginas. `test-results/admin-a` y `test-results/public-review` son artefactos efímeros ignorados por Git. Las capturas que se entregan están versionadas en `docs/grupo-a/revision-2/capturas/`.
+No escribir archivos observados por Vite mientras corre la suite de navegador. Los traces y salidas de pruebas están en `test-results/`, ignorado por Git. La evidencia versionada está en [revision-3/CAPTURAS.md](revision-3/CAPTURAS.md).

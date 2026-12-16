@@ -1,9 +1,10 @@
 import type { Client, Development, ModuleId, PrototypeData, Quote, RequestItem } from './types.ts';
+import {scheduleError,refreshScheduledCharges} from './client-model.ts';
 import { event, fixture } from './demo.ts';
 import { balance, cents, ensureCharges, roundMoney, termsAt, validateReceipt } from './billing.ts';
 import { validDate, validPeriod } from './dates.ts';
 export const STORAGE_KEY = 'mc-admin-prototype-v3';
-export type DemoAction = {
+export type DemoAction = {type:'client.info';item:Client}|{type:'client.schedule';id:string;amount:number;effectiveFrom:string}|{
     type: 'request.save';
     item: RequestItem;
 } | {
@@ -131,6 +132,19 @@ export function reduceDemo(state: PrototypeData, action: DemoAction): PrototypeD
             data.quotes.filter(q => q.requestId === r.id).forEach(q => q.clientId = id);
             ensureCharges(data, data.referenceDate.slice(0, 7));
             break;
+        }
+        case 'client.info': {
+            const client=data.clients.find(c=>c.id===action.item.id);if(!client)break;
+            const {business,person,industry,service,email,phone,city,site,notes,conditions,logo,status}=action.item;
+            Object.assign(client,{business,person,industry,service,email,phone,city,site,notes,conditions,logo,status,pausedFrom:status==='Pausado'?(client.pausedFrom??data.referenceDate.slice(0,7)):undefined});
+            client.history.unshift(add('Se actualizaron los datos del cliente.','clientes',client.id));break;
+        }
+        case 'client.schedule': {
+            if(scheduleError(data,action.id,action.effectiveFrom,action.amount))break;
+            const client=data.clients.find(c=>c.id===action.id)!;const dueDay=termsAt(client,action.effectiveFrom)?.dueDay??5;
+            client.terms=[...client.terms.filter(t=>t.effectiveFrom!==action.effectiveFrom),{effectiveFrom:action.effectiveFrom,monthly:roundMoney(action.amount),dueDay}].sort((a,b)=>a.effectiveFrom.localeCompare(b.effectiveFrom));
+            refreshScheduledCharges(data,client,action.effectiveFrom);
+            client.history.unshift(add(`Se programó el abono desde ${action.effectiveFrom}.`,'clientes',client.id));break;
         }
         case 'client.save': {
             if (billingEditError(data, action.item, action.effectiveFrom))

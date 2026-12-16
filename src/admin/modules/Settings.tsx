@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../lab/ui/Controls';
-import { Checkbox, SelectField, TextArea, TextField } from '../../lab/ui/Forms';
+import { Checkbox, SelectField, TextArea, TextField } from '../Fields';
 import { useTheme } from '../../lab/themeContext';
 import { useAmountVisibility } from '../../lab/ui/amountContext';
 import { PageHeader, Panel } from '../components';

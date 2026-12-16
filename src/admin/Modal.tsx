@@ -3,7 +3,7 @@ import { Button } from '../lab/ui/Controls';
 import { IconButton } from './components';
 let locks = 0;
 let oldOverflow = '';
-export function Modal({ title, subtitle, children, onClose, footer, actions, dirty = false, small = false }: {
+export function Modal({ title, subtitle, children, onClose, footer, actions, dirty = false, small = false, heading }: {
     title: string;
     subtitle?: ReactNode;
     children?: ReactNode;
@@ -11,7 +11,7 @@ export function Modal({ title, subtitle, children, onClose, footer, actions, dir
     footer?: ReactNode;
     actions?: ReactNode;
     dirty?: boolean;
-    small?: boolean;
+    small?: boolean; heading?:ReactNode;
 }) { const ref = useRef<HTMLDialogElement>(null); const [discard, setDiscard] = useState(false); const close = () => dirty ? setDiscard(true) : onClose(); useEffect(() => { const el = ref.current!; const previous = document.activeElement as HTMLElement; el.showModal(); if (locks++ === 0) {
     oldOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -30,4 +30,4 @@ export function Modal({ title, subtitle, children, onClose, footer, actions, dir
 else if (!e.shiftKey && (document.activeElement === last || !e.currentTarget.contains(document.activeElement))) {
     e.preventDefault();
     first.focus();
-} }} onCancel={e => { e.preventDefault(); close(); }}><header className="r-modal-head"><div><h2>{title}</h2>{subtitle && <div className="a-muted">{subtitle}</div>}</div><div className="a-inline">{actions}<IconButton label="Cerrar ventana" icon="x" onClick={close}/></div></header><div className="r-modal-body">{children}</div>{footer && <footer className="r-modal-footer">{footer}</footer>}{discard && <Modal small title="¿Descartar los cambios?" onClose={() => setDiscard(false)} footer={<><Button variant="ghost" onClick={() => setDiscard(false)}>Seguir editando</Button><Button variant="danger" onClick={onClose}>Descartar cambios</Button></>}><p>Los cambios sin guardar se perderán.</p></Modal>}</dialog>; }
+} }} onCancel={e => { e.preventDefault(); close(); }}><header className="r-modal-head"><div className="v3-modal-heading">{heading}<div><h2>{title}</h2>{subtitle && <div className="a-muted">{subtitle}</div>}</div></div><div className="a-inline">{actions}<IconButton label="Cerrar ventana" icon="x" onClick={close}/></div></header><div className="r-modal-body">{children}</div>{footer && <footer className="r-modal-footer">{footer}</footer>}{discard && <Modal small title="¿Descartar los cambios?" onClose={() => setDiscard(false)} footer={<><Button variant="ghost" onClick={() => setDiscard(false)}>Seguir editando</Button><Button variant="danger" onClick={onClose}>Descartar cambios</Button></>}><p>Los cambios sin guardar se perderán.</p></Modal>}</dialog>; }

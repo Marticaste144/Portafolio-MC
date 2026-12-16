@@ -1,25 +1,23 @@
-# Archivos principales — segunda revisión
+# Archivos principales — tercera revisión
 
-## Presentación
+## Componentes y vistas
 
-- `src/admin/AdminWorkspace.tsx`, `Navigation.tsx`, `PreviewApp.tsx`: shell, menú definitivo y providers.
-- `src/admin/Modal.tsx`, `components.tsx`, `workspace-ui.tsx`, `payment-ui.tsx`: componentes compartidos.
-- `src/admin/Dashboard.tsx` y `modules/{Requests,Quotes,QuoteForm,Clients,Payments,Statistics,Settings}.tsx`: vistas y operaciones.
-- `src/admin/revision.css`: tratamiento visual y responsive.
+- `src/admin/{components,Modal,Popover,Notifications,Fields,exchange,payment-ui,workspace-ui,AdminWorkspace}.tsx`.
+- `src/admin/Dashboard.tsx`.
+- `src/admin/modules/{Clients,Payments,Statistics,Requests,Quotes,QuoteForm,Settings,ServiceFollowUp}.tsx`.
+- `src/admin/revision3.css`.
 
 ## Datos y lógica
 
-- `src/admin/{types,demo,store,billing,dates,model,document}.ts`.
-- `src/admin/exchangeContext.ts` y `exchange.tsx`.
+- `src/admin/{client-model,insights,locale}.ts`: nuevas unidades puras de programación, estadísticas y localización.
+- `src/admin/{store,model,types,demo}.ts`: adaptación compatible sobre el estado existente.
+- `billing.ts`, `dates.ts`, `document.ts` y `exchangeContext.ts` mantienen sus responsabilidades previas.
 
-Se retiraron `Charts.tsx`, `modules/Projects.tsx` y `modules/Infrastructure.tsx`. Los datos útiles permanecen como seguimientos de clientes y costos internos.
+## Pruebas y evidencia
 
-## Validación y evidencia
+- `tests/unit/admin-a.test.ts`: 34 pruebas de lógica.
+- `tests/admin/{admin,extended,layout,revision3}.spec.ts` y `helpers.ts`.
+- `tests/admin/capture.mjs`: 96 capturas, manifest e índice.
+- `docs/grupo-a/revision-3/` y documentación principal actualizada.
 
-- `tests/unit/admin-a.test.ts`.
-- `tests/admin/{admin,layout,extended}.spec.ts`.
-- `tests/admin/capture.mjs`, `production-check.mjs`, `public-review.config.mjs`.
-- `docs/grupo-a/revision-2/{DECISIONES,CAPTURAS}.md` y `capturas/`.
-- Documentación principal actualizada en `docs/grupo-a/`.
-
-No se editaron componentes públicos, cotizador, autenticación, archivos de Supabase, dependencias ni configuración productiva.
+No se modificaron archivos de landing/laboratorio público, cotizador, autenticación, Supabase, dependencias, configuración productiva ni el worktree del Grupo C. Las capturas anteriores permanecen como historial.

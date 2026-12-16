@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from '../lab/ui/Controls';
 import { EmptyState } from '../lab/ui/Feedback';
-import { TextField, SelectField } from '../lab/ui/Forms';
+import { TextField, SelectField } from './Fields';
 import { Icon, type IconName } from '../lab/ui/Icon';
 import { useAmountVisibility } from '../lab/ui/amountContext';
 import { useExchange } from './exchangeContext';
@@ -45,7 +45,7 @@ export function Stat({ label, value, detail, icon, emphasis }: {
     icon: IconName;
     emphasis?: boolean;
 }) {
-    return <div className={`a-stat ${emphasis ? 'a-stat-primary' : ''}`}><div className="a-stat-label"><span>{label}</span><Icon name={icon} size={17}/></div><div className="a-stat-value">{value}</div><div className="a-stat-detail">{detail}</div></div>;
+    return <div className={`a-stat v3-stat ${emphasis ? 'a-stat-primary' : ''}`}><div className="v3-stat-art" aria-hidden="true"><i/><i/><i/></div><div className="a-stat-label"><span>{label}</span><Icon name={icon} size={17}/></div><div className="a-stat-value">{value}</div><div className="a-stat-detail">{detail}</div></div>;
 }
 export function Pagination({ page, pages, total, onPage }: {
     page: number;

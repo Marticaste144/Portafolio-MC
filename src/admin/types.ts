@@ -34,6 +34,8 @@ export interface BillingTerm {
     dueDay: number;
 }
 export interface Client {
+    city?:string;
+    site?:string;
     id: string;
     business: string;
     person: string;

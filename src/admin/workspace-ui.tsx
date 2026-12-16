@@ -1,16 +1,14 @@
 import { useId, useState, type ReactNode } from 'react';
 import { Icon } from '../lab/ui/Icon';
 import { Button } from '../lab/ui/Controls';
-import { Badge, EmptyState } from '../lab/ui/Feedback';
+import { EmptyState } from '../lab/ui/Feedback';
 import { TextArea } from '../lab/ui/Forms';
 import { DataTable, IconButton, PageHeader, type TableColumn } from './components';
 import { Modal } from './Modal';
 import { dateLabel, recordHref } from './model';
 import { whatsappDraftUrl } from './dates';
 import type { Activity, ModuleId } from './types';
-export function Status({ value }: {
-    value: string;
-}) { return <Badge tone={value === 'Vencido' ? 'danger' : ['Pagado', 'Activo', 'Aceptado', 'Contratada'].includes(value) ? 'ok' : ['Pendiente', 'Pago parcial'].includes(value) ? 'warn' : 'neutral'}>{value}</Badge>; }
+export function Status({value}:{value:string}){const tone=['Nueva','Borrador'].includes(value)?'violet':['Presupuesto enviado','Enviado','En desarrollo'].includes(value)?'blue':['Pagado','Al día','Activo','Aceptado','Contratada','Finalizado','Publicado'].includes(value)?'green':value==='Pago parcial'?'orange':value==='Vencido'?'red':['Pendiente','En revisión','Pendiente de inicio'].includes(value)?'yellow':'gray';return <span className="v3-status" data-tone={tone}><i aria-hidden="true"/>{value}</span>;}
 export function RecordLink({ module, id, children }: {
     module: ModuleId;
     id: string;
@@ -35,7 +33,7 @@ export function Collection<T extends {
     emptyAction?: ReactNode;
     pageSize?: number;
     onRow?: (r: T) => void;
-}) { const [page, setPage] = useState(1); const pages = Math.max(1, Math.ceil(rows.length / pageSize)); const current = Math.min(page, pages); const visible = rows.slice((current - 1) * pageSize, current * pageSize); return <section className="a-panel p-collection" aria-label={label}><div className="p-collection-tools"><div className="r-search"><label className="sr-only" htmlFor={`search-${label}`}>Buscar en {label.toLowerCase()}</label><input id={`search-${label}`} type="search" placeholder="Buscar por nombre o negocio" value={query} onChange={e => { onQuery(e.target.value); setPage(1); }}/>{query && <button aria-label="Limpiar búsqueda" onClick={() => { onQuery(''); setPage(1); }}>×</button>}</div>{filters}</div>{rows.length ? <DataTable label={label} rows={visible} columns={columns} onRow={onRow} mobileRow={row => <div className="p-mobile-record">{columns.map(c => <div key={c.key}><span className="a-muted">{c.label}</span><div>{c.render(row)}</div></div>)}</div>}/> : <EmptyState title={query ? 'No encontramos coincidencias' : emptyTitle} action={query ? <Button variant="secondary" onClick={() => onQuery('')}>Limpiar búsqueda</Button> : emptyAction}>Probá con otros filtros o agregá un registro.</EmptyState>}<nav className="p-pagination" aria-label={`Paginación de ${label}`}><span>{rows.length} registros</span><div><IconButton label="Página anterior" icon="chevronLeft" disabled={current <= 1} onClick={() => setPage(current - 1)}/><span>{current} de {pages}</span><IconButton label="Página siguiente" icon="chevronRight" disabled={current >= pages} onClick={() => setPage(current + 1)}/></div></nav></section>; }
+}) { const [page, setPage] = useState(1); const pages = Math.max(1, Math.ceil(rows.length / pageSize)); const current = Math.min(page, pages); const visible = rows.slice((current - 1) * pageSize, current * pageSize); return <section className="a-panel p-collection" aria-label={label}><div className="p-collection-tools"><div className="r-search"><label className="sr-only" htmlFor={`search-${label}`}>Buscar en {label.toLowerCase()}</label><input id={`search-${label}`} type="search" placeholder="Buscar por nombre o negocio" value={query} onChange={e => { onQuery(e.target.value); setPage(1); }}/>{query && <button aria-label="Limpiar búsqueda" onClick={() => { onQuery(''); setPage(1); }}>×</button>}</div>{filters}</div>{rows.length ? <DataTable label={label} rows={visible} columns={columns} onRow={onRow} mobileRow={row => <div className="p-mobile-record">{columns.map(c => <div key={c.key}><span className="a-muted">{c.label}</span><div>{c.render(row)}</div></div>)}</div>}/> : <EmptyState title={query ? 'No encontramos coincidencias' : emptyTitle} action={query ? <Button variant="secondary" onClick={() => onQuery('')}>Limpiar búsqueda</Button> : emptyAction}>Probá con otros filtros o agregá un registro.</EmptyState>}<nav className="p-pagination" aria-label={`Paginación de ${label}`}><span>{rows.length} {rows.length===1?'registro':'registros'}</span><div><IconButton label="Página anterior" icon="chevronLeft" disabled={current <= 1} onClick={() => setPage(current - 1)}/><span>{current} de {pages}</span><IconButton label="Página siguiente" icon="chevronRight" disabled={current >= pages} onClick={() => setPage(current + 1)}/></div></nav></section>; }
 export function RecordTabs({ tabs, value, onChange, children }: {
     tabs: string[];
     value: string;

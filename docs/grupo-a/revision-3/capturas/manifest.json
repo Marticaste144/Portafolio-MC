@@ -1,0 +1,674 @@
+[
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/solicitudes.png"
+  },
+  {
+    "route": "solicitudes/r16",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/modal-solicitud.png"
+  },
+  {
+    "route": "solicitudes/nuevo",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/nueva-solicitud.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/presupuestos.png"
+  },
+  {
+    "route": "presupuestos/P-0001",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/vista-previa-presupuesto.png"
+  },
+  {
+    "route": "presupuestos/nuevo",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/nuevo-presupuesto.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/clientes.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/ficha-cliente.png"
+  },
+  {
+    "route": "clientes/nuevo",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/nuevo-cliente.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/cobros.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/registrar-pago.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/recordatorio-whatsapp.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/configuracion.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/plantillas-whatsapp.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/notificaciones.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/pagos-del-cliente.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/programar-abono.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/moneda-y-cotizacion.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/calendario-pago.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/claro/abono-programado.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/solicitudes.png"
+  },
+  {
+    "route": "solicitudes/r16",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/modal-solicitud.png"
+  },
+  {
+    "route": "solicitudes/nuevo",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/nueva-solicitud.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/presupuestos.png"
+  },
+  {
+    "route": "presupuestos/P-0001",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/vista-previa-presupuesto.png"
+  },
+  {
+    "route": "presupuestos/nuevo",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/nuevo-presupuesto.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/clientes.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/ficha-cliente.png"
+  },
+  {
+    "route": "clientes/nuevo",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/nuevo-cliente.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/cobros.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/registrar-pago.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/recordatorio-whatsapp.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/configuracion.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/plantillas-whatsapp.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/notificaciones.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/pagos-del-cliente.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/programar-abono.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/moneda-y-cotizacion.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/calendario-pago.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "file": "escritorio/oscuro/abono-programado.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/solicitudes.png"
+  },
+  {
+    "route": "solicitudes/r16",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/modal-solicitud.png"
+  },
+  {
+    "route": "solicitudes/nuevo",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/nueva-solicitud.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/presupuestos.png"
+  },
+  {
+    "route": "presupuestos/P-0001",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/vista-previa-presupuesto.png"
+  },
+  {
+    "route": "presupuestos/nuevo",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/nuevo-presupuesto.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/clientes.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/ficha-cliente.png"
+  },
+  {
+    "route": "clientes/nuevo",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/nuevo-cliente.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/cobros.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/registrar-pago.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/recordatorio-whatsapp.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/configuracion.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/plantillas-whatsapp.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/notificaciones.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/pagos-del-cliente.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/programar-abono.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/moneda-y-cotizacion.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/calendario-pago.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "file": "movil/claro/abono-programado.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/inicio.png"
+  },
+  {
+    "route": "solicitudes",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/solicitudes.png"
+  },
+  {
+    "route": "solicitudes/r16",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/modal-solicitud.png"
+  },
+  {
+    "route": "solicitudes/nuevo",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/nueva-solicitud.png"
+  },
+  {
+    "route": "presupuestos",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/presupuestos.png"
+  },
+  {
+    "route": "presupuestos/P-0001",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/vista-previa-presupuesto.png"
+  },
+  {
+    "route": "presupuestos/nuevo",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/nuevo-presupuesto.png"
+  },
+  {
+    "route": "clientes",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/clientes.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/ficha-cliente.png"
+  },
+  {
+    "route": "clientes/nuevo",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/nuevo-cliente.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/cobros.png"
+  },
+  {
+    "route": "cobros",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/registrar-pago.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/recordatorio-whatsapp.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/estadisticas.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/configuracion.png"
+  },
+  {
+    "route": "configuracion",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/plantillas-whatsapp.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/notificaciones.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/pagos-del-cliente.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/programar-abono.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/moneda-y-cotizacion.png"
+  },
+  {
+    "route": "cobros/sub-c6-2026-12",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/calendario-pago.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "file": "movil/oscuro/abono-programado.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "file": "escritorio/claro/notebook-1366.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "light",
+    "width": 1920,
+    "height": 1080,
+    "file": "escritorio/claro/escritorio-1920.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "light",
+    "width": 360,
+    "height": 800,
+    "file": "movil/claro/menu-movil.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "light",
+    "width": 360,
+    "height": 800,
+    "file": "movil/claro/ficha-360.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "file": "escritorio/oscuro/notebook-1366.png"
+  },
+  {
+    "route": "estadisticas",
+    "theme": "dark",
+    "width": 1920,
+    "height": 1080,
+    "file": "escritorio/oscuro/escritorio-1920.png"
+  },
+  {
+    "route": "inicio",
+    "theme": "dark",
+    "width": 360,
+    "height": 800,
+    "file": "movil/oscuro/menu-movil.png"
+  },
+  {
+    "route": "clientes/c1",
+    "theme": "dark",
+    "width": 360,
+    "height": 800,
+    "file": "movil/oscuro/ficha-360.png"
+  }
+]

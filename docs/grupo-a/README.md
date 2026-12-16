@@ -1,47 +1,42 @@
-# Grupo A — Segunda revisión de la administración MC.
+# Grupo A — Tercera revisión de la administración MC.
 
-Versión actual sobre `fa305b9c2ee36f4162d352fe115d17cc7d7fadd7`, en `feature/admin-grupo-a`.
+Continuación de `185a73a716a26a3b4417ecf692c526b9afbbbd25`, rama `feature/admin-grupo-a`, worktree independiente `C:\Users\caste\OneDrive\Desktop\Portafolio-MC-admin-grupo-a`.
 
-**Revisar:** http://127.0.0.1:5206/admin-preview.html#/inicio?data=demo
+**Preview:** http://127.0.0.1:5206/admin-preview.html#/inicio?data=demo
 
 ```powershell
 Set-Location 'C:\Users\caste\OneDrive\Desktop\Portafolio-MC-admin-grupo-a'
 npm.cmd run dev -- --host 127.0.0.1 --port 5206 --strictPort
 ```
 
-No se agregaron dependencias, APIs ni servicios. La preview sigue limitada a desarrollo y sus datos quedan fuera del build público. No se modificaron landing, cotizador, autenticación real, Supabase ni el trabajo de Claude. Sin push, merge o deploy.
+## Cambios actuales
 
-## Recorrido actual
+- Barra única de moneda y privacidad; cotización dentro del desplegable y creación separada.
+- Métricas reutilizables con geometría violeta, vidrio sutil, números de 30–34 px y blanco puro en oscuro; efectos de hover mediante capas de opacidad y transformaciones.
+- Inicio con distribución aproximada 65/35, sin resumen económico duplicado: Cobros a la izquierda; Solicitudes y Propuestas a la derecha. En las tres resoluciones de escritorio solicitadas entra sin scroll con los datos iniciales.
+- Modales de ficha de 870 px y formularios simples de 520 px, con altura según contenido. Registrar pago muestra contexto compacto cuando se abre desde un cobro.
+- Fechas completas DD/MM/AAAA; calendario y selector de período propios, en español, con zona `America/Argentina/Buenos_Aires`. Validaciones traducidas incluso con el navegador configurado en inglés.
+- Estados compartidos con punto circular, borde y fondos translúcidos; colores semánticos en ambos temas.
+- Clientes con cuatro solapas: Información, Servicios, Pagos y Presupuestos. Notas editables, condiciones dentro de Servicios y pagos mensuales expandibles separados de los adicionales.
+- Lápiz independiente para programar el abono: importe, mes/año y confirmación. Conserva importes históricos y muestra los cambios futuros.
+- Cobros prioriza vencidos y parciales, usa acciones con iconos y conserva pagos, WhatsApp, comprobantes y anulaciones auditadas.
+- Estadísticas muestra ingresos cobrados, abonos mensuales, clientes activos y nuevos clientes. Gráficos de ingresos y servicios; actividad comercial con conversión real. Costos y ganancia dejaron de mostrarse; los registros internos permanecen.
+- Notificaciones en desplegable de 410 px, con filtros, lectura, navegación, tiempo transcurrido, cierre exterior/Escape y adaptación móvil.
 
-| Vista | Contenido y operaciones |
-| --- | --- |
-| Inicio | Cuatro métricas, cobros del mes con pagos parciales/vencidos/al día, registro de pagos, recordatorios, solicitudes y propuestas |
-| Solicitudes | Activas/Contratadas/Archivadas; búsqueda, filtros, lectura independiente; ficha modal, alta/edición, presupuesto, contratación y archivo/reapertura |
-| Presupuestos | Tabla compacta, preview modal provisional, PDF válido, alta/edición, duplicación, versiones, envío explícito, aceptación y archivo |
-| Clientes | Iniciales/logo, contacto, abono y vencimiento; ficha con Datos, Servicios, Condiciones, Pagos, Presupuestos, Notas e Historial |
-| Cobros | Generación mensual por cliente/período, pagos parciales y adicionales, saldos, comprobantes de ejemplo y anulación con motivo |
-| Estadísticas | Ingresos recibidos, costos propios, resultado estimado y abonos activos; barras 3/6/12 meses, donut, clientes y detalle de movimientos |
-| Configuración | Perfil, visualización, notificaciones, plantillas de WhatsApp, seguridad representativa y restauración local |
+Menú conservado: Inicio; Gestión → Solicitudes, Presupuestos, Clientes; Finanzas → Cobros, Estadísticas. Configuración sigue en el engranaje inferior.
 
-Proyectos e Infraestructura dejaron de ser módulos. El seguimiento de servicios se conserva dentro de Clientes; los costos permanecen como datos internos para Estadísticas. Tampoco existen Gastos, Portafolio ni CMS.
+## Datos y alcance
 
-Los detalles se abren como modales sobre el listado. Los enlaces directos, por ejemplo `#/solicitudes/r16`, `#/clientes/c1`, `#/presupuestos/P-0001` y `#/cobros/sub-c6-2026-12`, abren ese mismo sistema modal. Cerrar conserva la búsqueda y paginación de la lista montada. Los formularios nuevos admiten enlaces `#/solicitudes/nuevo`, `#/presupuestos/nuevo` y `#/clientes/nuevo`.
+Se conservan 15 clientes, 20 solicitudes, 18 presupuestos, 15 seguimientos de servicio, 61 abonos, 52 pagos y 15 recursos internos. La fecha del escenario es 15/12/2026; los recordatorios y períodos en curso usan la fecha argentina actual donde corresponde. Persistencia compatible con `mc-admin-prototype-v3`, sin borrar cambios previos ni datos históricos.
 
-## Datos iniciales
+No se agregaron dependencias ni servicios. No se modificaron landing, cotizador, autenticación, Supabase o Grupo C. El PDF sigue siendo provisional; no se implementa el diseño maestro ni una integración con Canva. Sin push, merge o deploy.
 
-15 clientes (14 activos), 20 solicitudes, 18 presupuestos, 15 seguimientos de servicio, **61 abonos y 52 pagos** relacionados, más 15 recursos internos con costos históricos. Las altas escalonadas aportan historia económica desde mayo de 2026. La fecha del escenario es 15/12/2026. Los recordatorios usan la fecha real de Argentina, independientemente de esa fecha de referencia.
+## Evidencia y documentación
 
-Todos los ingresos, propuestas y abonos se registran en ARS. USD convierte la visualización de los mismos registros; no filtra ni reescribe sus importes. Los costos originalmente en USD conservan su moneda.
+- [96 capturas actualizadas](revision-3/CAPTURAS.md).
+- [Decisiones y reglas pendientes](revision-3/DECISIONES.md).
+- [Build, lint, pruebas y fallos heredados](VALIDACION.md).
+- [Skills, hallazgos y revisión del movimiento](REVISION-UI.md).
+- [Arquitectura](ARQUITECTURA.md) y [archivos principales](ARCHIVOS.md).
 
-Persistencia nueva: `mc-admin-prototype-v3`. La copia anterior `v2` queda intacta y no se migra automáticamente. Restablecer desde Configuración → Datos locales repone exclusivamente el conjunto actual y conserva las preferencias visuales.
-
-## Documentación de esta entrega
-
-- [Decisiones y reglas provisionales](revision-2/DECISIONES.md).
-- [Capturas nuevas: 72 imágenes](revision-2/CAPTURAS.md).
-- [Arquitectura y componentes](ARQUITECTURA.md).
-- [Validación y fallos heredados](VALIDACION.md).
-- [Skills y revisión visual](REVISION-UI.md).
-- [Archivos principales](ARCHIVOS.md).
-
-El material de `revision-integral/` y las capturas iniciales son históricos. Sus cantidades, módulos y comportamientos corresponden a la versión anterior.
+Las carpetas `revision-2/`, `revision-integral/` y las capturas iniciales conservan el historial visual anterior.

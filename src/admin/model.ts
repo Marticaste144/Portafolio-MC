@@ -1,6 +1,7 @@
 import type { Currency, ModuleId, PrototypeData, Route, Scenario } from './types.ts';
 import type { IconName } from '../lab/ui/Icon';
 import { activeAt, incomeFor, roundMoney, termsAt } from './billing.ts';
+import {formatDate} from './locale.ts';
 import { shiftPeriod } from './dates.ts';
 export const MODULES: {
     id: ModuleId;
@@ -11,7 +12,7 @@ export const MODULES: {
 export function parseRoute(hash: string): Route { const [raw, query = ''] = hash.replace(/^#\/?/, '').split('?'); const [path, id, action] = raw.split('/'); const params = new URLSearchParams(query); const known = [...MODULES.map(m => m.id), 'configuracion'].includes(path); const scenario = params.get('data'); return { module: known ? path as ModuleId : 'inicio', id: known && id && id !== 'nuevo' ? id : undefined, mode: known ? (id === 'nuevo' ? 'new' : action === 'editar' ? 'edit' : action === 'vista-previa' ? 'preview' : undefined) : undefined, scenario: ['demo', 'worst', 'empty', 'one', 'many', 'loading', 'error'].includes(scenario ?? '') ? scenario as Scenario : 'demo', tab: params.get('tab') ?? undefined }; }
 export const routeHref = (module: ModuleId, scenario: Scenario = 'demo', id?: string, mode?: Route['mode']) => `#/${module}${mode === 'new' ? '/nuevo' : id ? `/${id}${mode === 'edit' ? '/editar' : mode === 'preview' ? '/vista-previa' : ''}` : ''}${scenario !== 'demo' ? `?data=${scenario}` : ''}`;
 export const recordHref = (module: ModuleId, id?: string, mode?: Route['mode']) => routeHref(module, 'demo', id, mode);
-export const dateLabel = (date?: string) => { const d = date ? new Date(date.length === 10 ? date + 'T12:00:00Z' : date) : null; return d && Number.isFinite(d.getTime()) ? new Intl.DateTimeFormat('es-AR', { day: '2-digit', month: 'short', timeZone: 'America/Argentina/Buenos_Aires' }).format(d) : 'Sin fecha'; };
+export const dateLabel=formatDate;
 export const periodLabel = (period: string) => new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(period + '-01T12:00:00Z'));
 export const moneyLabel = (value: number, currency: Currency) => `${currency === 'ARS' ? '$' : 'USD '}${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(value)}`;
 export const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es-AR');

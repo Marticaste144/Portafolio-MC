@@ -1,44 +1,33 @@
-# Arquitectura — segunda revisión del Grupo A
+# Arquitectura — tercera revisión del Grupo A
 
-`admin-preview.html` → `preview.tsx` (guard DEV) → `PreviewApp` → providers de tema/movimiento/privacidad/conversión → `AdminWorkspace` → `StoreProvider` local → seis módulos y Configuración. La aplicación pública no importa esta entrada.
+La entrada `admin-preview.html` sigue protegida por `import.meta.env.DEV`. `PreviewApp` compone tema, movimiento, privacidad, conversión y el workspace con store local. El build publicado no importa la aplicación administrativa ni sus datos.
 
-## Separación de responsabilidades
+## Componentes compartidos
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `types.ts` | Tipos de cliente, solicitud, propuesta, servicio, obligación, pago y costo interno |
-| `demo.ts` | Fábrica única de datos relacionados y escenarios de prueba |
-| `store.ts` | Reducer puro, IDs, validación de snapshots, altas/cambios, auditoría y restablecimiento |
-| `billing.ts` | Vigencias, generación mensual idempotente, saldos, estados, ingresos y validación de pagos |
-| `dates.ts` | Fecha argentina, períodos y plantillas de recordatorio |
-| `model.ts` | Rutas admitidas, formatos, búsqueda, agregaciones, distribución y conversión pura |
-| `exchangeContext.ts` / `exchange.tsx` | Preferencia global, referencia local y controles de visualización |
-| `document.ts` | PDF provisional válido, descarga y contenido representativo reemplazable |
-| `Modal.tsx` | Diálogo compartido, foco, Escape, scroll y descarte de cambios |
-| `components.tsx` | Encabezados, paneles, indicadores, Money, tablas, iconos locales y panel lateral |
-| `workspace-ui.tsx` | Búsqueda/filtros/colecciones, pestañas, formularios, confirmación y contacto |
-| `payment-ui.tsx` | Registro de pagos, detalle, anulación y recordatorios reutilizados por Inicio/Clientes/Cobros |
-| `modules/QuoteForm.tsx` | Formulario reutilizado por presupuestos y solicitudes |
-| `modules/Requests.tsx` | Activas/Contratadas/Archivadas y operaciones en modales |
-| `modules/Quotes.tsx` | Listado, preview, edición, versiones y confirmación de envío |
-| `modules/Clients.tsx` | Ficha y seguimiento de servicio; condiciones, pagos y propuestas relacionados |
-| `modules/Payments.tsx` | Período, filtros, obligaciones y métricas de cobranza |
-| `modules/Statistics.tsx` | Gráficos interactivos accesibles y detalle de movimientos |
-| `modules/Settings.tsx` | Perfil, preferencias, plantillas, seguridad representativa y reset |
-| `revision.css` | Ajustes visuales de esta revisión sobre las primitivas administrativas existentes |
+| `components.tsx` | Panel, encabezado, métricas con geometría compartida, importes, iconos y tablas |
+| `Popover.tsx` | Capa nativa para moneda, notificaciones, meses y calendario; posición ajustada al viewport |
+| `Fields.tsx` | Campos reutilizados, selector de mes, calendario español y carga local de imagen |
+| `locale.ts` | Español argentino, DD/MM/AAAA, fechas relativas y validaciones visibles |
+| `Modal.tsx` | Fichas/formularios con tamaño según contenido, foco, Escape, scroll y descarte |
+| `Notifications.tsx` | Avisos compactos, lectura y filtros, navegación y estado vacío |
+| `workspace-ui.tsx` | Estados semánticos, colecciones, pestañas, formularios, contacto y confirmaciones |
+| `payment-ui.tsx` | Registro contextual/general, recibos, anulaciones y recordatorios compartidos |
+| `modules/ServiceFollowUp.tsx` | Seguimiento y mantenimiento centralizado en Clientes |
+| `client-model.ts` | Validación de programaciones, términos futuros y libro mensual de abonos |
+| `insights.ts` | Indicadores y series de ingresos/comerciales independientes de los costos |
 
-Se reutilizan los componentes y tokens del laboratorio sin modificarlos. Los SVG de engranaje y edición se resuelven dentro del administrador. No hay dependencias nuevas ni servicios remotos.
+`types.ts`, `demo.ts`, `store.ts`, `billing.ts`, `dates.ts` y `model.ts` conservan el límite de datos ficticios y operaciones puras. Los módulos solo presentan ese estado compartido. El registro económico sigue separado en obligaciones (`Charge`) y pagos (`Receipt`); anular conserva el recibo.
 
-## Relaciones y cálculos
+`client.info` modifica datos generales sin modificar importes o términos. `client.schedule` registra vigencias futuras y recalcula únicamente obligaciones sin movimientos. `period.ensure` mantiene la unicidad cliente/período. Los servicios por `clientId` siguen dentro de Clientes; los recursos internos no tienen ruta de administración.
 
-Solicitudes ↔ propuestas ↔ clientes. Cliente → condiciones por vigencia → abonos únicos por período → pagos conservados, incluso anulados. Los seguimientos de servicio permanecen por `clientId` dentro de Clientes. Los costos internos conservan responsable, moneda e historial para las estadísticas; no tienen ruta de gestión.
+## Presentación
 
-`Money` aplica una sola conversión global y la privacidad. La moneda es presentación; no participa como filtro de colecciones. Los gráficos y sus ayudas/alternativas respetan esa misma preferencia y la ocultación de importes.
+`admin.css` y `prototype.css` son las primitivas heredadas; `revision.css` conserva la segunda revisión y `revision3.css` aplica la nueva presentación de forma scoped. No se modificaron tokens, fuentes, componentes ni rutas públicos. Las interacciones frecuentes son inmediatas; movimiento de entrada/hover usa transformaciones y opacidad, reducción de movimiento y control por modalidad de teclado.
 
-## Persistencia y límites
+## Persistencia
 
-`mc-admin-prototype-v3` almacena solo registros del prototipo; `mc-admin-v3-display` guarda la moneda de visualización. Las claves anteriores no se borran. Restablecer usa `fixture()` y no llama `localStorage.clear()`. Los escenarios de carga/error/vacío/extremos no pisan la copia normal. Si falla el almacenamiento, se informa que los cambios durarán la visita.
+Se conserva `mc-admin-prototype-v3` y la preferencia `mc-admin-v3-display`. Localidad y URL son campos opcionales compatibles con snapshots existentes. No hay migración destructiva, borrado de registros ni llamadas remotas. Restablecer desde Configuración usa la misma fábrica sin tocar sesión ni otras claves.
 
-Las rutas eliminadas resuelven Inicio; no quedan módulos, accesos ni contratos productivos para Proyectos/Infraestructura. El historial `revision-integral/` documenta la versión anterior.
-
-La integración futura deberá sustituir este adaptador de demostración y respetar los permisos/autenticación que defina el trabajo real. Los dispatches locales no constituyen un contrato de API ni una política de seguridad. La preview y sus datos deben permanecer fuera de producción.
+La futura integración deberá sustituir este adaptador de datos local y respetar los permisos reales. Las acciones de demostración no constituyen contratos productivos del Grupo B o C.
