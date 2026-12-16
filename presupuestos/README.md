@@ -117,7 +117,7 @@ node presupuestos/demo/server.mjs 5190     # http://127.0.0.1:5190/
 - Usa tres solicitudes ficticias: Estudio Raíz Pilates, Barbería Norte y Consultorio Dental Sosa (en USD, con 3 planes).
 - Los datos quedan en el navegador: borradores en localStorage y versiones con su PDF en IndexedDB.
 - Pasos: **Contenido** (consigna para Claude, aplicar respuesta, editor de planes, funcionalidades, condiciones y estructura de páginas) → **Canva** (consigna, datos de Autofill y enlace de edición) → **PDF y versiones** (subir, ver, descargar, marcar enviada y usar como base).
-- La vista previa avisa si algo no entra en la hoja, en vez de recortarlo.
+- La vista previa avisa si algo no entra en la hoja, en vez de recortarlo. El control compara el pie de página con el área útil de la hoja. La primera versión comparaba el pie con el bloque anterior y nunca detectaba nada: así se escondía que Barbería Norte no entraba en una página.
 
 ## 8. Pruebas
 
@@ -152,7 +152,7 @@ Faltaría agregar a `quote_versions` los campos `canva_design_id` y `canva_edit_
 
 1. **Flujo semiautomático** (§2) en lugar de integrar Canva o Claude por API. Es la única opción sin costo.
 2. **Camino A (Autofill) o B (copia del diseño)** para la plantilla. Recomiendo A y dejar B como respaldo. Se define tras la prueba del §5.
-3. **Estructura de páginas:** con 1 plan, 1 página (hasta 8 funcionalidades) o 2. Con 2 o 3 planes, 2 páginas: la decisión (planes y condiciones) en la primera y la comparación en la segunda.
+3. **Extensión según el contenido, sin máximo de páginas.** `paginas()` estima la altura de cada bloque (calibrada con mediciones en Chrome y con 6 mm de margen) y los acomoda en hojas A4. «Qué incluye» puede seguir en la página siguiente con la marca «(continuación)». El orden es: con 1 plan, propuesta → qué incluye → inversión → condiciones; con varios planes, propuesta → planes → condiciones → comparación. La demo y el e2e miden en el navegador y avisan si algo no entra.
 4. **Contacto en el documento:** WhatsApp y correo públicos del perfil en el bloque «¿Avanzamos?».
 5. **Logos de clientes:** Canva solo los toma desde una URL pública. Propuesta: una URL firmada y temporal de Supabase Storage en la integración definitiva; mientras tanto, se suben a mano en Canva.
 6. **Nuevos campos** `canva_design_id` y `canva_edit_url` en `quote_versions` cuando se integre.

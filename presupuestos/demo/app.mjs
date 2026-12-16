@@ -111,9 +111,9 @@ function marcarDesbordes(cont) {
   requestAnimationFrame(() => {
     let alguna = false;
     cont.querySelectorAll(".hoja").forEach((h) => {
+      // Si el contenido no entra, empuja el pie fuera del área útil de la hoja (que lo recorta).
       const pie = h.querySelector(".pie");
-      const prev = pie?.previousElementSibling;
-      const desborda = prev && prev.getBoundingClientRect().bottom > pie.getBoundingClientRect().top + 1;
+      const desborda = pie.offsetTop + pie.offsetHeight > h.clientHeight - parseFloat(getComputedStyle(h).paddingBottom) + 1;
       h.dataset.desborda = desborda ? "true" : "false";
       alguna ||= desborda;
     });
@@ -203,8 +203,8 @@ function panelContenido() {
     </div>
 
     <h3 class="t-sub">Páginas</h3>
-    ${campo("Estructura", `<select data-preset>${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}" ${preset === k ? "selected" : ""}>${esc(v.nombre)}</option>`).join("")}</select>`, "De 1 a 3 páginas, sin portada. El orden fino y los cambios de diseño se hacen en Canva.")}
-    <ol class="estructura">${paginas(p).map((pg, i) => `<li><span class="nota">Página ${i + 1}</span> ${pg.map((m) => `<span class="tag">${esc(MODULOS[m])}</span>`).join(" ")}</li>`).join("")}</ol>
+    ${campo("Estructura", `<select data-preset>${Object.entries(PRESETS).map(([k, v]) => `<option value="${k}" ${preset === k ? "selected" : ""}>${esc(v.nombre)}</option>`).join("")}</select>`, "Automático: la extensión se adapta al contenido, sin portada. El orden fino y los cambios de diseño se hacen en Canva.")}
+    <ol class="estructura">${paginas(p).map((pg, i) => `<li><span class="nota">Página ${i + 1}</span> ${pg.map((m) => `<span class="tag">${esc(MODULOS[m.split(":")[0]])}${m.includes(":") ? ` (filas ${m.split(":")[1].replace("-", " a ")})` : ""}</span>`).join(" ")}</li>`).join("")}</ol>
 
     <div id="errores" class="errores" aria-live="polite">${listaErrores(errores)}</div>
   </section>`;

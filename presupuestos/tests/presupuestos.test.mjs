@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { CATEGORIAS, FUNCIONALIDADES, RUBROS, desdeCotizador, funcionalidad, rubroDesdeCotizador, sugeridas } from "../lib/biblioteca.mjs";
-import { camposCanva, consignaCanva, consignaContenido, datosAutofill, importe, leerRespuestaClaude, normalizar, paginas, totales, validar } from "../lib/presupuesto.mjs";
+import { camposCanva, filasAlcance, consignaCanva, consignaContenido, datosAutofill, importe, leerRespuestaClaude, normalizar, paginas, totales, validar } from "../lib/presupuesto.mjs";
 import { documentoCompleto, renderDocumento } from "../lib/render.mjs";
-import { PRESUPUESTOS, SOLICITUDES } from "../ejemplos/datos.mjs";
+import { LARGO, PRESUPUESTOS, SOLICITUDES } from "../ejemplos/datos.mjs";
 
 test("biblioteca: ids únicos, categorías válidas y textos completos", () => {
   const ids = FUNCIONALIDADES.map((f) => f.id);
@@ -77,15 +77,21 @@ test("totales e importes: sin mezclar monedas", () => {
   assert.throws(() => importe(1, "EUR"));
 });
 
-test("páginas: entre 1 y 3, sin portada", () => {
-  assert.deepEqual(paginas(normalizar(PRESUPUESTOS[1])), [["propuesta", "alcance", "planes", "condiciones"]]);
-  const largo = { ...PRESUPUESTOS[1], planes: [{ ...PRESUPUESTOS[1].planes[0], funcionalidades: ["web-presentacion", "web-servicios", "web-galeria", "web-whatsapp", "ges-agenda", "por-reservas", "por-reprogramar", "aut-recordatorios", "ges-stock"] }] };
-  assert.deepEqual(paginas(largo), [["propuesta", "alcance"], ["planes", "condiciones"]]);
-  assert.deepEqual(paginas(normalizar(PRESUPUESTOS[0])), [["propuesta", "planes", "condiciones"], ["alcance"]]);
-  assert.equal(paginas(normalizar(PRESUPUESTOS[2])).length, 2);
+test("páginas: la extensión se adapta al contenido, sin máximo", () => {
+  // Medido en Chrome: Barbería Norte ocupa 272 mm, más que una hoja (≈256 mm útiles).
+  assert.deepEqual(paginas(normalizar(PRESUPUESTOS[1])), [["propuesta", "alcance", "planes"], ["condiciones"]]);
   const corto = { ...PRESUPUESTOS[1], planes: [{ ...PRESUPUESTOS[1].planes[0], funcionalidades: ["web-presentacion"] }] };
-  assert.equal(paginas(corto).length, 1);
-  assert.throws(() => paginas({ ...corto, paginas: [["propuesta"], ["planes"], ["alcance"], ["condiciones"]] }));
+  assert.equal(paginas(normalizar(corto)).length, 1);
+  assert.equal(paginas(normalizar(PRESUPUESTOS[2]))[0][0], "propuesta");
+  const largo = normalizar(LARGO);
+  const pgs = paginas(largo);
+  assert.ok(pgs.length > 3, `esperaba más de 3 páginas, hubo ${pgs.length}`);
+  const tramos = pgs.flat().filter((m) => m.startsWith("alcance"));
+  assert.ok(tramos.length > 1, "la comparación se parte entre páginas");
+  // Los tramos cubren todas las filas, en orden y sin repetir.
+  const filas = tramos.flatMap((t) => { const [a, b] = t.split(":")[1].split("-").map(Number); return Array.from({ length: b - a }, (_, i) => a + i); });
+  assert.deepEqual(filas, Array.from({ length: filas.length }, (_, i) => i));
+  assert.deepEqual(paginas({ ...corto, paginas: [["propuesta"], ["planes"], ["alcance"], ["condiciones"]] }).length, 4);
 });
 
 test("Canva: campos y datos de Autofill coherentes con la plantilla", () => {

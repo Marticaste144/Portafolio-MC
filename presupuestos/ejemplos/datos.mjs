@@ -161,3 +161,23 @@ export const PRESUPUESTOS = [
     },
   },
 ];
+
+/** Caso extremo para probar la paginación: 3 planes, todas las funcionalidades de gestión y condiciones largas. */
+export const LARGO = {
+  ...PRESUPUESTOS[2],
+  numero: "MC-2026-0199",
+  titulo: "Sistema integral para una red de consultorios con varias sedes y especialidades",
+  planes: PRESUPUESTOS[2].planes.map((pl, i) => ({
+    ...pl,
+    funcionalidades: [
+      "web-presentacion", "web-equipo", "web-servicios", "web-ubicacion", "web-whatsapp", "web-faq", "web-buscadores", "web-autogestion",
+      "ges-clientes", "ges-agenda", "ges-profesionales", "ges-fichas", "ges-archivos", "ges-permisos", "ges-reportes", "ges-sedes", "ges-finanzas", "ges-importar",
+      "por-reservas", "por-reprogramar", "por-cuenta", "por-documentos", "aut-recordatorios", "aut-controles", "aut-correos", "srv-capacitacion",
+    ].slice(0, 10 + i * 8),
+  })),
+  condiciones: {
+    ...PRESUPUESTOS[2].condiciones,
+    incluye: ["Carga inicial de profesionales, sedes y obras sociales", "Capacitación para recepción y profesionales", "Migración desde planillas de Excel", "Acompañamiento durante el primer mes"],
+    notas: ["La historia clínica tiene acceso restringido por profesional y registro de cada consulta.", "Los plazos corren desde la entrega de la información de cada sede."],
+  },
+};

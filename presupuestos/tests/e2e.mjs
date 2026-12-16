@@ -16,7 +16,7 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { documentoCompleto } from "../lib/render.mjs";
-import { PRESUPUESTOS } from "../ejemplos/datos.mjs";
+import { LARGO, PRESUPUESTOS } from "../ejemplos/datos.mjs";
 
 const raiz = fileURLToPath(new URL("../..", import.meta.url));
 const base = process.env.MC_NODE_MODULES ?? join(raiz, "node_modules");
@@ -41,8 +41,7 @@ async function pdf(html, archivo) {
   const desbordes = await pg.$$eval(".hoja", (hs) =>
     hs.filter((h) => {
       const pie = h.querySelector(".pie");
-      const prev = pie?.previousElementSibling;
-      return prev && prev.getBoundingClientRect().bottom > pie.getBoundingClientRect().top + 1;
+      return pie.offsetTop + pie.offsetHeight > h.clientHeight - parseFloat(getComputedStyle(h).paddingBottom) + 1;
     }).length,
   );
   const fuentesOk = await pg.evaluate(() => document.fonts.check("600 12pt Sora") && document.fonts.check("400 12pt Geist"));
@@ -53,7 +52,7 @@ async function pdf(html, archivo) {
 }
 
 await mkdir(join(salida, "ejemplos"), { recursive: true });
-for (const p of PRESUPUESTOS) {
+for (const p of [...PRESUPUESTOS, LARGO]) {
   const r = await pdf(documentoCompleto(p, { demo: true }, { fuentes }), join(salida, "ejemplos", `${p.numero}.pdf`));
   assert.equal(r.desbordes, 0, `${p.numero}: hay contenido que no entra en la hoja`);
   assert.ok(r.fuentesOk, "Sora y Geist cargadas");

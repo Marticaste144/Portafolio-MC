@@ -13,7 +13,7 @@
  * marcadores de sección. Secciones numeradas, columna de títulos fija.
  */
 import { EMISOR } from "./emisor.mjs";
-import { camposCanva, normalizar, paginas, MODULOS } from "./presupuesto.mjs";
+import { camposCanva, filasAlcance, normalizar, paginas, MODULOS } from "./presupuesto.mjs";
 
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -84,6 +84,7 @@ export const CSS_DOCUMENTO = `
 .mcq .pie{margin-top:auto;padding-top:3.5mm;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-end;font-size:7.6pt;color:var(--ink3);line-height:1.45}
 .mcq .pie b{color:var(--ink);font-weight:600}
 .mcq.maestro .monto{white-space:normal;overflow-wrap:anywhere;font-size:11pt}
+.mcq .cont{font-weight:400;color:var(--ink3)}
 .mcq .demo{margin-top:3mm;font-size:7.4pt;color:#5b21b6;background:#f3effe;border-radius:1.4mm;padding:1.2mm 2.6mm}
 @page{size:A4;margin:0}
 @media print{.mcq .hoja{box-shadow:none!important;margin:0!important}}
@@ -114,6 +115,8 @@ export function renderDocumento(pIn, op = {}) {
   const unPlan = p.planes.length === 1;
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
+  let nAlcance = "";
+  const numActual = () => nAlcance;
 
   const logoCliente = marcadores
     ? `<div class="logo-cliente marcador">LOGO CLIENTE</div>`
@@ -142,20 +145,13 @@ export function renderDocumento(pIn, op = {}) {
         </div>
       </section>`,
 
-    alcance: () => {
+    alcance: (desde = 0, hasta) => {
+      const todas = filasAlcance(p);
+      const filas = todas.slice(desde, hasta ?? todas.length);
+      const sigue = desde > 0;
+      const titulo = (t) => `${t}${sigue ? " <span class=\"cont\">(continuación)</span>" : ""}`;
       if (!unPlan && !marcadores) {
-        // Varias propuestas: cada funcionalidad una sola vez, con los planes que la incluyen.
-        const filas = [];
-        const vistos = new Map();
-        p.planes.forEach((plan, i) =>
-          plan.funcionalidades.forEach((f) => {
-            if (!vistos.has(f.id ?? f.titulo)) {
-              vistos.set(f.id ?? f.titulo, filas.length);
-              filas.push({ f, en: new Set() });
-            }
-            filas[vistos.get(f.id ?? f.titulo)].en.add(i);
-          }),
-        );
+        // Varios planes: cada funcionalidad una sola vez, con los planes que la incluyen.
         const cols = p.planes.map((pl) => `<th>${esc(pl.nombre)}</th>`).join("");
         const cuerpo = filas
           .map(
@@ -165,18 +161,13 @@ export function renderDocumento(pIn, op = {}) {
                 .join("")}</tr>`,
           )
           .join("");
-        return `<section class="sec" style="grid-template-columns:1fr"><h2><span><small>${num()}</small>Qué incluye cada plan</span></h2>
+        return `<section class="sec" style="grid-template-columns:1fr"><h2><span><small>${sigue ? numActual() : (nAlcance = num())}</small>${titulo("Qué incluye cada plan")}</span></h2>
           <table class="matriz"><thead><tr><th></th>${cols}</tr></thead><tbody>${cuerpo}</tbody></table></section>`;
       }
-      const bloques = p.planes
-        .map((plan, i) => {
-          const items = marcadores
-            ? `<div><b>{{plan${i + 1}_funciones}}</b></div>`
-            : plan.funcionalidades.map((f) => `<div><b>${esc(f.titulo)}</b><span>${esc(f.descripcion)}</span></div>`).join("");
-          return `${unPlan ? "" : `<p class="plan-titulo">Plan ${esc(v(`plan${i + 1}_nombre`))}</p>`}<div class="funcs">${items}</div>`;
-        })
-        .join("");
-      return `<section class="sec"><h2><span><small>${num()}</small>Qué incluye</span></h2><div>${bloques}</div></section>`;
+      const items = marcadores
+        ? `<div><b>{{plan1_funciones}}</b></div>`
+        : filas.flat().map((f) => `<div><b>${esc(f.titulo)}</b><span>${esc(f.descripcion)}</span></div>`).join("");
+      return `<section class="sec"><h2><span><small>${sigue ? numActual() : (nAlcance = num())}</small>${titulo("Qué incluye")}</span></h2><div><div class="funcs">${items}</div></div></section>`;
     },
 
     planes: () => {
@@ -190,7 +181,7 @@ export function renderDocumento(pIn, op = {}) {
           </div>
         </div></section>`;
       }
-      const conDetalle = !estructura.some((pg) => pg.includes("alcance"));
+      const conDetalle = !estructura.some((pg) => pg.some((m) => m.startsWith("alcance")));
       const cards = p.planes
         .map((plan, i) => {
           const k = `plan${i + 1}`;
@@ -231,8 +222,13 @@ export function renderDocumento(pIn, op = {}) {
   const hojas = estructura
     .map((mods, i) => {
       const cuerpo = mods.map((m) => {
-        if (!modulos[m]) throw new Error(`Módulo desconocido: ${m}. Disponibles: ${Object.keys(MODULOS).join(", ")}`);
-        return modulos[m]();
+        const [nombre, rango] = m.split(":");
+        if (!modulos[nombre]) throw new Error(`Módulo desconocido: ${m}. Disponibles: ${Object.keys(MODULOS).join(", ")}`);
+        if (nombre === "alcance" && rango) {
+          const [a, b] = rango.split("-").map(Number);
+          return modulos.alcance(a, b);
+        }
+        return modulos[nombre]();
       });
       const cabSecundaria = mods.includes("propuesta")
         ? ""

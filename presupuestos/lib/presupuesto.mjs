@@ -14,7 +14,6 @@ import { funcionalidad } from "./biblioteca.mjs";
 
 export const MONEDAS = ["ARS", "USD"];
 export const MAX_PLANES = 3;
-export const MAX_PAGINAS = 3;
 
 const fmt = {
   ARS: new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }),
@@ -113,12 +112,11 @@ export function totales(p) {
 }
 
 /**
- * Estructura de páginas (1 a 3, sin portada):
- *  - 1 plan con ≤ 8 funcionalidades → 1 página (propuesta + plan + condiciones).
- *  - 1 plan con más funcionalidades → 2 páginas (propuesta + alcance / inversión + condiciones).
- *  - 2 o 3 planes → 2 páginas: propuesta + planes + condiciones (lo que se
- *    decide) y, en la segunda, la comparación de qué incluye cada plan.
- * `p.paginas` permite forzar otro orden o quitar módulos (lo decide Martina).
+ * Estructura de páginas: sin portada y sin máximo. La extensión se adapta al
+ * contenido (ver paginas()). Orden: con 1 plan, propuesta → qué incluye →
+ * inversión → condiciones; con varios, propuesta → planes → condiciones →
+ * comparación de qué incluye cada plan.
+ * `p.paginas` permite forzar otra estructura (lo decide Martina).
  */
 export const MODULOS = {
   propuesta: "Encabezado, destinatario, título y propuesta",
@@ -127,17 +125,105 @@ export const MODULOS = {
   condiciones: "Condiciones comerciales y próximos pasos",
 };
 
+/* ---- Paginación según el contenido (sin máximo de páginas) ----
+ * Se estima la altura de cada bloque en mm y se acomodan en hojas A4.
+ * «Qué incluye» se puede partir por filas entre páginas («alcance:desde-hasta»).
+ * Las constantes son conservadoras; la demo y el e2e además miden en el
+ * navegador y avisan si algo no entra. */
+const UTIL_MM = 297 - 16 - 13 - 12 - 6; // hoja − márgenes − pie − 6 mm de margen de seguridad (medido en Chrome)
+const CAB_SECUNDARIA_MM = 13;
+const SEC_MM = 6.5; // margen superior de cada sección
+const lineas = (t, cpl) => Math.max(1, Math.ceil(String(t ?? "").length / cpl));
+const sumaLineas = (xs, cpl) => (xs ?? []).reduce((s, x) => s + lineas(x, cpl), 0);
+
+/** Filas de «Qué incluye»: pares de funcionalidades (1 plan) o filas de la matriz (varios planes). */
+export function filasAlcance(pIn) {
+  const p = normalizar(pIn);
+  if (p.planes.length <= 1) {
+    const fs = p.planes[0]?.funcionalidades ?? [];
+    const filas = [];
+    for (let i = 0; i < fs.length; i += 2) filas.push(fs.slice(i, i + 2));
+    return filas;
+  }
+  const filas = [];
+  const vistos = new Map();
+  p.planes.forEach((plan, i) =>
+    plan.funcionalidades.forEach((f) => {
+      const k = f.id ?? f.titulo;
+      if (!vistos.has(k)) {
+        vistos.set(k, filas.length);
+        filas.push({ f, en: new Set() });
+      }
+      filas[vistos.get(k)].en.add(i);
+    }),
+  );
+  return filas;
+}
+
+function altoFila(fila, unPlan) {
+  if (unPlan) return 3.4 + 4.8 + Math.max(...fila.map((f) => lineas(f.descripcion, 50))) * 4.3;
+  return 8.6 + lineas(fila.f.descripcion, 84) * 4.2;
+}
+
+export function estimarAltos(pIn) {
+  const p = normalizar(pIn);
+  const unPlan = p.planes.length <= 1;
+  const c = p.condiciones ?? {};
+  const listaAlto = (xs) => (xs?.length ? 5.5 + sumaLineas(xs, 50) * 4.6 + 4 : 0);
+  return {
+    propuesta: 47 + lineas(p.titulo, 36) * 10.5 + (p.resumen ? 5 + lineas(p.resumen, 86) * 5.8 : 0),
+    alcanceCab: unPlan ? SEC_MM : 22,
+    filas: filasAlcance(p).map((f) => altoFila(f, unPlan)),
+    planes: unPlan
+      ? SEC_MM + 25 + (p.planes[0]?.abonoIncluye?.length ? 6 + p.planes[0].abonoIncluye.length * 4.6 : 0)
+      : SEC_MM + 51 + Math.max(0, ...p.planes.map((x) => lineas(x.descripcion, 34) * 4.2)),
+    condiciones:
+      SEC_MM +
+      5.5 + Math.max(lineas(c.formaDePago, 50), lineas(c.plazoEntrega, 50)) * 4.6 + 4 +
+      Math.max(listaAlto(c.incluye), listaAlto(c.noIncluye)) +
+      listaAlto(c.notas) +
+      20.5,
+  };
+}
+
 export function paginas(p) {
-  if (Array.isArray(p.paginas) && p.paginas.length) {
-    if (p.paginas.length > MAX_PAGINAS) throw new Error(`Hasta ${MAX_PAGINAS} páginas.`);
-    return p.paginas;
+  if (Array.isArray(p.paginas) && p.paginas.length) return p.paginas;
+  const unPlan = (p.planes ?? []).length <= 1;
+  const a = estimarAltos(p);
+  const orden = unPlan ? ["propuesta", "alcance", "planes", "condiciones"] : ["propuesta", "planes", "condiciones", "alcance"];
+  const hojas = [[]];
+  let libre = UTIL_MM;
+  const nueva = () => {
+    hojas.push([]);
+    libre = UTIL_MM - CAB_SECUNDARIA_MM;
+  };
+  for (const m of orden) {
+    if (m !== "alcance") {
+      const h = a[m];
+      if (h > libre && hojas.at(-1).length) nueva();
+      hojas.at(-1).push(m);
+      libre -= h;
+      continue;
+    }
+    // «Qué incluye»: se reparte por filas; al menos 2 filas por tramo para no dejar huérfanas.
+    let i = 0;
+    const n = a.filas.length;
+    while (i < n) {
+      let alto = a.alcanceCab;
+      let j = i;
+      while (j < n && alto + a.filas[j] <= libre) alto += a.filas[j++];
+      if (j - i < Math.min(2, n - i) && hojas.at(-1).length) {
+        nueva();
+        continue;
+      }
+      if (j === i) j = i + 1; // una fila que no entra ni en hoja vacía: se pone igual y el control visual lo marca
+      hojas.at(-1).push(i === 0 && j === n ? "alcance" : `alcance:${i}-${j}`);
+      libre -= alto;
+      i = j;
+      if (i < n) nueva();
+    }
   }
-  const planes = p.planes ?? [];
-  const max = Math.max(0, ...planes.map((x) => x.funcionalidades?.length ?? 0));
-  if (planes.length <= 1) {
-    return max <= 8 ? [["propuesta", "alcance", "planes", "condiciones"]] : [["propuesta", "alcance"], ["planes", "condiciones"]];
-  }
-  return [["propuesta", "planes", "condiciones"], ["alcance"]];
+  return hojas.filter((h) => h.length);
 }
 
 /* ------------------------------------------------------------------ */
