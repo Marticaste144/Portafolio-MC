@@ -18,9 +18,7 @@ Rama `feature/presupuestos-grupo-c`. Trabajo aislado en `presupuestos/`: no toca
 
 **Límites del MCP** (por usuario): 300 pedidos por minuto en total. Algunas herramientas tienen un límite propio: `autofill-design` 60/min, `export-design` 20/min y `copy-design` 20/min. Para presupuestos sobra.
 
-**Lo que no pude verificar en esta sesión:** no tengo el conector de Canva conectado acá, así que **no ejecuté ninguna herramienta de Canva**. Todo lo de la tabla sale de la documentación oficial (diciembre de 2026). La demo no simula a Canva: deja preparado lo que Claude necesita y guarda lo que Canva devuelve. Hay dos puntos que la documentación no aclara y hay que comprobar con tu cuenta (ver §5):
-- Cómo se marcan los campos de datos en una Brand Template creada a partir de un PDF importado.
-- Si las operaciones de edición permiten eliminar páginas.
+**Verificado con tu cuenta el 16/12/2026** (ver §5): subir la plantilla, marcar campos, Autofill, reacomodar y exportar a PDF funcionan desde Claude Code con el conector de Canva. **Autofill funciona sobre un diseño común con campos marcados**: no hace falta crear ni publicar una plantilla de marca. Los campos se marcan con `edit-design-v2` (`set_autofill_field`), sin pasar por el editor de Canva.
 
 ## 2. Flujo recomendado (semiautomático, costo cero)
 
@@ -33,8 +31,8 @@ Administración (futuro)              Claude + conector Canva                 Ca
                                         (JSON, sin inventar precios)
 5. Pegás la respuesta, revisás
    importes y textos, vista previa
-6. «Copiar consigna Canva» ─────────▶ 7. Autofill de la plantilla MC
-                                        (o copia del diseño maestro)
+6. «Copiar consigna Canva» ─────────▶ 7. Autofill del diseño maestro MC
+                                        y reacomodo de la hoja
                                      8. Te devuelve vista previa + enlace ──▶ 9. Ajustás lo que
                                                                                quieras (logo,
                                                                                páginas, textos)
@@ -73,28 +71,38 @@ En `salida/plantilla/` hay dos PDF con marcadores `{{campo}}`, construidos con l
 - `maestro-1-plan.pdf`: una página con propuesta, qué incluye, inversión y condiciones.
 - `maestro-2-3-planes.pdf`: propuesta, tarjetas de 3 planes y condiciones. Para 2 planes se borra una tarjeta.
 
-**Para dejarla lista en Canva (una sola vez):**
-1. En Canva → Marca → Fuentes, subí **Sora** y **Geist** desde `public/fonts/`. Tienen licencia OFL y Canva Pro permite fuentes propias.
-2. Subí los dos PDF a Canva: se importan como diseño editable. Uní las páginas en un solo diseño, «MC · Presupuesto maestro».
-3. Revisá que las tipografías sean Sora y Geist y que el violeta sea `#7C3AED`.
-4. Elegí un camino:
-   - **A · Brand Template + Autofill (recomendado).** Publicá el diseño como plantilla de marca y marcá cada `{{campo}}` como campo de datos con el mismo nombre (sin llaves). El marcador del logo va como campo de imagen `logo_cliente`. Anotá el ID de la plantilla.
-   - **B · Diseño maestro.** Dejá los `{{campo}}` como texto. Claude copia el diseño y los reemplaza. Anotá el ID del diseño (está en la URL: `canva.com/design/ID/...`).
-5. Pegá el ID en el paso «Canva» de la demo.
+**Ya está en tu Canva** (16/12/2026): diseño **«MC · Presupuesto maestro (2-3 planes)»**, ID `DAHd25TFawY`, con 25 campos de Autofill marcados. La demo lo usa por defecto (`DISENO_MAESTRO_ID` en `lib/presupuesto.mjs`).
 
-Los nombres de los campos están en `lib/presupuesto.mjs → camposCanva()`. Por ejemplo: `titulo`, `resumen`, `plan1_nombre`, `plan1_pago_unico`, `plan2_abono`, `incluye` y `notas`.
+Cómo se armó, todo desde Claude Code y sin pasos manuales:
+1. `create-upload-url` + POST del PDF `maestro-2-3-planes.pdf`. La subida es privada, a tu cuenta: no se publica en ningún lado.
+2. `create-design` con ese archivo como referencia → diseño A4 editable, fiel al PDF (mismos textos, colores y marcadores).
+3. `edit-design-v2` con `set_autofill_field` sobre cada `{{campo}}` → `get-design-dataset` confirma los 25 campos.
 
-## 5. Prueba pendiente con tu cuenta (15 minutos)
+Campos compuestos: Autofill reemplaza el texto entero de un elemento, así que las líneas que mezclan datos usan un solo campo: `encabezado` (número, fecha y validez), `para` (negocio · contacto) y `logo_texto` (el nombre del negocio en el recuadro del logo). El resto son los de `camposCanva()`: `titulo`, `resumen`, `planN_nombre`, `planN_descripcion`, `planN_pago_unico`, `planN_abono`, `planN_funciones_cortas`, `forma_de_pago`, `plazo`, `incluye`, `no_incluye` y `notas`. Las listas van sin viñeta: la viñeta la pone el formato de lista de la plantilla.
 
-Hay que hacerla después de conectar Canva, con un presupuesto ficticio:
+Falta `maestro-1-plan.pdf` (para presupuestos de un plan, como Barbería Norte). Se carga igual, en 3 llamadas. Mientras tanto, el maestro de 2-3 planes sirve para un plan borrando las tarjetas 2 y 3.
 
-1. Pedile a Claude: «Listá mis plantillas de marca» (`search-brand-templates`). Confirma que el conector y el plan Pro funcionan.
-2. Pegá la consigna Canva de **Barbería Norte** (1 página). Revisá que use Autofill, o la copia del diseño si no hay plantilla.
-3. Abrí el enlace de edición: cambiá un texto, agregá y duplicá una página, y subí un logo.
-4. Pedile que exporte a PDF y descargalo antes de que pasen 24 horas.
-5. Subí el PDF en el paso 3 de la demo, marcalo como enviado y guardá una versión 2.
+## 5. Prueba real con tu cuenta (16/12/2026)
 
-Anotá cualquier herramienta que falle o pida permisos. Con eso se confirma o se ajusta el camino A o B.
+| Paso | Herramienta | Resultado |
+|---|---|---|
+| Conector y plan | `search-brand-templates`, `list-brand-kits` | Funciona. 0 plantillas de marca y 2 kits (Crearte). |
+| Subir la plantilla | `create-upload-url` + POST | Funciona con un archivo local, sin URL pública. |
+| Convertirla en diseño | `create-design` con referencia | Diseño A4 fiel al PDF. |
+| Marcar campos | `edit-design-v2` → `set_autofill_field` | 25 campos. |
+| **Autofill** | `autofill-design` con `design_id` | **Funciona en Canva Pro** y crea un diseño nuevo sin tocar el maestro. |
+| Reacomodar | `edit-design-v2` (63 operaciones) | Funciona. Las líneas no se pueden mover ni redimensionar: se borran y se crean de nuevo. |
+| Exportar | `export-design` PDF A4, calidad Pro | 1 página, 68 KB. |
+
+**Presupuesto de Pilates generado:** «Presupuesto MC-2026-0101 v1 · Estudio Raíz Pilates», ID `DAHd29Vv808`. El PDF exportado está en `salida/canva/MC-2026-0101-v1-canva.pdf`.
+
+Lo que aprendimos:
+- **Autofill no reacomoda.** Los textos crecen hacia abajo y se pisan, la tarjeta del plan 3 queda vacía y se pierden las negritas dentro de una línea. Por eso la consigna incluye un paso 3: Claude abre una transacción, borra lo que sobra, ensancha y reubica según la altura real, y recupera las negritas. Ya no hace falta tocar nada a mano.
+- El validador de `edit-design-v2` marca como «superposición» cualquier texto dentro de una tarjeta o recuadro. Son falsos positivos: se confirma con `commit_despite_warnings` después de mirar la vista previa.
+- Canva reemplazó Sora y Geist por fuentes parecidas de su catálogo. Para que el PDF sea idéntico, subí las fuentes a tu Kit de marca (Marca → Fuentes) y pedile a Claude que las aplique al maestro.
+- La franja violeta del plan recomendado tiene esquinas rectas sobre la tarjeta redondeada, igual que en el PDF original. Es un detalle para pulir en el maestro.
+
+**Pasos manuales que quedan:** pegar la consigna en Claude, aprobar la vista previa, descargar el PDF (el enlace vence en 6 a 24 h) y subirlo en el paso 3 de la demo. No se probó subir un logo, porque Canva lo pide desde una URL pública.
 
 ## 6. Biblioteca de funcionalidades
 
@@ -151,7 +159,7 @@ Faltaría agregar a `quote_versions` los campos `canva_design_id` y `canva_edit_
 ## 10. Decisiones que necesito que apruebes
 
 1. **Flujo semiautomático** (§2) en lugar de integrar Canva o Claude por API. Es la única opción sin costo.
-2. **Camino A (Autofill) o B (copia del diseño)** para la plantilla. Recomiendo A y dejar B como respaldo. Se define tras la prueba del §5.
+2. **Autofill sobre el diseño maestro** (probado en §5) en lugar de una plantilla de marca: funciona igual y no hay que publicar nada. La plantilla de marca y la copia del diseño quedan como alternativas en la consigna.
 3. **Extensión según el contenido, sin máximo de páginas.** `paginas()` estima la altura de cada bloque (calibrada con mediciones en Chrome y con 6 mm de margen) y los acomoda en hojas A4. «Qué incluye» puede seguir en la página siguiente con la marca «(continuación)». El orden es: con 1 plan, propuesta → qué incluye → inversión → condiciones; con varios planes, propuesta → planes → condiciones → comparación. La demo y el e2e miden en el navegador y avisan si algo no entra.
 4. **Contacto en el documento:** WhatsApp y correo públicos del perfil en el bloque «¿Avanzamos?».
 5. **Logos de clientes:** Canva solo los toma desde una URL pública. Propuesta: una URL firmada y temporal de Supabase Storage en la integración definitiva; mientras tanto, se suben a mano en Canva.

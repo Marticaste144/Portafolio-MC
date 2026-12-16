@@ -90,7 +90,7 @@ export const CSS_DOCUMENTO = `
 @media print{.mcq .hoja{box-shadow:none!important;margin:0!important}}
 `;
 
-/** Lista con viñetas desde el texto "• a\n• b" de camposCanva o desde un marcador. */
+/** Lista con viñetas desde el texto de camposCanva (una línea por ítem) o desde un marcador. */
 function listaHTML(valor, marcadores) {
   if (marcadores) return `<ul class="lista"><li>${esc(valor)}</li></ul>`;
   const items = String(valor ?? "")

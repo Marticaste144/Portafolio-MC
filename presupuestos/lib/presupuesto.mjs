@@ -296,8 +296,8 @@ export function leerRespuestaClaude(texto) {
 /* Canva                                                               */
 /* ------------------------------------------------------------------ */
 
-/** Texto plano de una lista, con viñeta que Canva respeta al reemplazar. */
-const lista = (xs) => (xs ?? []).map((x) => `• ${x}`).join("\n");
+// Sin viñeta: en la plantilla de Canva esos textos ya tienen formato de lista.
+const lista = (xs) => (xs ?? []).join("\n");
 
 /**
  * Campos de la plantilla maestra en Canva. Los mismos nombres sirven para:
@@ -321,6 +321,11 @@ export function camposCanva(pIn) {
     no_incluye: lista(p.condiciones?.noIncluye),
     notas: lista(p.condiciones?.notas),
   };
+  // Campos compuestos: en Canva, Autofill reemplaza el texto entero de un
+  // elemento, así que las líneas que mezclan varios datos usan un solo campo.
+  c.encabezado = `Presupuesto ${c.numero}      Emitido el ${c.fecha}      Válido hasta el ${c.valido_hasta}`;
+  c.para = c.contacto ? `${c.cliente} · ${c.contacto}` : c.cliente;
+  c.logo_texto = c.cliente;
   p.planes.forEach((plan, i) => {
     const k = `plan${i + 1}`;
     c[`${k}_nombre`] = plan.nombre;
@@ -334,44 +339,77 @@ export function camposCanva(pIn) {
   return c;
 }
 
-/** Cuerpo `data` para la herramienta autofill-design (o el endpoint de Autofill). */
+/**
+ * Diseño maestro «MC · Presupuesto maestro (2-3 planes)» en la cuenta de Canva
+ * de MC, con los campos de Autofill ya marcados (probado el 16/12/2026).
+ * Es un diseño común, no una plantilla de marca: no hace falta publicar nada.
+ */
+export const DISENO_MAESTRO_ID = "DAHd25TFawY";
+
+/**
+ * Cuerpo `data` para la herramienta autofill-design (o el endpoint de Autofill).
+ * Los planes que no se usan van con un espacio para que no queden marcadores
+ * a la vista; después Claude borra esas tarjetas.
+ */
 export function datosAutofill(p, { logoAssetId } = {}) {
-  const data = Object.fromEntries(Object.entries(camposCanva(p)).map(([k, v]) => [k, { type: "text", text: v || " " }]));
+  const campos = camposCanva(p);
+  for (let i = normalizar(p).planes.length + 1; i <= MAX_PLANES; i++) {
+    for (const k of ["nombre", "descripcion", "funciones_cortas", "pago_unico", "abono"]) campos[`plan${i}_${k}`] = "";
+  }
+  const data = Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, { type: "text", text: v || " " }]));
   if (logoAssetId) data.logo_cliente = { type: "image", asset_id: logoAssetId };
   return data;
 }
 
 /**
  * Paso 2 — diseño. Consigna para Claude con el conector de Canva activo.
- * Dos caminos: Autofill de Brand Template (Pro, recomendado) o copia del
- * diseño maestro + reemplazo de marcadores (todos los planes).
+ * Tres caminos, en orden de preferencia:
+ *  1. Autofill sobre el diseño maestro (probado: funciona con Canva Pro y no
+ *     requiere publicar una plantilla de marca).
+ *  2. Autofill sobre una plantilla de marca, si existe.
+ *  3. Copia del diseño maestro y reemplazo de los {{campos}} a mano.
+ * Autofill reemplaza textos pero no reacomoda la hoja: el paso 3 de la
+ * consigna lo hace Claude con una transacción de edición.
  */
 export function consignaCanva(pIn, { plantillaId, disenoMaestroId, logoUrl } = {}) {
   const p = normalizar(pIn);
-  const campos = camposCanva(p);
   const titulo = `Presupuesto ${p.numero} v${p.version} · ${p.cliente.negocio}`;
-  const pasos = plantillaId
+  const n = p.planes.length;
+  const pasos = disenoMaestroId
     ? [
-        `1. Con la herramienta de Canva, consultá los campos de la plantilla de marca ${plantillaId} (get-brand-template-dataset).`,
-        `2. Ejecutá autofill-design con brand_template_id ${plantillaId}, título «${titulo}» y los datos de abajo. Si un campo no existe en la plantilla, omitilo y avisame.`,
+        `1. Consultá los campos del diseño maestro ${disenoMaestroId} (get-design-dataset).`,
+        `2. Ejecutá autofill-design con design_id ${disenoMaestroId} (sin update_in_place), título «${titulo}» y los datos de abajo. Pasá solo los campos que existan en el diseño.`,
       ]
-    : [
-        `1. Con la herramienta de Canva, copiá el diseño maestro ${disenoMaestroId ?? "«MC · Presupuesto maestro»"} (copy-design) con el título «${titulo}».`,
-        "2. En la copia, abrí una transacción de edición y reemplazá cada marcador {{campo}} por su valor. Confirmá los cambios (commit).",
-      ];
+    : plantillaId
+      ? [
+          `1. Consultá los campos de la plantilla de marca ${plantillaId} (get-brand-template-dataset).`,
+          `2. Ejecutá autofill-design con brand_template_id ${plantillaId}, título «${titulo}» y los datos de abajo. Pasá solo los campos que existan en la plantilla.`,
+        ]
+      : [
+          `1. Copiá el diseño maestro «MC · Presupuesto maestro (2-3 planes)» (copy-design) con el título «${titulo}».`,
+          "2. En la copia, abrí una transacción de edición y reemplazá cada marcador {{campo}} por su valor de abajo.",
+        ];
   return [
     `Armá en Canva el presupuesto ${p.numero} (versión ${p.version}) para ${p.cliente.negocio}.`,
     "",
     ...pasos,
-    `3. Dejá ${p.planes.length === 1 ? "solo las páginas de 1 plan" : `las columnas de ${p.planes.length} planes`} y eliminá las páginas o bloques de planes que no se usan. El documento final tiene entre 1 y 3 páginas.`,
+    "3. Abrí una transacción de edición en el diseño nuevo (read-design con open_transaction) y acomodá la hoja con el contenido real:",
+    n < MAX_PLANES
+      ? `   - Borrá la tarjeta ${n + 1 === MAX_PLANES ? MAX_PLANES : `${n + 1} a ${MAX_PLANES}`} completa (recuadro, textos y línea) y ensanchá ${n === 1 ? "la tarjeta 1 a todo el ancho" : `las ${n} tarjetas para ocupar el ancho, con 16 px entre ellas`}. La etiqueta «Recomendado» y la franja violeta van en el plan destacado${p.planes.some((x) => x.destacado) ? ` (${p.planes.find((x) => x.destacado).nombre})` : "; si no hay destacado, borralas"}.`
+      : "   - Las 3 tarjetas se usan. La etiqueta «Recomendado» y la franja violeta van en el plan destacado.",
+    "   - Si «Notas» está vacía, borrá el título y la lista.",
+    "   - Reubicá cada bloque debajo del anterior según su alto real (el título y el resumen suelen ocupar más de una línea). Alargá las tarjetas hasta la última funcionalidad. Las líneas no se pueden mover: borralas y creá otras en la nueva posición.",
+    "   - Autofill aplana el formato: volvé a poner en negrita el número de presupuesto y el nombre del negocio.",
+    "   - Si todo entra en una hoja A4, que quede en una. Si no, pasá «Condiciones» a una página nueva.",
+    "   - Las superposiciones de textos dentro de tarjetas y recuadros son intencionales: confirmá con commit_despite_warnings solo después de revisar la vista previa.",
     logoUrl
-      ? `4. Subí el logo del cliente desde ${logoUrl} (upload-asset-from-url) y colocalo en el marcador «LOGO CLIENTE».`
-      : "4. No hay logo del cliente: dejá el nombre del negocio en el lugar del logo.",
-    "5. No cambies tipografías, colores ni márgenes de la plantilla. No agregues imágenes ni textos que no estén abajo.",
-    "6. Mostrame la vista previa (get-design-thumbnail) y pasame el enlace de edición. No exportes hasta que lo apruebe.",
-    "7. Cuando lo apruebe, exportalo a PDF (export-design, formato pdf) y pasame el enlace de descarga (vence a las 24 h).",
+      ? `4. Subí el logo del cliente desde ${logoUrl} (upload-asset-from-url) y colocalo en el recuadro del logo, en lugar del nombre.`
+      : "4. No hay logo del cliente: dejá el nombre del negocio en el recuadro del logo.",
+    "5. No cambies tipografías, colores ni márgenes. No agregues imágenes ni textos que no estén abajo.",
+    "6. Mostrame la vista previa y pasame el enlace de edición. No exportes hasta que lo apruebe.",
+    "7. Cuando lo apruebe, exportalo a PDF (export-design, formato pdf, tamaño A4) y pasame el enlace de descarga (vence a las 24 h).",
     "",
     "Datos:",
-    JSON.stringify(campos, null, 2),
+    JSON.stringify(Object.fromEntries(Object.entries(datosAutofill(p)).map(([k, v]) => [k, v.text])), null, 2),
   ].join("\n");
 }

@@ -100,11 +100,20 @@ async function flujo(viewport, sufijo) {
 
     // Paso Canva: consigna y datos.
     await page.locator('nav [data-paso="2"]').click();
+    // Por defecto: Autofill sobre el diseño maestro (camino probado en Canva).
+    assert.match(await page.locator(".codigo").first().innerText(), /autofill-design con design_id DAHd25TFawY/);
+    // Sin diseño maestro y con plantilla de marca: camino alternativo.
+    await page.locator("[data-canva='disenoMaestroId']").fill("");
     await page.locator("[data-canva='plantillaId']").fill("DAF-EJEMPLO");
     await page.locator('nav [data-paso="1"]').click();
     await page.locator('nav [data-paso="2"]').click();
-    const textoConsigna = await page.locator(".codigo").first().innerText();
-    assert.match(textoConsigna, /autofill-design con brand_template_id DAF-EJEMPLO/);
+    assert.match(await page.locator(".codigo").first().innerText(), /autofill-design con brand_template_id DAF-EJEMPLO/);
+    // Se restaura: el estado de Canva queda guardado para la próxima solicitud.
+    await page.locator("[data-canva='plantillaId']").fill("");
+    await page.locator("[data-canva='disenoMaestroId']").fill("DAHd25TFawY");
+    await page.locator('nav [data-paso="1"]').click();
+    await page.locator('nav [data-paso="2"]').click();
+    assert.match(await page.locator(".codigo").first().innerText(), /design_id DAHd25TFawY/);
     await page.locator("[data-editurl]").fill("https://www.canva.com/design/DAG000EJEMPLO/edit");
     if (i === 0) await page.screenshot({ path: join(salida, "capturas", `2-canva-${sufijo}.png`) });
 

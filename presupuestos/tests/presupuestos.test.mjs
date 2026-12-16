@@ -104,6 +104,11 @@ test("Canva: campos y datos de Autofill coherentes con la plantilla", () => {
   assert.deepEqual(d.logo_cliente, { type: "image", asset_id: "ASSET123" });
   assert.equal(d.titulo.type, "text");
   assert.ok(Object.values(d).every((v) => v.type !== "text" || v.text.length > 0), "Autofill no acepta textos vacíos");
+  const dos = datosAutofill(PRESUPUESTOS[0]);
+  assert.equal(dos.plan3_nombre.text, " ", "los planes sin usar no dejan marcadores a la vista");
+  assert.equal(dos.encabezado.text, "Presupuesto MC-2026-0101      Emitido el 15/12/2026      Válido hasta el 14/01/2027");
+  assert.equal(dos.para.text, "Estudio Raíz Pilates · Lucía Ferreyra");
+  assert.ok(!dos.incluye.text.includes("•"), "la viñeta la pone la plantilla");
 });
 
 test("consignas: contenido sin precios inventados y Canva con ambos caminos", () => {
@@ -114,6 +119,10 @@ test("consignas: contenido sin precios inventados y Canva con ambos caminos", ()
   assert.match(consignaCanva(PRESUPUESTOS[1], { plantillaId: "DAFxyz" }), /autofill-design con brand_template_id DAFxyz/);
   assert.match(consignaCanva(PRESUPUESTOS[1], {}), /copy-design/);
   assert.match(consignaCanva(PRESUPUESTOS[1], {}), /No exportes hasta que lo apruebe/);
+  const pilates = consignaCanva(PRESUPUESTOS[0], { disenoMaestroId: "DAHxyz", plantillaId: "DAFxyz" });
+  assert.match(pilates, /autofill-design con design_id DAHxyz/, "el diseño maestro tiene prioridad");
+  assert.match(pilates, /Borrá la tarjeta 3/);
+  assert.match(pilates, /plan destacado \(Completo\)/);
 });
 
 test("leerRespuestaClaude: acepta JSON con o sin bloque de código", () => {

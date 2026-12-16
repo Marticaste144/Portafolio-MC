@@ -9,7 +9,7 @@
  * exportado) se trae acá. Nada se envía a ningún servidor.
  */
 import { CATEGORIAS, FUNCIONALIDADES, RUBROS, desdeCotizador, funcionalidad, rubro, rubroDesdeCotizador, sugeridas } from "../lib/biblioteca.mjs";
-import { MAX_PLANES, MODULOS, consignaCanva, consignaContenido, datosAutofill, importe, leerRespuestaClaude, normalizar, paginas, totales, validar } from "../lib/presupuesto.mjs";
+import { DISENO_MAESTRO_ID, MAX_PLANES, MODULOS, consignaCanva, consignaContenido, datosAutofill, importe, leerRespuestaClaude, normalizar, paginas, totales, validar } from "../lib/presupuesto.mjs";
 import { CSS_DOCUMENTO, renderDocumento } from "../lib/render.mjs";
 import { PRESUPUESTOS, SOLICITUDES } from "../ejemplos/datos.mjs";
 
@@ -28,7 +28,7 @@ const estado = {
   paso: guardado.paso ?? 1,
   borradores: guardado.borradores ?? {},
   instrucciones: guardado.instrucciones ?? {},
-  canva: guardado.canva ?? { plantillaId: "", disenoMaestroId: "", logoUrl: "" },
+  canva: guardado.canva ?? { plantillaId: "", disenoMaestroId: DISENO_MAESTRO_ID, logoUrl: "" },
   editUrl: guardado.editUrl ?? {},
 };
 const persistir = () =>
@@ -283,8 +283,8 @@ function panelCanva() {
   <section class="bloque">
     <h3 class="t-sub">Plantilla en tu cuenta de Canva</h3>
     <div class="grilla">
-      ${campo("ID de la plantilla de marca (Autofill)", `<input data-canva="plantillaId" value="${esc(plantillaId)}" placeholder="Ej.: DAF…">`, "Camino recomendado con Canva Pro.")}
-      ${campo("ID del diseño maestro (alternativa)", `<input data-canva="disenoMaestroId" value="${esc(disenoMaestroId)}" placeholder="Ej.: DAG…">`, "Se usa si no hay plantilla de marca: Claude copia el diseño y reemplaza los {{campos}}.")}
+      ${campo("ID del diseño maestro (Autofill)", `<input data-canva="disenoMaestroId" value="${esc(disenoMaestroId)}" placeholder="Ej.: ${DISENO_MAESTRO_ID}">`, "Camino recomendado y probado: Autofill sobre el diseño maestro, con Canva Pro y sin publicar plantillas.")}
+      ${campo("ID de la plantilla de marca (alternativa)", `<input data-canva="plantillaId" value="${esc(plantillaId)}" placeholder="Ej.: DAF…">`, "Se usa solo si dejás vacío el diseño maestro.")}
       ${campo("URL pública del logo del cliente", `<input data-canva="logoUrl" value="${esc(logoUrl)}" placeholder="https://…">`, "Opcional. Canva solo puede subir logos desde una URL pública.")}
     </div>
   </section>
