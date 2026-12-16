@@ -1,7 +1,8 @@
 /**
  * Prueba de punta a punta de la demo + generación de PDF (Playwright).
  *
- * Requiere la demo corriendo: node presupuestos/demo/server.mjs 5190
+ * Levanta su propio servidor de la demo (puerto 5191) con una carpeta de datos
+ * temporal, para no mezclar sus versiones con las reales.
  * Uso: node presupuestos/tests/e2e.mjs [salida]
  *   - Recorre el flujo con las tres solicitudes ficticias.
  *   - Simula el PDF «exportado de Canva» con el PDF de la vista previa (no es de Canva:
@@ -21,7 +22,15 @@ import { LARGO, PRESUPUESTOS } from "../ejemplos/datos.mjs";
 const raiz = fileURLToPath(new URL("../..", import.meta.url));
 const base = process.env.MC_NODE_MODULES ?? join(raiz, "node_modules");
 const { chromium } = createRequire(join(base, "noop.js"))("@playwright/test");
-const URL_DEMO = process.env.DEMO_URL ?? "http://127.0.0.1:5190/";
+import { spawn, execFileSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+const PUERTO = 5191;
+const URL_DEMO = `http://127.0.0.1:${PUERTO}/`;
+const datosTmp = await mkdtemp(join(tmpdir(), "mc-presupuestos-e2e-"));
+const servidor = spawn(process.execPath, [join(raiz, "presupuestos/demo/server.mjs"), String(PUERTO)], { env: { ...process.env, MC_PRESUPUESTOS_DATOS: datosTmp }, stdio: "pipe" });
+await new Promise((ok, mal) => { servidor.stdout.once("data", ok); servidor.once("exit", () => mal(new Error("El servidor de la demo no arrancó"))); });
+process.on("exit", () => servidor.kill());
 const salida = resolve(process.argv[2] ?? join(raiz, "presupuestos/salida"));
 await mkdir(join(salida, "capturas"), { recursive: true });
 
@@ -49,6 +58,19 @@ async function pdf(html, archivo) {
   await pg.screenshot({ path: archivo.replace(/\.pdf$/, ".png"), fullPage: true });
   await pg.close();
   return { desbordes, fuentesOk };
+}
+
+// Logo ficticio de Estudio Raíz Pilates (para probar la subida privada a Canva). Marca del cliente: sin violeta.
+await mkdir(join(salida, "canva"), { recursive: true });
+{
+  const pg = await browser.newPage({ viewport: { width: 640, height: 240 }, deviceScaleFactor: 2 });
+  await pg.goto(URL_DEMO);
+  await pg.setContent(`<html><body style="margin:0;background:transparent"><div id="l" style="display:inline-flex;align-items:center;gap:22px;padding:24px 30px;font-family:Georgia,serif">
+    <svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="35" fill="#2f5d50"/><path d="M37 58V30M37 40c-9 0-15-7-15-15 9 0 15 7 15 15zm0-6c7 0 12-6 12-13-7 0-12 6-12 13z" stroke="#f3eadb" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>
+    <div style="line-height:1"><div style="font-weight:700;font-size:40px;letter-spacing:-.03em;color:#2f5d50">Raíz</div><div style="font-weight:500;font-size:15px;letter-spacing:.32em;color:#8a6f4e;margin-top:6px">PILATES STUDIO</div></div></div></body></html>`);
+  await pg.locator("#l").screenshot({ path: join(salida, "canva", "logo-estudio-raiz-ficticio.png"), omitBackground: true });
+  await pg.close();
+  ok("Logo ficticio para la prueba de subida privada");
 }
 
 await mkdir(join(salida, "ejemplos"), { recursive: true });
@@ -116,6 +138,12 @@ async function flujo(viewport, sufijo) {
     assert.match(await page.locator(".codigo").first().innerText(), /design_id DAHd25TFawY/);
     await page.locator("[data-editurl]").fill("https://www.canva.com/design/DAG000EJEMPLO/edit");
     if (i === 0) await page.screenshot({ path: join(salida, "capturas", `2-canva-${sufijo}.png`) });
+    // Camino con Claude Code: la demo deja el paquete; el script registra la versión sin el navegador.
+    await page.locator('[data-accion="preparar-claude"]').click();
+    await page.locator("#paquete-estado code").first().waitFor();
+    const paquete = await (await fetch(`${URL_DEMO}api/paquetes/${p.numero}`)).json();
+    assert.equal(paquete.presupuesto.numero, p.numero);
+    assert.ok(paquete.campos.titulo && paquete.consigna.includes(p.numero));
 
     // Paso versiones: subir PDF (el de ejemplo generado arriba), ver, descargar, congelar.
     await page.locator('nav [data-paso="3"]').click();
@@ -127,10 +155,14 @@ async function flujo(viewport, sufijo) {
     await page.locator("[data-nota]").fill("Ajuste de textos");
     await page.locator('[data-accion="guardar-version"]').click();
     await page.waitForFunction(() => document.querySelectorAll(".tabla tbody tr").length === 2);
-    assert.match(await page.locator(".tabla tbody tr").first().innerText(), /v2/);
+    // Una tercera versión registrada «por Claude Code» aparece sola (sondeo cada 4 s).
+    execFileSync(process.execPath, [join(raiz, "presupuestos/scripts/registrar-version.mjs"), p.numero, join(salida, "ejemplos", `${p.numero}.pdf`), "--edit-url", "https://www.canva.com/design/DAG000EJEMPLO/edit", "--nota", "Registrada por script"], { env: { ...process.env, DEMO_URL: URL_DEMO.slice(0, -1) } });
+    await page.waitForFunction(() => document.querySelectorAll(".tabla tbody tr").length === 3, null, { timeout: 10000 });
+    assert.match(await page.locator(".tabla tbody tr").first().innerText(), /Registrada por Claude Code/);
+    assert.match(await page.locator(".tabla tbody tr").first().innerText(), /v3/);
 
     const [descarga] = await Promise.all([page.waitForEvent("download"), page.locator(".tabla tbody tr").first().getByText("Descargar").click()]);
-    assert.equal(descarga.suggestedFilename(), `${p.numero}-v2.pdf`);
+    assert.equal(descarga.suggestedFilename(), `${p.numero}-v3.pdf`);
     await page.locator(".tabla tbody tr").last().locator('[data-accion="enviar"]').click();
     await page.getByText("Enviada · congelada").waitFor();
     await page.locator(".tabla tbody tr").first().locator('[data-accion="ver"]').click();
@@ -138,7 +170,7 @@ async function flujo(viewport, sufijo) {
     if (i === 0) await page.screenshot({ path: join(salida, "capturas", `3-visor-${sufijo}.png`) });
     await page.locator('[data-accion="cerrar-visor"]').click();
     if (i === 0) await page.screenshot({ path: join(salida, "capturas", `3-versiones-${sufijo}.png`), fullPage: sufijo === "escritorio" });
-    ok(`${sufijo}: ${p.cliente.negocio} → contenido, Canva, 2 versiones, ver, descargar y congelar`);
+    ok(`${sufijo}: ${p.cliente.negocio} → contenido, paquete para Claude Code, 2 versiones + 1 por script, ver, descargar y congelar`);
   }
 
   // Desbordes en la vista previa de la demo.
@@ -151,6 +183,8 @@ async function flujo(viewport, sufijo) {
 }
 
 await flujo({ width: 1440, height: 900 }, "escritorio");
+// Historial limpio para la segunda pasada (el servidor lee del disco en cada pedido).
+await rm(join(datosTmp, "versiones"), { recursive: true, force: true });
 await flujo({ width: 390, height: 844 }, "celular");
 await browser.close();
 
@@ -158,5 +192,7 @@ if (errores.length) {
   console.error("Errores de consola:\n" + errores.join("\n"));
   process.exit(1);
 }
+servidor.kill();
+await rm(datosTmp, { recursive: true, force: true });
 await writeFile(join(salida, "e2e-ok.txt"), new Date().toISOString());
 ok("Sin errores de consola");

@@ -80,7 +80,7 @@ Cómo se armó, todo desde Claude Code y sin pasos manuales:
 
 Campos compuestos: Autofill reemplaza el texto entero de un elemento, así que las líneas que mezclan datos usan un solo campo: `encabezado` (número, fecha y validez), `para` (negocio · contacto) y `logo_texto` (el nombre del negocio en el recuadro del logo). El resto son los de `camposCanva()`: `titulo`, `resumen`, `planN_nombre`, `planN_descripcion`, `planN_pago_unico`, `planN_abono`, `planN_funciones_cortas`, `forma_de_pago`, `plazo`, `incluye`, `no_incluye` y `notas`. Las listas van sin viñeta: la viñeta la pone el formato de lista de la plantilla.
 
-Falta `maestro-1-plan.pdf` (para presupuestos de un plan, como Barbería Norte). Se carga igual, en 3 llamadas. Mientras tanto, el maestro de 2-3 planes sirve para un plan borrando las tarjetas 2 y 3.
+**Pendiente: `maestro-1-plan.pdf`** (presupuestos de un plan, como Barbería Norte). Ya está regenerado con los mismos campos compuestos que el maestro de Canva (`{{encabezado}}`, `{{para}}`, `{{logo_texto}}`), así que los campos se marcan 1:1. Se sube en una sesión que tenga el conector de Canva cargado (ver §11). Mientras tanto, el maestro de 2-3 planes sirve para un plan borrando las tarjetas 2 y 3.
 
 ## 5. Prueba real con tu cuenta (16/12/2026)
 
@@ -102,7 +102,7 @@ Lo que aprendimos:
 - Canva reemplazó Sora y Geist por fuentes parecidas de su catálogo. Para que el PDF sea idéntico, subí las fuentes a tu Kit de marca (Marca → Fuentes) y pedile a Claude que las aplique al maestro.
 - La franja violeta del plan recomendado tiene esquinas rectas sobre la tarjeta redondeada, igual que en el PDF original. Es un detalle para pulir en el maestro.
 
-**Pasos manuales que quedan:** pegar la consigna en Claude, aprobar la vista previa, descargar el PDF (el enlace vence en 6 a 24 h) y subirlo en el paso 3 de la demo. No se probó subir un logo, porque Canva lo pide desde una URL pública.
+**Pasos manuales que quedaban:** pegar la consigna en Claude, aprobar la vista previa, descargar el PDF (el enlace vence en 6 a 24 h) y subirlo en el paso 3 de la demo. Los tres que no son la aprobación se eliminan con el puente local (§12). El PDF de esta prueba ya está registrado como v1 de MC-2026-0101 en la demo.
 
 ## 6. Biblioteca de funcionalidades
 
@@ -123,7 +123,7 @@ node presupuestos/demo/server.mjs 5190     # http://127.0.0.1:5190/
 
 - Solo escucha en 127.0.0.1 y no tiene dependencias.
 - Usa tres solicitudes ficticias: Estudio Raíz Pilates, Barbería Norte y Consultorio Dental Sosa (en USD, con 3 planes).
-- Los datos quedan en el navegador: borradores en localStorage y versiones con su PDF en IndexedDB.
+- Los borradores quedan en el navegador (localStorage). Las versiones con su PDF quedan en este equipo, en `salida/versiones/`, a través del puente local del servidor (§12). Esa carpeta y `salida/paquetes/` no se versionan.
 - Pasos: **Contenido** (consigna para Claude, aplicar respuesta, editor de planes, funcionalidades, condiciones y estructura de páginas) → **Canva** (consigna, datos de Autofill y enlace de edición) → **PDF y versiones** (subir, ver, descargar, marcar enviada y usar como base).
 - La vista previa avisa si algo no entra en la hoja, en vez de recortarlo. El control compara el pie de página con el área útil de la hoja. La primera versión comparaba el pie con el bloque anterior y nunca detectaba nada: así se escondía que Barbería Norte no entraba en una página.
 
@@ -162,6 +162,74 @@ Faltaría agregar a `quote_versions` los campos `canva_design_id` y `canva_edit_
 2. **Autofill sobre el diseño maestro** (probado en §5) en lugar de una plantilla de marca: funciona igual y no hay que publicar nada. La plantilla de marca y la copia del diseño quedan como alternativas en la consigna.
 3. **Extensión según el contenido, sin máximo de páginas.** `paginas()` estima la altura de cada bloque (calibrada con mediciones en Chrome y con 6 mm de margen) y los acomoda en hojas A4. «Qué incluye» puede seguir en la página siguiente con la marca «(continuación)». El orden es: con 1 plan, propuesta → qué incluye → inversión → condiciones; con varios planes, propuesta → planes → condiciones → comparación. La demo y el e2e miden en el navegador y avisan si algo no entra.
 4. **Contacto en el documento:** WhatsApp y correo públicos del perfil en el bloque «¿Avanzamos?».
-5. **Logos de clientes:** Canva solo los toma desde una URL pública. Propuesta: una URL firmada y temporal de Supabase Storage en la integración definitiva; mientras tanto, se suben a mano en Canva.
+5. **Logos de clientes:** subida privada con `create-upload-url`, el mismo mecanismo que funcionó con el PDF maestro, sin URL pública. Falta comprobarlo con una imagen (§11). Si funciona, se descarta la URL firmada de Supabase.
 6. **Nuevos campos** `canva_design_id` y `canva_edit_url` en `quote_versions` cuando se integre.
 7. Los **textos de la biblioteca**: revisalos y ajustá el tono o el vocabulario que no te convenzan.
+8. **Puente local y skill `/presupuesto-canva`** (§12) como forma de trabajo hasta la integración definitiva.
+9. **Camino de diseño** para evitar superposiciones y cortes: Autofill + reacomodo (probado) o PDF paginado → diseño editable (a probar). Ver §13.
+
+## 11. Pendiente para una sesión con el conector de Canva cargado
+
+La sesión que pidió estos pasos no tenía las herramientas de Canva: un proceso de Claude Code carga los conectores al arrancar, y Canva se autorizó después. La prueba real del §5 la hizo otra sesión. No se simuló nada. En una sesión nueva, abierta en esta carpeta, falta:
+
+1. **Maestro de 1 plan:** `create-upload-url` + POST de `salida/plantilla/maestro-1-plan.pdf` → `create-design` con esa referencia → `edit-design-v2` con `set_autofill_field` sobre cada `{{campo}}` → `get-design-dataset`. Título: «MC · Presupuesto maestro (1 plan)». Anotar el ID en `lib/presupuesto.mjs`.
+2. **Logo privado:** misma subida con `salida/canva/logo-estudio-raiz-ficticio.png` (logo ficticio, colores propios del cliente, sin violeta). Comprobar:
+   - que devuelva un asset utilizable;
+   - que se pueda colocar en el recuadro del logo de una **copia** del presupuesto `DAHd29Vv808`;
+   - que la exportación lo incluya.
+3. **Paginación sin cortes:** subir `salida/ejemplos/MC-2026-0199.pdf` (4 páginas) con el mismo mecanismo y ver si `create-design` conserva las 4 páginas y la posición de cada bloque (§13, camino B).
+
+## 12. Menos pasos manuales: puente local + skill
+
+Funciona hoy y está probado en el e2e:
+
+1. En la demo, paso **Canva** → **«Preparar para Claude Code»**. Guarda el presupuesto, la estructura de páginas, los datos de Autofill y la consigna en `salida/paquetes/<número>.json`, y copia el comando.
+2. En Claude Code (abierto en esta carpeta, con Canva conectado): `/presupuesto-canva MC-2026-0101`. La skill (`.claude/skills/presupuesto-canva/SKILL.md`):
+   - lee el paquete;
+   - hace Autofill y reacomoda;
+   - sube el logo de forma privada;
+   - te muestra la vista previa y **espera tu aprobación**;
+   - exporta, descarga el PDF y lo registra con `scripts/registrar-version.mjs`.
+3. La versión aparece sola en **PDF y versiones** (la demo consulta cada 4 s), con el enlace editable de Canva.
+
+**Lo que queda manual:** escribir un comando y aprobar la vista previa. La aprobación es deliberada.
+
+**Seguridad del puente:**
+- Solo escucha en 127.0.0.1.
+- Rechaza escrituras desde otros orígenes del navegador y cuerpos que no sean JSON.
+- Valida el número de presupuesto, que el archivo sea un PDF de hasta 20 MB y que el enlace sea de `canva.com/design/`.
+- No guarda credenciales: las de Canva siguen en Claude Code.
+
+**En la integración definitiva:** el mismo contrato (paquete → versión) pasa a Supabase. La administración guarda el paquete en una tabla y Claude Code registra la versión mediante una función de servidor. Para esto hay que decidir cómo se autentica Claude Code ante la administración, por ejemplo con un token personal revocable y limitado a `quote_versions`. **No avanzo sin tu aprobación.**
+
+## 13. Distribución y cantidad de páginas según el contenido
+
+- **En la demo y en los PDF propios ya está resuelto.** `paginas()` acomoda los bloques por altura. Está calibrado con mediciones en Chrome y tiene 6 mm de margen. «Qué incluye» se parte entre hojas con «(continuación)», sin máximo de páginas. El control de desbordes compara el pie con el área útil de cada hoja, y el e2e falla si algo no entra. El caso extremo ocupa 4 páginas sin cortes.
+- **En Canva hay dos caminos:**
+  - **A · Autofill + reacomodo** (probado en §5). Autofill no reacomoda: Claude mueve, borra y recrea elementos en una transacción (63 operaciones en la prueba). Funciona, pero es lento y frágil cuando el contenido cambia mucho, y agregar páginas implica duplicar y reubicar bloques.
+  - **B · PDF paginado → diseño editable** (a probar, §11.3). La demo genera el PDF ya paginado y medido, sin superposiciones. Se sube de forma privada y `create-design` lo convierte en un diseño editable que se puede seguir editando en Canva. Son menos operaciones y la distribución es la nuestra. Riesgos a verificar:
+    - que conserve las páginas múltiples;
+    - que respete las tipografías (requiere el Kit de marca, §14);
+    - que los textos queden en cajas editables y no partidos por línea.
+- **Recomendación:** si B pasa la prueba, B como camino principal y A para ajustes chicos sobre un diseño existente.
+
+## 14. Sora y Geist en el Kit de marca (paso a paso)
+
+1. **Descargá los archivos completos.** Los de `public/fonts/` son subconjuntos WOFF2 para la web y no sirven para Canva.
+   - **Sora:** fonts.google.com/specimen/Sora → «Get font» → «Download all». Usá los TTF estáticos de la carpeta `static/`: SemiBold y Bold.
+   - **Geist:** github.com/vercel/geist-font → *Releases* → el ZIP más reciente. Usá los OTF o TTF estáticos: Regular, Medium y SemiBold.
+   - Ambas tienen licencia SIL OFL 1.1, que permite subirlas a Canva.
+2. **Abrí la sección de marca.** En canva.com → menú izquierdo **Marca** (*Brand*). Ahí están tus kits actuales (los dos de Crearte): **no los modifiques**.
+3. **Creá el kit de MC.** → **Agregar nuevo** → Kit de marca → nombre **«MC.»**. Si tu plan no permitiera un kit más, subí las fuentes desde Marca → Fuentes: quedan disponibles igual en tu cuenta.
+4. **Subí las fuentes.** En el kit «MC.» → **Fuentes** → **Subir una fuente**. Elegí los 5 archivos y confirmá que tenés derecho a usarlas (la licencia OFL lo permite).
+5. **Definí los estilos de texto** del kit:
+   - Título: Sora SemiBold.
+   - Subtítulo: Sora SemiBold.
+   - Cuerpo: Geist Regular.
+6. **Cargá los colores:**
+   - Tinta: `#1B1D25`, `#444855` y `#5B6070`.
+   - Violeta: `#7C3AED`.
+   - Línea: `#DCDEE4`.
+   - Fondo suave: `#F4F5F7`.
+7. **Avisame para comprobarlo.** Una sesión con Canva confirma con `list-brand-kits` que el kit «MC.» tiene Sora y Geist. Después aplica esas fuentes a una **copia** del maestro, que se compara con el PDF original antes de reemplazarlo.
+

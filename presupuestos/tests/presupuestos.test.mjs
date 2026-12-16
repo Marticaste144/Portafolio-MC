@@ -139,6 +139,8 @@ test("render: escapa HTML, numera páginas y produce marcadores para la plantill
   assert.match(html, /Página 2 de 2/);
   const maestro = renderDocumento(PRESUPUESTOS[1], { marcadores: true });
   assert.match(maestro, /\{\{titulo\}\}/);
-  assert.match(maestro, /LOGO CLIENTE/);
+  assert.match(maestro, /\{\{logo_texto\}\}/);
+  assert.match(maestro, /\{\{encabezado\}\}/);
+  assert.match(maestro, /\{\{para\}\}/);
   assert.match(documentoCompleto(PRESUPUESTOS[0]), /^<!DOCTYPE html>/);
 });

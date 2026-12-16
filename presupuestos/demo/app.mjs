@@ -3,7 +3,7 @@
  *
  * Qué hace de verdad: arma el contenido, valida, muestra la vista previa,
  * genera las consignas y los datos para Claude + Canva, y guarda versiones
- * con su PDF en este navegador (IndexedDB).
+ * con su PDF en este equipo, a través del puente local de server.mjs.
  * Qué NO hace: no llama a Claude ni a Canva. Esos pasos se ejecutan en Claude
  * con el conector oficial de Canva y el resultado (enlace de edición y PDF
  * exportado) se trae acá. Nada se envía a ningún servidor.
@@ -280,6 +280,12 @@ function panelCanva() {
     <p>Este paso se hace en <b>Claude con el conector oficial de Canva</b> (claude.ai o Claude Code). La demo no llama a Canva: prepara la consigna y los datos, y después guarda el enlace de edición y el PDF que exportes.</p>
     ${errores.length ? `<div class="errores">${listaErrores(errores)}<p class="nota">Completá el paso Contenido para generar la consigna.</p></div>` : ""}
   </section>
+  ${errores.length ? "" : `<section class="bloque">
+    <div class="bloque__cab"><h3 class="t-sub">Con Claude Code (menos pasos)</h3>
+      <button type="button" class="btn btn--primario btn--sm" data-accion="preparar-claude">Preparar para Claude Code</button></div>
+    <p class="nota">Guarda el presupuesto en este equipo. Claude Code lo lee, lo arma en Canva, exporta el PDF y lo registra solo en «PDF y versiones». Solo tenés que aprobar la vista previa.</p>
+    <p id="paquete-estado" class="nota" aria-live="polite"></p>
+  </section>`}
   <section class="bloque">
     <h3 class="t-sub">Plantilla en tu cuenta de Canva</h3>
     <div class="grilla">
@@ -344,44 +350,35 @@ function renderTodo() {
   persistir();
 }
 
-/* ---------------- IndexedDB: versiones ---------------- */
+/* ---------------- Versiones: puente local (server.mjs) ---------------- */
 
-const db = await new Promise((ok, mal) => {
-  const r = indexedDB.open("mc-presupuestos-demo", 1);
-  r.onupgradeneeded = () => {
-    const s = r.result.createObjectStore("versiones", { keyPath: "id", autoIncrement: true });
-    s.createIndex("numero", "numero");
-  };
-  r.onsuccess = () => ok(r.result);
-  r.onerror = () => mal(r.error);
-});
+async function api(ruta, opciones = {}) {
+  const r = await fetch(ruta, { ...opciones, headers: { "content-type": "application/json", ...(opciones.headers ?? {}) } });
+  const cuerpo = r.headers.get("content-type")?.includes("json") ? await r.json() : null;
+  if (!r.ok) throw new Error(cuerpo?.error ?? `Error ${r.status}`);
+  return cuerpo;
+}
 
-const tx = (modo, fn) =>
-  new Promise((ok, mal) => {
-    const t = db.transaction("versiones", modo);
-    const res = fn(t.objectStore("versiones"));
-    t.oncomplete = () => ok(res?.result ?? res);
-    t.onerror = () => mal(t.error);
-  });
+const versionesDe = (numero) => api(`/api/versiones?numero=${encodeURIComponent(numero)}`);
+const urlDe = (v) => `/api/versiones/${encodeURIComponent(v.id)}.pdf`;
+let ultimoHistorial = "";
 
-const versionesDe = (numero) =>
-  new Promise((ok, mal) => {
-    const r = db.transaction("versiones").objectStore("versiones").index("numero").getAll(numero);
-    r.onsuccess = () => ok(r.result.sort((a, b) => b.version - a.version));
-    r.onerror = () => mal(r.error);
-  });
-
-const urls = new Map();
-const urlDe = (v) => {
-  if (!urls.has(v.id)) urls.set(v.id, URL.createObjectURL(v.pdf));
-  return urls.get(v.id);
-};
-
-async function renderHistorial() {
+async function renderHistorial({ silencioso = false } = {}) {
   const p = borrador();
-  const vs = await versionesDe(p.numero);
+  let vs;
+  try {
+    vs = await versionesDe(p.numero);
+  } catch (e) {
+    if (!silencioso) $("#historial") && ($("#historial").innerHTML = `<p class="error">${esc(e.message)}</p>`);
+    return;
+  }
   const cont = $("#historial");
   if (!cont) return;
+  const firma = JSON.stringify(vs.map((v) => [v.id, v.estado]));
+  if (silencioso && firma === ultimoHistorial) return;
+  const nuevas = silencioso && ultimoHistorial && firma !== ultimoHistorial;
+  ultimoHistorial = firma;
+  if (nuevas) avisar("El historial se actualizó.");
   if (!vs.length) {
     cont.innerHTML = `<p class="nota">Todavía no hay versiones guardadas de este presupuesto.</p>`;
     return;
@@ -390,49 +387,68 @@ async function renderHistorial() {
     .map(
       (v) => `<tr>
       <td><b>v${v.version}</b>${v.nota ? `<br><span class="nota">${esc(v.nota)}</span>` : ""}</td>
-      <td class="tnum">${new Date(v.guardada).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}</td>
-      <td>${v.editUrl ? `<a href="${esc(v.editUrl)}" target="_blank" rel="noopener noreferrer">Canva</a>` : "Vista previa"}<br><span class="nota">${esc(v.archivo)} · ${Math.round(v.pdf.size / 1024)} KB</span></td>
+      <td class="tnum">${new Date(v.guardada).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}${v.registradaPor === "claude-code" ? `<br><span class="nota">Registrada por Claude Code</span>` : ""}</td>
+      <td>${v.editUrl ? `<a href="${esc(v.editUrl)}" target="_blank" rel="noopener noreferrer">Editar en Canva</a>` : v.origen === "canva" ? "Canva" : "Vista previa"}<br><span class="nota">${esc(v.archivo)} · ${Math.round(v.bytes / 1024)} KB</span></td>
       <td><span class="chip ${v.estado === "enviada" ? "chip--ok" : ""}">${v.estado === "enviada" ? "Enviada · congelada" : "Borrador"}</span></td>
       <td class="acciones">
-        <button type="button" class="btn btn--quiet btn--sm" data-accion="ver" data-id="${v.id}">Ver</button>
-        <a class="btn btn--quiet btn--sm" href="${urlDe(v)}" download="${esc(`${v.numero}-v${v.version}.pdf`)}">Descargar</a>
-        ${v.estado !== "enviada" ? `<button type="button" class="btn btn--quiet btn--sm" data-accion="enviar" data-id="${v.id}">Marcar enviada</button>` : ""}
-        <button type="button" class="btn btn--quiet btn--sm" data-accion="restaurar" data-id="${v.id}">Usar como base</button>
+        <button type="button" class="btn btn--quiet btn--sm" data-accion="ver" data-id="${esc(v.id)}">Ver</button>
+        <a class="btn btn--quiet btn--sm" href="${urlDe(v)}" download="${esc(`${v.id}.pdf`)}">Descargar</a>
+        ${v.estado !== "enviada" ? `<button type="button" class="btn btn--quiet btn--sm" data-accion="enviar" data-id="${esc(v.id)}">Marcar enviada</button>` : ""}
+        ${v.contenido ? `<button type="button" class="btn btn--quiet btn--sm" data-accion="restaurar" data-id="${esc(v.id)}">Usar como base</button>` : ""}
       </td></tr>`,
     )
     .join("")}</tbody></table>`;
 }
 
+// Las versiones que registra Claude Code aparecen solas mientras el paso 3 está abierto.
+setInterval(() => estado.paso === 3 && document.visibilityState === "visible" && renderHistorial({ silencioso: true }), 4000);
+
+const aBase64 = (archivo) =>
+  new Promise((ok, mal) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1]);
+    r.onerror = () => mal(r.error);
+    r.readAsDataURL(archivo);
+  });
+
 async function guardarVersion() {
   const p = borrador();
-  const input = $("[data-pdf]");
-  const archivo = input?.files?.[0];
+  const archivo = $("[data-pdf]")?.files?.[0];
   if (!archivo) return avisar("Elegí el PDF exportado desde Canva.");
   if (archivo.type !== "application/pdf" || archivo.size > 20 * 1024 * 1024) return avisar("El archivo tiene que ser un PDF de hasta 20 MB.");
   const cabecera = new TextDecoder().decode(await archivo.slice(0, 5).arrayBuffer());
   if (cabecera !== "%PDF-") return avisar("El archivo no parece un PDF válido.");
-  const errores = validar(normalizar(p));
-  if (errores.length) return avisar("Completá el contenido antes de guardar la versión.");
-  const vs = await versionesDe(p.numero);
-  // Cada PDF guardado es una versión nueva; las anteriores no se pisan.
-  const version = vs[0] ? vs[0].version + 1 : p.version;
-  await tx("readwrite", (s) =>
-    s.add({
-      numero: p.numero,
-      solicitudId: p.solicitudId,
-      version,
-      guardada: new Date().toISOString(),
-      estado: "borrador",
-      nota: $("[data-nota]")?.value.trim() ?? "",
-      editUrl: estado.editUrl[p.numero] ?? "",
-      archivo: archivo.name,
-      pdf: archivo,
-      contenido: clonar({ ...p, version }),
-    }),
-  );
-  p.version = version;
-  avisar(`Versión ${version} guardada.`);
-  renderTodo();
+  if (validar(normalizar(p)).length) return avisar("Completá el contenido antes de guardar la versión.");
+  const editUrl = estado.editUrl[p.numero] ?? "";
+  try {
+    const v = await api("/api/versiones", {
+      method: "POST",
+      body: JSON.stringify({ numero: p.numero, nota: $("[data-nota]")?.value.trim() ?? "", editUrl, origen: editUrl ? "canva" : "vista-previa", archivo: archivo.name, pdf: await aBase64(archivo), contenido: clonar(p) }),
+    });
+    p.version = v.version;
+    avisar(`Versión ${v.version} guardada.`);
+    renderTodo();
+  } catch (e) {
+    avisar(`No se pudo guardar: ${e.message}`);
+  }
+}
+
+/** Deja el presupuesto listo para que Claude Code lo arme en Canva sin copiar y pegar. */
+async function prepararParaClaude() {
+  const p = normalizar(borrador());
+  if (validar(p).length) return avisar("Completá el contenido antes de prepararlo.");
+  const { plantillaId, disenoMaestroId, logoUrl } = estado.canva;
+  const op = { plantillaId: plantillaId || undefined, disenoMaestroId: disenoMaestroId || undefined, logoUrl: logoUrl || undefined };
+  try {
+    const r = await api(`/api/paquetes/${p.numero}`, {
+      method: "PUT",
+      body: JSON.stringify({ presupuesto: p, paginas: paginas(p), campos: datosAutofill(p), consigna: consignaCanva(p, op), canva: op }),
+    });
+    $("#paquete-estado").innerHTML = `Listo: <code>${esc(r.archivo)}</code>. En Claude Code escribí <code>/presupuesto-canva ${esc(p.numero)}</code>.`;
+    copiar(`/presupuesto-canva ${p.numero}`, "Comando");
+  } catch (e) {
+    avisar(`No se pudo preparar: ${e.message}`);
+  }
 }
 
 /* ---------------- Acciones ---------------- */
@@ -628,7 +644,8 @@ document.addEventListener("click", async (ev) => {
     case "guardar-version":
       return guardarVersion();
     case "ver": {
-      const v = await tx("readonly", (s) => s.get(Number(b.dataset.id)));
+      const vs = await versionesDe(borrador().numero);
+      const v = vs.find((x) => x.id === b.dataset.id);
       $("#visor-titulo").textContent = `${v.numero} · versión ${v.version}`;
       $("#visor-pdf").src = urlDe(v);
       return $("#visor").showModal();
@@ -636,21 +653,20 @@ document.addEventListener("click", async (ev) => {
     case "cerrar-visor":
       return $("#visor").close();
     case "enviar": {
-      const id = Number(b.dataset.id);
-      const v = await tx("readonly", (s) => s.get(id));
-      v.estado = "enviada";
-      v.enviada = new Date().toISOString();
-      await tx("readwrite", (s) => s.put(v));
+      const v = await api(`/api/versiones/${encodeURIComponent(b.dataset.id)}/enviar`, { method: "POST", body: "{}" });
       avisar(`Versión ${v.version} marcada como enviada. Queda congelada.`);
       return renderHistorial();
     }
     case "restaurar": {
-      const v = await tx("readonly", (s) => s.get(Number(b.dataset.id)));
+      const vs = await versionesDe(borrador().numero);
+      const v = vs.find((x) => x.id === b.dataset.id);
       estado.borradores[estado.solicitudId] = clonar(v.contenido);
       estado.paso = 1;
       renderTodo();
       return avisar(`Contenido de la versión ${v.version} cargado. Al guardar se crea una versión nueva.`);
     }
+    case "preparar-claude":
+      return prepararParaClaude();
   }
 });
 

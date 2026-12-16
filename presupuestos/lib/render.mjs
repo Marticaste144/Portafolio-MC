@@ -119,7 +119,7 @@ export function renderDocumento(pIn, op = {}) {
   const numActual = () => nAlcance;
 
   const logoCliente = marcadores
-    ? `<div class="logo-cliente marcador">LOGO CLIENTE</div>`
+    ? `<div class="logo-cliente marcador">{{logo_texto}}</div>`
     : p.cliente.logo
       ? `<div class="logo-cliente"><img src="${esc(p.cliente.logo)}" alt="${esc(p.cliente.negocio)}"></div>`
       : `<div class="logo-cliente"><span>${esc(p.cliente.negocio)}</span></div>`;
@@ -130,16 +130,18 @@ export function renderDocumento(pIn, op = {}) {
         <div class="logo" aria-label="MC.">MC<i>.</i></div>
         ${logoCliente}
       </header>
-      <div class="meta">
+      ${marcadores
+        ? `<div class="meta"><span>{{encabezado}}</span></div>`
+        : `<div class="meta">
         <span>Presupuesto <b>${esc(v("numero"))}</b></span>
         <span>Emitido el ${esc(v("fecha"))}</span>
-        ${p.validoHasta || marcadores ? `<span>Válido hasta el ${esc(v("valido_hasta"))}</span>` : ""}
-      </div>
+        ${p.validoHasta ? `<span>Válido hasta el ${esc(v("valido_hasta"))}</span>` : ""}
+      </div>`}
       ${demo ? `<p class="demo">Documento demostrativo: el negocio, el alcance y los importes son ficticios.</p>` : ""}
       <section class="sec">
         <p class="para">Para</p>
         <div>
-          <p class="negocio">${esc(v("cliente"))}${c.contacto || marcadores ? ` <span class="para">· ${esc(v("contacto"))}</span>` : ""}</p>
+          <p class="negocio">${marcadores ? "{{para}}" : `${esc(v("cliente"))}${c.contacto ? ` <span class="para">· ${esc(v("contacto"))}</span>` : ""}`}</p>
           <h1>${esc(v("titulo"))}</h1>
           ${c.resumen || marcadores ? `<p class="resumen">${esc(v("resumen"))}</p>` : ""}
         </div>
