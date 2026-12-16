@@ -98,13 +98,15 @@ export function Lightbox({
             >
               <img
                 src={img.src}
+                srcSet={img.srcSet}
+                sizes={img.kind === "movil" ? "(min-width: 640px) 457px, calc(100vw - 2rem)" : undefined}
                 alt={img.alt}
                 width={img.width}
                 height={img.height}
                 decoding="async"
-                className="block max-h-[calc(100dvh-9.5rem)] w-auto max-w-full rounded-[var(--r-sm)] object-contain shadow-[0_24px_60px_-20px_rgb(0_0_0/0.6)]"
+                className="block min-h-0 max-h-[calc(100dvh-9.5rem)] w-auto max-w-full rounded-[var(--r-sm)] object-contain shadow-[0_24px_60px_-20px_rgb(0_0_0/0.6)]"
               />
-              <figcaption className="max-w-[60ch] text-center text-[0.9375rem] text-white/85">{img.alt}</figcaption>
+              <figcaption className="max-w-[60ch] shrink-0 text-center text-[0.9375rem] text-white/85">{img.alt}</figcaption>
             </motion.figure>
           </div>
 

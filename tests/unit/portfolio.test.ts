@@ -29,7 +29,8 @@ test("solo se publican proyectos autorizados, en orden editorial", () => {
   const list = publicProjects();
   assert.ok(list.every((p) => p.visibility === "publico"));
   assert.equal(list[0].featured, true);
-  assert.equal(findProject("bilancio"), null, "un borrador no se puede abrir por referencia");
+  assert.equal(findProject("consultorio-callao"), null, "un borrador no se puede abrir por referencia");
+  assert.ok(findProject("bilancio"), "la entrega autorizada se puede consultar");
   assert.ok(findProject("muv-gimnasia-postural"));
 });
 

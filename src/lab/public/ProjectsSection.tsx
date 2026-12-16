@@ -10,6 +10,7 @@ import { Badge } from "../ui/Feedback";
 import { Icon } from "../ui/Icon";
 import { Laptop, Phone } from "./Devices";
 import { Lightbox } from "./Lightbox";
+import { ProjectVideo } from "./ProjectVideo";
 
 /** Ángulo de la galería: leve, para que se lea como objeto sin deformar las pantallas. */
 const TILT = { rotateY: -22, rotateX: 11 };
@@ -34,7 +35,7 @@ const useLabParams = () => {
  * a la derecha, alineado a la base y separado. El celular nunca tapa la
  * pantalla de la computadora, ni en perspectiva ni de frente.
  */
-function DeviceGroup({ project, tilt, screen }: { project: PortfolioProject; tilt: boolean; screen?: ProjectImage }) {
+function DeviceGroup({ project, tilt, screen, mobile }: { project: PortfolioProject; tilt: boolean; screen?: ProjectImage; mobile?: ProjectImage }) {
   return (
     <motion.div
       className="absolute inset-0"
@@ -44,10 +45,10 @@ function DeviceGroup({ project, tilt, screen }: { project: PortfolioProject; til
       transition={spring.stage}
     >
       <div className="absolute bottom-0 left-0 w-[77%]">
-        <Laptop src={screen?.src} alt={screen ? screen.alt : `Captura de escritorio de ${project.name}`} />
+        <Laptop src={screen?.src} srcSet={screen?.thumbnail ? `${screen.thumbnail} 480w, ${screen.src} ${screen.width}w` : undefined} sizes={tilt ? "(min-width: 1280px) 270px, (min-width: 768px) 30vw, 60vw" : "(min-width: 1280px) 600px, (min-width: 1024px) 35vw, 65vw"} alt={screen ? screen.alt : `Captura de escritorio de ${project.name}`} />
       </div>
       <motion.div className="absolute right-0 bottom-0 w-[19%]" initial={tilt ? false : { z: 60 }} animate={{ z: tilt ? 60 : 0 }} transition={spring.stage}>
-        <Phone alt={`Captura móvil de ${project.name}`} />
+        <Phone src={mobile?.src} srcSet={mobile?.srcSet} alt={mobile?.alt ?? `Captura móvil de ${project.name}`} />
       </motion.div>
     </motion.div>
   );
@@ -91,7 +92,7 @@ function ProjectCard({
             <Stage>
               {!hidden && (
                 <motion.div layoutId={`devices-${project.id}`} className="absolute inset-0" transition={spring.stage}>
-                  <DeviceGroup project={project} tilt screen={screen} />
+                  <DeviceGroup project={project} tilt screen={screen} mobile={project.images.find((img) => img.kind === "movil" && img.review === "aprobada")} />
                 </motion.div>
               )}
             </Stage>
@@ -130,8 +131,10 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
   const dialogRef = useRef<HTMLDivElement>(null);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [zoom, setZoom] = useState<number | null>(null);
+  const [videoFormat, setVideoFormat] = useState<"escritorio" | "movil" | null>(null);
+  const videoTrigger = useRef<HTMLButtonElement | null>(null);
   const zoomRef = useRef<number | null>(null);
-  zoomRef.current = zoom;
+  zoomRef.current = zoom ?? (videoFormat ? -1 : null);
   const images = visibleImages(project, review);
   const shown = images.slice(0, 5);
   const fade = (delay: number) => ({
@@ -183,6 +186,10 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
   }, [shown.length]);
 
   const whatsappHref = waLink(similarMessage(project));
+  const closeVideo = useCallback(() => {
+    setVideoFormat(null);
+    requestAnimationFrame(() => videoTrigger.current?.focus({ preventScroll: true }));
+  }, []);
 
   return (
     <motion.div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="detalle-titulo" className="project-detail fixed inset-0 z-[60] overflow-y-auto overscroll-contain">
@@ -208,7 +215,7 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
             <div className="pd-stage">
               <Stage>
                 <motion.div layoutId={`devices-${project.id}`} className="absolute inset-0" transition={spring.stage}>
-                  <DeviceGroup project={project} tilt={false} screen={images[0]} />
+                  <DeviceGroup project={project} tilt={false} screen={images[0]} mobile={images.find((img) => img.kind === "movil")} />
                 </motion.div>
               </Stage>
             </div>
@@ -231,7 +238,7 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
                         className="press group/t relative block aspect-[16/10] w-full overflow-hidden rounded-[var(--r-sm)] bg-surface-2 shadow-[inset_0_0_0_1px_var(--mc-hairline)]"
                         aria-label={`Ampliar captura ${i + 1} de ${images.length}: ${img.alt}`}
                       >
-                        <img src={img.src} alt="" width={img.width} height={img.height} loading="lazy" decoding="async" className="h-full w-full object-cover object-top transition-transform duration-300 group-hover/t:scale-[1.03]" />
+                        <img src={img.thumbnail ?? img.src} alt="" width={img.width} height={img.height} loading="lazy" decoding="async" className="h-full w-full object-contain" />
                         {extra > 0 && (
                           <span className="absolute inset-0 grid place-items-center bg-[rgb(17_18_23/0.62)] text-[0.9375rem] font-semibold text-white" aria-hidden>
                             +{extra}
@@ -253,6 +260,11 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
                 ))}
               </ul>
             )}
+            {project.videos && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Recorridos visuales">
+              {(["escritorio", "movil"] as const).filter((format) => project.videos?.[format]).map((format) => <button key={format} type="button" className="pd-video-trigger press inline-flex min-h-11 items-center gap-2 text-[0.875rem] font-medium text-brand-ink" onClick={(event) => { videoTrigger.current = event.currentTarget; setVideoFormat(format); }}>
+                <Icon name={format === "escritorio" ? "monitor" : "phone"} size={16} />Recorrido {format === "movil" ? "móvil" : "escritorio"}
+              </button>)}
+            </div>}
           </motion.div>
 
           </div>
@@ -264,6 +276,7 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
               </p>
             </div>
             <h2 id="detalle-titulo" ref={titleRef} tabIndex={-1} className="pd-title mt-2 text-fg outline-none">
+              {project.logo && <img src={project.logo} alt="" width={36} height={36} loading="lazy" decoding="async" className="mr-2 inline-block size-9 rounded-lg bg-white object-contain align-middle" />}
               {project.name}
             </h2>
 
@@ -302,6 +315,7 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
                 {project.role}
               </p>
             )}
+            {project.credits && <p className="mt-1 text-[0.875rem] leading-snug text-fg-2">{project.credits}</p>}
 
             <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Tecnologías">
               {project.technologies.map((t) => (
@@ -313,11 +327,11 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
 
             <div className="mt-3.5 flex flex-col gap-2.5 min-[26rem]:flex-row min-[26rem]:flex-wrap">
               {project.access.kind === "publico" && (
-                <ButtonLink href={project.access.url} external variant="secondary" iconEnd="arrowUpRight">
+                <ButtonLink href={project.access.url} external rel="noopener noreferrer" variant="secondary" iconEnd="arrowUpRight">
                   Visitar sitio web
                 </ButtonLink>
               )}
-              <ButtonLink href={whatsappHref} external icon="whatsapp" data-whatsapp>
+              <ButtonLink href={whatsappHref} external rel="noopener noreferrer" icon="whatsapp" data-whatsapp>
                 {similarLabel(project.kind)}
               </ButtonLink>
               <ButtonLink href={href("cotizador", { ref: project.id })} variant="glass">
@@ -330,6 +344,7 @@ function ProjectDetail({ project, review, onClose }: { project: PortfolioProject
       </div>
 
       <Lightbox images={images} index={zoom} title={project.name} onIndex={setZoom} onClose={closeZoom} />
+      {videoFormat && <ProjectVideo project={project} format={videoFormat} onClose={closeVideo} />}
     </motion.div>
   );
 }
@@ -478,7 +493,7 @@ export function ProjectsSection() {
               </p>
             )}
           </div>
-          <p className="t-lead lg:col-span-6">Sistemas y sitios que diseñé y desarrollé de punta a punta. Elegí uno para ver qué resuelve y cómo está hecho.</p>
+          <p className="t-lead lg:col-span-6">Sitios y sistemas para negocios y profesionales. Elegí uno para ver qué resuelve, cómo está hecho y mi participación.</p>
         </motion.div>
 
         <div className="mt-10 flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-4">

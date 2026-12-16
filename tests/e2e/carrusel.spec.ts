@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { open } from "./helpers";
 
-/** Laboratorio con 8 proyectos de prueba sumados a los 2 reales: 10 en total. */
+/** Laboratorio con 8 proyectos de prueba sumados a los 6 autorizados: 14 en total. */
 const SAMPLE = "#/lab?muestra=carrusel#proyectos";
 
 const track = (page: Page) => page.locator(".pj-track");
@@ -30,7 +30,7 @@ test.describe("Carrusel de proyectos", () => {
     test(`${visible} visible(s) en ${w}px, el siguiente asoma y la página no se desplaza en horizontal`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: h });
       await open(page, SAMPLE);
-      await expect(page.locator(".pj-item")).toHaveCount(10);
+      await expect(page.locator(".pj-item")).toHaveCount(14);
       expect(await fullyVisible(page)).toEqual(Array.from({ length: visible }, (_, i) => i));
       // El siguiente asoma: deja claro que hay más
       const peek = await track(page).evaluate((t, n) => {
@@ -38,7 +38,7 @@ test.describe("Carrusel de proyectos", () => {
         return next.left < t.getBoundingClientRect().right - 8;
       }, visible);
       if (visible < 3) expect(peek).toBe(true);
-      await expect(page.locator(".pj-controls")).toContainText(visible === 1 ? "1 de 10" : `1–${visible} de 10`);
+      await expect(page.locator(".pj-controls")).toContainText(visible === 1 ? "1 de 14" : `1–${visible} de 14`);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
       // Tarjeta: nombre, tipo e indicador; sin descripciones largas
@@ -62,10 +62,12 @@ test.describe("Carrusel de proyectos", () => {
     await settle(page);
     await next.click();
     await settle(page);
+    await next.click();
+    await settle(page);
     await expect(next).toBeDisabled();
     const vis = await fullyVisible(page);
-    expect(vis).toContain(9); // el último, entero
-    await expect(page.locator(".pj-controls")).toContainText("de 10");
+    expect(vis).toContain(13); // el último, entero
+    await expect(page.locator(".pj-controls")).toContainText("de 14");
     await prev.click();
     await settle(page);
     await expect(next).toBeEnabled();
@@ -80,7 +82,7 @@ test.describe("Carrusel de proyectos", () => {
     await page.keyboard.press("End");
     await expect(cards.last()).toBeFocused();
     await settle(page);
-    expect(await fullyVisible(page)).toContain(9);
+    expect(await fullyVisible(page)).toContain(13);
     await page.keyboard.press("Home");
     await expect(cards.first()).toBeFocused();
     await settle(page);
@@ -92,6 +94,7 @@ test.describe("Carrusel de proyectos", () => {
 
   test("scroll horizontal del panel (trackpad o gesto) y sin reproducción automática", async ({ page }) => {
     await open(page, SAMPLE);
+    await track(page).scrollIntoViewIfNeeded();
     const box = await track(page).boundingBox();
     await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
     await page.mouse.wheel(600, 0);
@@ -107,13 +110,15 @@ test.describe("Carrusel de proyectos", () => {
     await open(page, SAMPLE);
     await page.getByRole("button", { name: "Más proyectos" }).click();
     await settle(page);
+    const card = page.getByRole("button", { name: "Ver Bilancio" });
+    await card.scrollIntoViewIfNeeded();
+    await settle(page);
     const left = await scrollLeft(page);
     expect(left).toBeGreaterThan(0);
-    const card = page.getByRole("button", { name: "Ver Proyecto de prueba 3" });
     const y0 = await page.evaluate(() => scrollY);
     await card.click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.locator("#detalle-titulo")).toHaveText("Proyecto de prueba 3");
+    await expect(page.locator("#detalle-titulo")).toHaveText("Bilancio");
     await page.waitForTimeout(1000);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -125,10 +130,10 @@ test.describe("Carrusel de proyectos", () => {
 
   test("sin el parámetro del laboratorio no aparece ningún proyecto de prueba ni borrador", async ({ page }) => {
     await open(page, "#/lab#proyectos");
-    await expect(page.locator(".pj-item")).toHaveCount(2);
+    await expect(page.locator(".pj-item")).toHaveCount(6);
     await expect(page.locator("#proyectos")).not.toContainText("Proyecto de prueba");
-    await expect(page.locator("#proyectos")).not.toContainText(/Bilancio|Núcleo|MORGANA|Callao|Graan|ConS/);
-    // Con 2 proyectos entran todos: no hacen falta flechas
-    await expect(page.locator(".pj-controls")).toBeHidden();
+    await expect(page.locator("#proyectos")).not.toContainText(/Núcleo|Callao/);
+    await expect(page.locator("#proyectos")).toContainText("Bilancio");
+    await expect(page.locator(".pj-controls")).toBeVisible();
   });
 });

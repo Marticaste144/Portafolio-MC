@@ -309,3 +309,11 @@ Todos los componentes están en `src/lab/ui/` y se pueden ver con todos sus esta
 - E2E de esta ronda: escena sin control de pausa que se detiene y se repite, Sobre mí sin figura, formación y desplegable de tecnologías en 1440/820/390, carrusel (`carrusel.spec.ts`), paso de contacto sin scroll en 8 tamaños de notebook y acceso (`acceso.spec.ts`).
 - `npm run test:security`: build, escaneo de secretos (bundle e historial de la rama) y encabezados/CSP en Chrome.
 - `npm run db:test` y `npm run db:test:auth`: base, políticas y Auth en local (ver `docs/arquitectura/entorno-local.md`).
+
+## 14. Galería: material público autorizado · 16/12/2026
+
+Graan Studio, ConS Pilates, MUV, Morgana y Bilancio incorporan las fichas y los medios entregados por Duet. Se conserva el diseño del carrusel y los dispositivos, las animaciones, las fichas y el proyecto Veterinaria existente. `gallery-content.ts` guarda la entrega; `approved-gallery.ts` adapta sus datos al modelo original. Los enlaces públicos de los cinco proyectos están confirmados. Morgana y Bilancio incluyen los créditos de Tomás Terruli bajo CAUCE | Soluciones Digitales.
+
+Las nuevas capturas públicas viven en `public/proyectos`; se retiran de `public/projects/muv` las capturas anteriores, incluidas las de paneles privados. No se cambian los permisos de revisión de Veterinaria ni se publican los otros borradores. El visor carga un único recorrido al elegirlo y conserva WebM con respaldo MP4; no se precargan los videos de la galería.
+
+La revisión, las decisiones de medios y privacidad, las capturas y los comandos de verificación se documentan en [la entrega de galería](docs/galeria/2026-12-16/REVISION.md). La preview de esta integración usa el puerto 5210 y las pruebas públicas se ejecutan con `playwright.gallery.config.ts`.

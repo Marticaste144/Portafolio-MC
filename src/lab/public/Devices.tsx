@@ -4,8 +4,8 @@ import { Icon } from "../ui/Icon";
  * Espacio reservado para una captura real. No simula interfaces de clientes:
  * muestra el formato que hay que entregar.
  */
-function ScreenSlot({ kind, src, alt }: { kind: "desktop" | "mobile"; src?: string; alt?: string }) {
-  if (src) return <img src={src} alt={alt ?? ""} className="absolute inset-0 h-full w-full object-cover object-left-top" loading="lazy" decoding="async" />;
+function ScreenSlot({ kind, src, srcSet, sizes, alt }: { kind: "desktop" | "mobile"; src?: string; srcSet?: string; sizes?: string; alt?: string }) {
+  if (src) return <img src={src} srcSet={srcSet} sizes={sizes} alt={alt ?? ""} className="absolute inset-0 h-full w-full object-contain" loading="lazy" decoding="async" />;
   const desktop = kind === "desktop";
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-[6%] bg-surface-2 text-fg-3 [container-type:inline-size]">
@@ -27,7 +27,7 @@ function ScreenSlot({ kind, src, alt }: { kind: "desktop" | "mobile"; src?: stri
 }
 
 /** Computadora portátil: pantalla 16:10, marco de grafito, base con muesca. */
-export function Laptop({ src, alt }: { src?: string; alt?: string }) {
+export function Laptop({ src, srcSet, sizes, alt }: { src?: string; srcSet?: string; sizes?: string; alt?: string }) {
   return (
     <div className="relative w-full" style={{ transformStyle: "preserve-3d" }}>
       <div
@@ -36,7 +36,7 @@ export function Laptop({ src, alt }: { src?: string; alt?: string }) {
       >
         <span className="absolute top-[0.7%] left-1/2 size-[0.7%] min-h-[3px] min-w-[3px] -translate-x-1/2 rounded-full bg-[#3a3d47]" aria-hidden />
         <div className="relative h-full w-full overflow-hidden rounded-[0.6%] bg-black">
-          <ScreenSlot kind="desktop" src={src} alt={alt} />
+          <ScreenSlot kind="desktop" src={src} srcSet={srcSet} sizes={sizes} alt={alt} />
           {/* Reflejo del vidrio */}
           <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.12)_0%,transparent_38%)]" aria-hidden />
         </div>
@@ -51,14 +51,14 @@ export function Laptop({ src, alt }: { src?: string; alt?: string }) {
 }
 
 /** Celular: relación 390 × 844, marco fino y cámara centrada. */
-export function Phone({ src, alt }: { src?: string; alt?: string }) {
+export function Phone({ src, srcSet, alt }: { src?: string; srcSet?: string; alt?: string }) {
   return (
     <div
       className="relative w-full rounded-[15%/7%] bg-[#1f2128] p-[3.6%] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.1),inset_0_0_0_2px_#3a3d47,var(--elev-3)]"
       style={{ aspectRatio: "390 / 844" }}
     >
       <div className="relative h-full w-full overflow-hidden rounded-[12%/5.6%] bg-black">
-        <ScreenSlot kind="mobile" src={src} alt={alt} />
+        <ScreenSlot kind="mobile" src={src} srcSet={srcSet} sizes="(min-width: 1024px) 145px, 19vw" alt={alt} />
         <span className="absolute top-[1.6%] left-1/2 h-[3.2%] w-[30%] -translate-x-1/2 rounded-full bg-[#0d0e12]" aria-hidden />
         <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgb(255_255_255/0.1)_0%,transparent_40%)]" aria-hidden />
       </div>

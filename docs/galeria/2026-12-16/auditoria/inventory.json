@@ -1,0 +1,1293 @@
+[
+  {
+    "file": "bilancio/capturas/principal-mini.webp",
+    "bytes": 21478,
+    "sha256": "8e2d627a4e101860ff92e402a54034678edf705bfc2579c884aa856dab72e55a",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/principal.webp",
+    "bytes": 78580,
+    "sha256": "a633a691d93906e0078c2af11569bae4ca9967a8cbd1c2bb49b548246541b440",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-1-mini.webp",
+    "bytes": 13374,
+    "sha256": "a12f1f4797f624ecd0e588e759bbd48f85d939ea85bcfbc8c8b12a72bb06e41f",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-1.webp",
+    "bytes": 42988,
+    "sha256": "842dd890e2f102bdc91f78797ff87555e6dc5c1b59401b819bc84cfcd4976294",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-2-mini.webp",
+    "bytes": 14158,
+    "sha256": "149306c183272de793a25c25c9918e7007b01041ff08342c9d97b01d1e96c02c",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-2.webp",
+    "bytes": 45846,
+    "sha256": "d49f7d0ea7597a61c808594a76e365866c60870c4b3f6d3bd7b6d8203cacd7f0",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-3-mini.webp",
+    "bytes": 13664,
+    "sha256": "2c5d1573f49476b6124d6a75421ec86f68c9954936a471c40011c2182e8d7e37",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-3.webp",
+    "bytes": 45606,
+    "sha256": "8b26000a6742c2d175d0ea6169f029a75e0ed16c57efca5406a52d967fa04cbb",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-4-mini.webp",
+    "bytes": 14664,
+    "sha256": "c768fddbca303771f62ed5f12858c0835c8b42f5a66bab2f785a058da0ff765c",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-4.webp",
+    "bytes": 45406,
+    "sha256": "c6cf0f5537556a88af3ee5f8b96b2bb19559a4f9e2e95354930cf2a35ecfef2e",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-5-mini.webp",
+    "bytes": 18932,
+    "sha256": "5b3dc7a6aa5d63569c2a660d1c17a8b877a26a115d33ab65d36c5e9b196f4d20",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "bilancio/capturas/seccion-5.webp",
+    "bytes": 73648,
+    "sha256": "772a13c6d0d21663c4cec3c407af435745a1b572e1ffd8ebc0facba6eebca9f2",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "bilancio/ficha.json",
+    "bytes": 3400,
+    "sha256": "7befa4b29ac366fcdfa228c56f77668b35fa8ba3eecf13e68fcc22224d835973"
+  },
+  {
+    "file": "bilancio/logo/bilancio-isotipo-sin-fondo.png",
+    "bytes": 264851,
+    "sha256": "5731b4a0f65f4988629a23bd4da1d41a7acbc39a856eb2eff3f8203b3112e8da",
+    "dimensions": "1024 1024 srgba 4.0"
+  },
+  {
+    "file": "bilancio/logo/bilancio-isotipo-sin-fondo.webp",
+    "bytes": 163558,
+    "sha256": "13c074fd4ae31083a6825067b9ded083159d3c5e3ca46b88b188411c0b1420b8",
+    "dimensions": "1024 1024 srgba 4.0"
+  },
+  {
+    "file": "bilancio/logo/bilancio-logo-original.png",
+    "bytes": 286678,
+    "sha256": "bb48fb61ba3344628bc3deb666b5b2b0152fa002671c3dcc9b5ce73c467ce812",
+    "dimensions": "1024 1024 srgba 4.0"
+  },
+  {
+    "file": "bilancio/logo/bilancio-logo-original.webp",
+    "bytes": 178820,
+    "sha256": "9dfa3102c6728309fe38fd59ebadc7f505147b6d27aaa00f60a6edc890222485",
+    "dimensions": "1024 1024 srgba 4.0"
+  },
+  {
+    "file": "bilancio/movil/movil-01-hd.webp",
+    "bytes": 52018,
+    "sha256": "eeb521cae084629837747808fbfd3d021bbe908a1bd7a85bdccdc94a6b378878",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-01.webp",
+    "bytes": 43930,
+    "sha256": "b54c9071af497fa878b97290f1637de4d20ff5686adaf9f68e9cc2f1486dc8d7",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-02-hd.webp",
+    "bytes": 46120,
+    "sha256": "59da799c49035d38dbd7041045afee812ff133e0faa720fa1420cd39b23e44fd",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-02.webp",
+    "bytes": 39064,
+    "sha256": "44e9fc5263c8be969c33e00fc72b3c0491e5fbf94ca059566485b90e1be9c541",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-03-hd.webp",
+    "bytes": 34840,
+    "sha256": "7f29e212c7a0df8b8ec37a81a5441fff2f3e19c6be94b830de7aad3915642226",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-03.webp",
+    "bytes": 29032,
+    "sha256": "dfe13065c2466f3f4d8c5c517fc9c1cee48146a453dc5ae91b592e5ed11e12cd",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-04-hd.webp",
+    "bytes": 35728,
+    "sha256": "34b40aa82e9db3d461cbac6778b0d88fbb3df380ecf3e3539da6127b18c4119e",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-04.webp",
+    "bytes": 29662,
+    "sha256": "60600b56506b668ba80e8aaef5d572fcca402019e9bd44f2f8b4dea734667a39",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-05-hd.webp",
+    "bytes": 38406,
+    "sha256": "e66ac1fd5e8f867b4d7d8ad44ba682950f454ff4b3230908a7239584c2310c0b",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-05.webp",
+    "bytes": 31982,
+    "sha256": "ffb3922994a2efd743f694ca6a1bacc62c23de863e2aa3b5f21b506f3ed61796",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-06-hd.webp",
+    "bytes": 36158,
+    "sha256": "429f1a02c315a9bf3af0d0e5e4d6d1c9ae2d71678cd7cd227ef340f262244ebf",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-06.webp",
+    "bytes": 30540,
+    "sha256": "1386d0a5efa5998c8e5ece8e5675f440b402aa4c71c41d668fa385cc109be824",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-07-hd.webp",
+    "bytes": 30804,
+    "sha256": "ce6fa51cf90320df0fd74c190c9e268adc2b310e47fd3218ca095e5eea58b07d",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-07.webp",
+    "bytes": 26864,
+    "sha256": "15c500c3aa20caa5bae711ffd66704f9e1e920088ccbde1a4a4dde22f812dafc",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-08-hd.webp",
+    "bytes": 35980,
+    "sha256": "231913d88b35932a2301b7c61fbaa7d171e589f2a038aa658ef943eb3caa6d77",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "bilancio/movil/movil-08.webp",
+    "bytes": 30366,
+    "sha256": "8e243da2eac79e44eed2a16d3eb3ed1c9a6630e1e81118cd4d230e39cf29f539",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "bilancio/video/recorrido-escritorio-poster.webp",
+    "bytes": 67346,
+    "sha256": "d8bd8a6eb9d1f2bd3f9aca4a165fbb24b62160b78a0533e155efcee45abc8736",
+    "dimensions": "1280 800 srgb  3.0"
+  },
+  {
+    "file": "bilancio/video/recorrido-escritorio.mp4",
+    "bytes": 1924786,
+    "sha256": "1dd3129c2930d692607fed7f5774672e976ab93daa62f87c4a832010225b4716",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "15.000000",
+        "size": "1924786"
+      }
+    }
+  },
+  {
+    "file": "bilancio/video/recorrido-escritorio.webm",
+    "bytes": 531051,
+    "sha256": "bc094b75e0f09a026428c0fbd6075898d543fde6779c57602435344978051301",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "15.000000",
+        "size": "531051"
+      }
+    }
+  },
+  {
+    "file": "bilancio/video/recorrido-movil-poster.webp",
+    "bytes": 52214,
+    "sha256": "5b930f4cd869b2a8ba31d0810b13558a5383670549263f83444586ad17c84612",
+    "dimensions": "456 988 srgb  3.0"
+  },
+  {
+    "file": "bilancio/video/recorrido-movil.mp4",
+    "bytes": 855316,
+    "sha256": "f8bd7142e16eb2da66ead1d1f6a81f08eca9e56f3e77443a59ba197745dc5659",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "13.400000",
+        "size": "855316"
+      }
+    }
+  },
+  {
+    "file": "bilancio/video/recorrido-movil.webm",
+    "bytes": 351448,
+    "sha256": "3224ef1b408875bdb5369602b439ca9e2e92c73be9c650a6c2894b477a9b25fe",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "13.400000",
+        "size": "351448"
+      }
+    }
+  },
+  {
+    "file": "cons-pilates/capturas/principal-mini.webp",
+    "bytes": 21220,
+    "sha256": "1ae346abfdc595830befbd977cba56e8949315d390a5b236e5de17c4c3e2504e",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/principal.webp",
+    "bytes": 85028,
+    "sha256": "2f1c7493910886eeb5bb26ed43f9632e199997939cc837f5c12f79da9139d75a",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-1-mini.webp",
+    "bytes": 19130,
+    "sha256": "b909b3b51918fe6bac069d4667ffdea84673d33941023c52177f9580c6664584",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-1.webp",
+    "bytes": 79290,
+    "sha256": "f7da644c9ce6ce8eecc8c24e14cdd13adc78df88c9dc0fa8c48f7a762b626e13",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-2-mini.webp",
+    "bytes": 14246,
+    "sha256": "6d9108182a04cb322088bcdf6e926c75ad2f110727c6605d8fd9129ed72570e8",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-2.webp",
+    "bytes": 53382,
+    "sha256": "d0606a9687b38c67e08e41b10f10d9775fe1b6974d241454e014ddad7eb28ebe",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-3-mini.webp",
+    "bytes": 22480,
+    "sha256": "8513e1758266266b9f262331072d8f9e9d6efeefd947481fbab6a7c34434a66f",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-3.webp",
+    "bytes": 100622,
+    "sha256": "42506b053fa82b1e7c8c87c5878114e1d83786215f053f85807cd01dbbb00640",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-4-mini.webp",
+    "bytes": 29904,
+    "sha256": "90c0eafe09adec25bff785bcc63f857edeeb0ba17c1a58a67c558fa053ac06f2",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-4.webp",
+    "bytes": 146552,
+    "sha256": "37c873ca692a196cfa0bf0b52de8495a82f3173b163e4533e7b8b96e66a92c15",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-5-mini.webp",
+    "bytes": 10938,
+    "sha256": "93e6093689735b62922ad456858ad425a7f97db73c7ce5bfcd7d6294f71e979a",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/capturas/seccion-5.webp",
+    "bytes": 37042,
+    "sha256": "c8b61f7e70412f87a3f90c6d9b58709463c310008e6cf8ec0f6b68e6aeb0f05c",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/ficha.json",
+    "bytes": 2884,
+    "sha256": "59a8219a9da507a7035ae17d2c421e55f543994356203979dd805bcaf866b58d"
+  },
+  {
+    "file": "cons-pilates/logo/logo-cons.png",
+    "bytes": 50593,
+    "sha256": "94e0a11752e16b928a589bf67895a154d3f799fe68fdbc4185bf4d7e79549e47",
+    "dimensions": "256 256 srgba 4.0"
+  },
+  {
+    "file": "cons-pilates/logo/logo-cons.webp",
+    "bytes": 31436,
+    "sha256": "23c5e41f18197c2059cd4773c34c0c7db8eea47af1052e7429000fd4f26ee129",
+    "dimensions": "256 256 srgba 4.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-01-hd.webp",
+    "bytes": 62384,
+    "sha256": "4a731c41303140f7e9ec2bf768ba6cfe97598c510d25b520027f7e58100e63af",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-01.webp",
+    "bytes": 50496,
+    "sha256": "04d60422a5a231bea920e34f4f42a2302e763fe2f34f108758482ae46b749fbf",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-02-hd.webp",
+    "bytes": 44836,
+    "sha256": "18dced2f6251563247727cdab2d75e9b8d4d36b8b9a6b732c64cf3329f06e58b",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-02.webp",
+    "bytes": 37852,
+    "sha256": "54b24dae8378fd185974ed25d22024bd9882a6cec241c9d2e10f6c833174ac3e",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-03-hd.webp",
+    "bytes": 54256,
+    "sha256": "c64fc8578fdc3bec08dc04ba59320b50afd9dda1700b46d6ad3c486fb76a9dfa",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-03.webp",
+    "bytes": 43406,
+    "sha256": "777e8f50ce244dfc980706c027fcf1e27245d9eceb1ad8cce79205ba3e9c392b",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-04-hd.webp",
+    "bytes": 21560,
+    "sha256": "2946db35a86cd79afdeaddb111b294b4a367e4656c48b5c365cc304f17398407",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/movil/movil-04.webp",
+    "bytes": 18480,
+    "sha256": "4d982dc8b54578bcf42edb7e30275446279a55b7e31d2598ed4e5e0566155cb3",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/video/recorrido-escritorio-poster.webp",
+    "bytes": 72436,
+    "sha256": "01610855304fc49e95f5db9e55d8109d43bcb36e9bbcf84ea6a1c9b835ef613e",
+    "dimensions": "1280 800 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/video/recorrido-escritorio.mp4",
+    "bytes": 1682761,
+    "sha256": "1283775138acfc696733cf794af1f043b898abae38c20593009f7c4415de2a50",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "10.200000",
+        "size": "1682761"
+      }
+    }
+  },
+  {
+    "file": "cons-pilates/video/recorrido-escritorio.webm",
+    "bytes": 432641,
+    "sha256": "c3a9a5c70d15219bac7d314e151c6f47b90a20b34ade8fd9d6777c637d4d641d",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "10.200000",
+        "size": "432641"
+      }
+    }
+  },
+  {
+    "file": "cons-pilates/video/recorrido-movil-poster.webp",
+    "bytes": 61248,
+    "sha256": "26907e3c0e8f20d977dda8d0e98bcbcf906e5f91fa9cb669ee63f1cbe4662ece",
+    "dimensions": "456 988 srgb  3.0"
+  },
+  {
+    "file": "cons-pilates/video/recorrido-movil.mp4",
+    "bytes": 494390,
+    "sha256": "8fce88bedd335ed46fcd5415a5ac570e3048e33fc85e42c6797cb10c3420faae",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "7.000000",
+        "size": "494390"
+      }
+    }
+  },
+  {
+    "file": "cons-pilates/video/recorrido-movil.webm",
+    "bytes": 211788,
+    "sha256": "27d8198e95fc604c1f1c808f3c077abdfc0c526203b023f33f6c1984fbab21b2",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "7.000000",
+        "size": "211788"
+      }
+    }
+  },
+  {
+    "file": "enlaces.md",
+    "bytes": 528,
+    "sha256": "b16b4325a480d8eb2a7dfee5a5f9796e999481f0ed6c608db72aa69e01364989"
+  },
+  {
+    "file": "fichas.json",
+    "bytes": 15673,
+    "sha256": "801a4584296f14aab1ef164d170526ce9c03379ab5aebf7e04e9b4364f52250b"
+  },
+  {
+    "file": "galeria-proyectos.ts",
+    "bytes": 16627,
+    "sha256": "b76932748f6474aefaa8081db852370b509cc57965e98f6fb109a52ae5178c31"
+  },
+  {
+    "file": "graan-studio/capturas/principal-mini.webp",
+    "bytes": 18974,
+    "sha256": "e5100bb11143b339adf22f98e947057465783c95ead6183176b29ef16b0a37c2",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/principal.webp",
+    "bytes": 74346,
+    "sha256": "12dc50f1fa7223aea432e0894589d8b52f2fdb44c527cd943ccf693eddf81472",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-1-mini.webp",
+    "bytes": 12686,
+    "sha256": "193784a667ffbd22111607b636a655c7923285bac7bd34e0bf5d3e1c46541d62",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-1.webp",
+    "bytes": 48384,
+    "sha256": "b6b4e52172e956e6616cdd9b0671b800966ce42c2883898c9bc73b31e91dfa8a",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-2-mini.webp",
+    "bytes": 12574,
+    "sha256": "8dfd5fbd771efb8519ddf5bae048f979e250f21f901b14b7202407ac1d7bad66",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-2.webp",
+    "bytes": 44982,
+    "sha256": "64dd60986cf05dc98b4a9e624733a48ff9ab78f490403febf969be046e27ccbd",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-3-mini.webp",
+    "bytes": 25950,
+    "sha256": "5bb199cc059e921ff5aae457360e9757fc46b9126b7f217eaac18ae56d2e360a",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-3.webp",
+    "bytes": 114514,
+    "sha256": "5066e819c4cdb8e161615df65cb4e195ec00e8df721debcfa245b16e0263b353",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-4-mini.webp",
+    "bytes": 17020,
+    "sha256": "984ed6d4ba3ff89719f1f742094997ad56e4186be462887ef005ce608b1aca3d",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-4.webp",
+    "bytes": 69698,
+    "sha256": "37637b77947883313dbaca2f36bce42dbe71b70b27c1365822f4d85559572edc",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-5-mini.webp",
+    "bytes": 12168,
+    "sha256": "16da8c5f786de844d161dc5b0ddbe8dc446906472b35929175c97d31eb3bb26b",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/capturas/seccion-5.webp",
+    "bytes": 42504,
+    "sha256": "5761aea965319faf4143e914ab7dc6bd404cae4dab207dd0a10b39ce0c5d5770",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/ficha.json",
+    "bytes": 2924,
+    "sha256": "f430819f7d3c0479b83183f476a091b8ca7809f028ccc8896ecbcb432c8a9003"
+  },
+  {
+    "file": "graan-studio/logo/logograan.png",
+    "bytes": 44914,
+    "sha256": "850d7bcc88ce13d763d7d6a857e936895d77feadb823ef14a26e4d2e002b3873",
+    "dimensions": "586 570 srgba 4.0"
+  },
+  {
+    "file": "graan-studio/logo/logograan.webp",
+    "bytes": 24194,
+    "sha256": "d6e7bc1b23722134198aecfd3342365068b3580b4a77c6dcc58ec85f09da0ff8",
+    "dimensions": "586 570 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-01-hd.webp",
+    "bytes": 52644,
+    "sha256": "d1bf4f6b99b00f752223b30b6cc5fc1ad30b6b5a98a46b832a7763bcec8cdd69",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-01.webp",
+    "bytes": 43114,
+    "sha256": "070e0906cb3505fa2a524c99a8a0cabc800cf1d58051e500754a4d18f2cc4bd0",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-02-hd.webp",
+    "bytes": 34918,
+    "sha256": "77cdcce26f62de82f24585aa971d68d3400d97f5dd88906ad6813c87dc20bda8",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-02.webp",
+    "bytes": 28990,
+    "sha256": "e4e7811cfe10e47b0b6355a0b62094b3f04ec2e89cc4ae57b3bb5fef06242a71",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-03-hd.webp",
+    "bytes": 32244,
+    "sha256": "d519c514e0af1003b61127371458866180b6be1187389f44c1a9ed76d778d5dd",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-03.webp",
+    "bytes": 27208,
+    "sha256": "f8b1dfa8581fe400b5416f68d4e40d3d1f6ad0b3be50d15946ba988c52d0932b",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-04-hd.webp",
+    "bytes": 28838,
+    "sha256": "b07ddd2945e62aa4817afa5ab4fb3f19fedb7bfa1b1c8d90966e003bf0cbda5b",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/movil/movil-04.webp",
+    "bytes": 23928,
+    "sha256": "970637003dd8a3e5c73009ef93872ec53d84110bb5ff8a6b4614d46f56fe59f4",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/video/recorrido-escritorio-poster.webp",
+    "bytes": 62966,
+    "sha256": "800d4e87c2cf384a2559b0b61bdf0c1cee1d58ab61bb69fb9ae92972be8b3112",
+    "dimensions": "1280 800 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/video/recorrido-escritorio.mp4",
+    "bytes": 2249306,
+    "sha256": "7c661f4e8198b42e4b67e7c494983a28393fbd7ff63370d7f7b47b6ed5f06ae9",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "15.000000",
+        "size": "2249306"
+      }
+    }
+  },
+  {
+    "file": "graan-studio/video/recorrido-escritorio.webm",
+    "bytes": 530981,
+    "sha256": "57c4b33fb02c082c62ea3b388a6319e8c83f2c7b889ae3e765a1d96ffbd0efb2",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "15.000000",
+        "size": "530981"
+      }
+    }
+  },
+  {
+    "file": "graan-studio/video/recorrido-movil-poster.webp",
+    "bytes": 51936,
+    "sha256": "93dfe5f1ffcfa1d9ef1ca0d58c8e61d77d3455836df110166d7454a2fb2efd6b",
+    "dimensions": "456 988 srgb  3.0"
+  },
+  {
+    "file": "graan-studio/video/recorrido-movil.mp4",
+    "bytes": 246479,
+    "sha256": "847caa128b9a18f5d8d5805bbe225f7ae4302eeeb185ca4ee8dbf41ba35ebb3a",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "7.000000",
+        "size": "246479"
+      }
+    }
+  },
+  {
+    "file": "graan-studio/video/recorrido-movil.webm",
+    "bytes": 151408,
+    "sha256": "b5be0f7f6d6213f37b47ec2cd80a21237cba2bfdbdfaf713e4e488da64ab1688",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "7.000000",
+        "size": "151408"
+      }
+    }
+  },
+  {
+    "file": "INTEGRACION.md",
+    "bytes": 3207,
+    "sha256": "45948ec9c4ac890033b9b262f0eaf5148f10afb2dd10c626ed665bc958246689"
+  },
+  {
+    "file": "LEEME.md",
+    "bytes": 2078,
+    "sha256": "8401a53b7d04434a42ce2994d9392ef521cb813fe4a427debb7ae2a35c27a894"
+  },
+  {
+    "file": "morgana/capturas/principal-mini.webp",
+    "bytes": 15360,
+    "sha256": "150ddade7a0b49f625a037b8ed84e6427b95f5efbbf95a9a4a6cccc9f91ec0cf",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/principal.webp",
+    "bytes": 55710,
+    "sha256": "04a884ded9f71b3aeebe00a27567c036ab494f9550c03c7a6cc5f38dd961e78d",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-1-mini.webp",
+    "bytes": 14582,
+    "sha256": "98f2ae08fb4a9858272360cf3f654f285fa7ce6fd67b4bea6894ff712bc615be",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-1.webp",
+    "bytes": 52620,
+    "sha256": "c19f8162890d474b80c071f743bba044e6fbb622802fae7e00f48351a17fb71f",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-2-mini.webp",
+    "bytes": 11148,
+    "sha256": "cd5786140e5c87f4bdfa4fc206b9c148f0a5eee6d77caccd584eeccd03d69102",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-2.webp",
+    "bytes": 36622,
+    "sha256": "677cab2f89dad72d8fcd61310b8bc8491be5189e9c19b32a371671fc3e0a3590",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-3-mini.webp",
+    "bytes": 14976,
+    "sha256": "7c8339a0b0ccf47284feada06b11d3b2d2b17a38231fcd4a8db5588a17c798c5",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-3.webp",
+    "bytes": 54238,
+    "sha256": "1927df69f2125aa52e3843dbfcdc29f103e2a5a06b3a13bd6c02870afa6aa6c9",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-4-mini.webp",
+    "bytes": 12302,
+    "sha256": "18144e68bf9f31b539e9544c6d0420ff8b0ee93270af396aaa58a6ea91462ab5",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-4.webp",
+    "bytes": 43810,
+    "sha256": "99119fc0e300d97f6525cffea43cdde21bfd31af9a308364c930a507bbc9b876",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-5-mini.webp",
+    "bytes": 18196,
+    "sha256": "6cb13afee088c2c32101c14fdfbd478b510f273388c3c2774ea5e1176541325c",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "morgana/capturas/seccion-5.webp",
+    "bytes": 68670,
+    "sha256": "a9ba5d9439fb6685aa30d37bf0fe8d16f35a3a93d5d3d31925bf6bf3f9997dd8",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "morgana/ficha.json",
+    "bytes": 2905,
+    "sha256": "bdc0d8a7978a413a9b65aa9c11d4e3307e4c24274cdbd91247b456278555f0a7"
+  },
+  {
+    "file": "morgana/logo/morgana-logo.png",
+    "bytes": 184953,
+    "sha256": "163e3e886c559d88b083e6d2d8771df1a2026eb918bf52efa258bf5cf4bc3a40",
+    "dimensions": "512 512 srgba 4.0"
+  },
+  {
+    "file": "morgana/logo/morgana-logo.webp",
+    "bytes": 132436,
+    "sha256": "a07d93f16ad28536c38db577bf3462ea1c49650de07d684321510a1e6c670b62",
+    "dimensions": "512 512 srgba 4.0"
+  },
+  {
+    "file": "morgana/logo/morgana-wordmark.png",
+    "bytes": 32246,
+    "sha256": "4215f0848c603ff3cac5cdd357ff7d96225cbc24206f6796d2f70836f66ac9e1",
+    "dimensions": "540 129 srgba 4.0"
+  },
+  {
+    "file": "morgana/logo/morgana-wordmark.webp",
+    "bytes": 18988,
+    "sha256": "9c550165836ddadc8914d8855498a7f0924368a92d414e1a93c6352ab5150832",
+    "dimensions": "540 129 srgba 4.0"
+  },
+  {
+    "file": "morgana/movil/movil-01-hd.webp",
+    "bytes": 39746,
+    "sha256": "257e663c7ef5dc5635984c4eda4e3eb016f596001ad26790c11e7109b107fbef",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-01.webp",
+    "bytes": 33140,
+    "sha256": "a1d86aea02b3c81d2ceffe52207b0be91519d736dfd9f4a81db1b760e98cd18d",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-02-hd.webp",
+    "bytes": 39292,
+    "sha256": "fc446ab788ee0c89d1a5f647dbcb951a4d07815f5253a17b025ab0b6016f73a9",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-02.webp",
+    "bytes": 31282,
+    "sha256": "879eab0fc933df47fceae8cc85dda870de436f482570cd003b06ca3b0964d392",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-03-hd.webp",
+    "bytes": 31356,
+    "sha256": "5fa84cff92cebd637f2981ff29d49d7019696850b2af2996c6912b00bc58564f",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-03.webp",
+    "bytes": 25822,
+    "sha256": "9ba7b2b608c0d3e31700851a121c6da889e62be9fa2bb2db511da6fbeebc8283",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-04-hd.webp",
+    "bytes": 24370,
+    "sha256": "3d0a947da4e3361da223bd84688cc4205b4107525889823b75bbaa718c3cda39",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-04.webp",
+    "bytes": 20644,
+    "sha256": "bbba6d22414435a48d23c1dd8464a229eaf627e2a3487d47b7d091f0aca19101",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-05-hd.webp",
+    "bytes": 24556,
+    "sha256": "92ccc9b86f427e7ab6b9982f74051f96890ae6d7af4589b0ffffb28c4a34be6d",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "morgana/movil/movil-05.webp",
+    "bytes": 20962,
+    "sha256": "d31e4c07d8080bac0632b2d744dcfa09ac96a14ec5ca10a0cee8738bd9794f12",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "morgana/video/recorrido-escritorio-poster.webp",
+    "bytes": 46876,
+    "sha256": "6f546c112cb87fd55661a03d9d4d0335974b165befc084c7c443ceaed1723a81",
+    "dimensions": "1280 800 srgb  3.0"
+  },
+  {
+    "file": "morgana/video/recorrido-escritorio.mp4",
+    "bytes": 1515610,
+    "sha256": "df7ab4b6de261dff5dba396d3a62448ba359405ac3d32a84c521ef1a97de4f16",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "11.800000",
+        "size": "1515610"
+      }
+    }
+  },
+  {
+    "file": "morgana/video/recorrido-escritorio.webm",
+    "bytes": 330032,
+    "sha256": "5eba4b72c9a421458dcc56df86baa65c55c09ded4643e587820ef9d71acc5f0c",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "11.800000",
+        "size": "330032"
+      }
+    }
+  },
+  {
+    "file": "morgana/video/recorrido-movil-poster.webp",
+    "bytes": 39382,
+    "sha256": "8baa493a73e4b41161101f71638055562f9bedb94d16195f76a4af02988061ab",
+    "dimensions": "456 988 srgb  3.0"
+  },
+  {
+    "file": "morgana/video/recorrido-movil.mp4",
+    "bytes": 358211,
+    "sha256": "b3a500cbf88888c6b271d3446ed247c620dbb3d1f5822fedffebee0aef86392c",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "8.600000",
+        "size": "358211"
+      }
+    }
+  },
+  {
+    "file": "morgana/video/recorrido-movil.webm",
+    "bytes": 174047,
+    "sha256": "3cc65f513550df7366763c497a4b9433c08c1eb2710449108c289813e7e2b138",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "8.600000",
+        "size": "174047"
+      }
+    }
+  },
+  {
+    "file": "muv/capturas/principal-mini.webp",
+    "bytes": 16440,
+    "sha256": "10c660081846067ca12592306f8cc0a231a28a73c03f89b1264f7dae8fa87e2f",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/principal.webp",
+    "bytes": 58370,
+    "sha256": "51ec7f1f72e3481dc3aab86a1fc7c66ceb2a10e68422c2afaceb0ddbca71012a",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-1-mini.webp",
+    "bytes": 12670,
+    "sha256": "9fc1767020c78482097abb3ee3bd29d1da3a5d2ac6017ffa95d2ea3aff2431d2",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-1.webp",
+    "bytes": 44872,
+    "sha256": "ac371c4e8d47ead64067dea1ca68be20ab1345bd90884260cd26e7e3ec64678c",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-2-mini.webp",
+    "bytes": 12058,
+    "sha256": "867e6eddc70950a5d34ac80ad6642a799aad3b51b3a86685d4548f1577b039b7",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-2.webp",
+    "bytes": 39382,
+    "sha256": "0555f40720dac3d2bf0aaf52a16a92b2a1ea735fe787259b11be790dfe409776",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-3-mini.webp",
+    "bytes": 16198,
+    "sha256": "cc0fd3c79d0e05e75994a61e58d17f25c059f11dfa0f9032209d5f82b3dfb75c",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-3.webp",
+    "bytes": 55398,
+    "sha256": "516909e6ecf9c25f4a02c8e20444a07815157a842765198324577a7a4264dc3d",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-4-mini.webp",
+    "bytes": 13706,
+    "sha256": "bd848cefda8292d1b8aad8f4f274d05a70b957f346e0838988e1e31cefaaa97f",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-4.webp",
+    "bytes": 54926,
+    "sha256": "4c71b1f328322b0187485f5b13792f773b76ed4cb8e630d4f692f1eb0e54fc4a",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-5-mini.webp",
+    "bytes": 9964,
+    "sha256": "9be8423e6295571f6c1e03d37e7dbc4feb9d51c10f7e159ecd23da4de1480e52",
+    "dimensions": "480 300 srgb  3.0"
+  },
+  {
+    "file": "muv/capturas/seccion-5.webp",
+    "bytes": 31202,
+    "sha256": "e83085ea5eda2107030cd11762a35c8e44b8cb5536be25286e655a3094025b10",
+    "dimensions": "1440 900 srgb  3.0"
+  },
+  {
+    "file": "muv/ficha.json",
+    "bytes": 2808,
+    "sha256": "3d296628345e2c29282cd4152276da0fcfce1d76a524a7cb484e3d6c6c9b87bb"
+  },
+  {
+    "file": "muv/logo/muv-isotipo.png",
+    "bytes": 137708,
+    "sha256": "1e9fc15e932b8a37781a323f62721f763eacba1d7851acc93ba9ca34c84effe2",
+    "dimensions": "1024 1024 srgba 4.0"
+  },
+  {
+    "file": "muv/logo/muv-isotipo.webp",
+    "bytes": 75390,
+    "sha256": "b62bb35a35a6fffca96efd12e6dbd876cbaf7032d5f01b89607acc8e07c85515",
+    "dimensions": "1024 1024 srgba 4.0"
+  },
+  {
+    "file": "muv/movil/movil-01-hd.webp",
+    "bytes": 40400,
+    "sha256": "17407e9f08439bd1eed42bf5bd7bbe9e2d0296e72185b4b135cfce389b28da4e",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-01.webp",
+    "bytes": 33564,
+    "sha256": "3ac41a80f854496eab9ce7aa614468f02ed817929c8e9a2c32e509eaa66306e6",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-02-hd.webp",
+    "bytes": 24368,
+    "sha256": "97f4dc2136b59cddcd8a8ad448b783278926c2a33bbe91a707d79c56de5c72e6",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-02.webp",
+    "bytes": 20912,
+    "sha256": "611cfef713712d2517f7ad7ce0c5ef9645bb543ee56c2f3b13acfc9004851d04",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-03-hd.webp",
+    "bytes": 27908,
+    "sha256": "047c971ddb37a2697d2517c94e19bf11cc47fa17417576852d9b46f3df43762f",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-03.webp",
+    "bytes": 24246,
+    "sha256": "8efbbfcdb6dbc150ca09c0abc8c70ec7fa080af867099796ff3e122c848ae19c",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-04-hd.webp",
+    "bytes": 38834,
+    "sha256": "8a5f77615468067712ab81f9f79831960cecc945fcd799e8e222bd7fb1752f3d",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-04.webp",
+    "bytes": 31886,
+    "sha256": "2738ff5defa1777d1157336b7927ed0de516de00c6aed84695820fbefbe3e547",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-05-hd.webp",
+    "bytes": 19566,
+    "sha256": "df8c5f0abb36e2f156ca470f02d42dcd8a5ee480b36abc4a9107b4f953ff35d8",
+    "dimensions": "457 992 srgb  3.0"
+  },
+  {
+    "file": "muv/movil/movil-05.webp",
+    "bytes": 16892,
+    "sha256": "f6b838e03f863711aa522a29d56440724996e74178947aa8fd745296362192af",
+    "dimensions": "390 844 srgb  3.0"
+  },
+  {
+    "file": "muv/video/recorrido-escritorio-poster.webp",
+    "bytes": 49918,
+    "sha256": "eed302c6ae729799ebdb91e1e9df2b5aaf86514a089c7cf9d00f0861fd746feb",
+    "dimensions": "1280 800 srgb  3.0"
+  },
+  {
+    "file": "muv/video/recorrido-escritorio.mp4",
+    "bytes": 1138301,
+    "sha256": "dd9edc502fcc3aa636e76d76aaf7e6e68dea37baf9fa9d234d1288232a62e74e",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "10.200000",
+        "size": "1138301"
+      }
+    }
+  },
+  {
+    "file": "muv/video/recorrido-escritorio.webm",
+    "bytes": 274095,
+    "sha256": "b2ac76219d7d5c8e7e6bb422c2bd59277a541e8c6d403b3d26ef1ad8ecc946fe",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 1280,
+          "height": 800
+        }
+      ],
+      "format": {
+        "duration": "10.200000",
+        "size": "274095"
+      }
+    }
+  },
+  {
+    "file": "muv/video/recorrido-movil-poster.webp",
+    "bytes": 39992,
+    "sha256": "5a871b140a30966dde3e3389475a121c7f0cdc2ae05e820f8e5868aa5cb24860",
+    "dimensions": "456 988 srgb  3.0"
+  },
+  {
+    "file": "muv/video/recorrido-movil.mp4",
+    "bytes": 413478,
+    "sha256": "2652d8aa7a013ec72a63721f51d4e3ccfe7ea7ef6e029f1aa850f776b4cbd921",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "8.600000",
+        "size": "413478"
+      }
+    }
+  },
+  {
+    "file": "muv/video/recorrido-movil.webm",
+    "bytes": 160141,
+    "sha256": "f6158fcd4589f623b945861c7ad5d97a737d6d75ad02f364c580a09dee46f9a2",
+    "media": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "vp9",
+          "codec_type": "video",
+          "width": 456,
+          "height": 988
+        }
+      ],
+      "format": {
+        "duration": "8.600000",
+        "size": "160141"
+      }
+    }
+  },
+  {
+    "file": "referencia-visual/index.html",
+    "bytes": 22503,
+    "sha256": "7186acecdf3cb853ba154c632a844066e15a3c21e231a810369b72edd874d31f"
+  }
+]
